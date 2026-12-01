@@ -131,6 +131,7 @@
           :onchain-tax-config="onchainTaxConfig"
           :is-swap-disabled="isSwapDisabled"
           :is-swapping="isSwapping"
+          :swap-success-tx="swapSuccessTx"
           :swap-button-text="swapButtonText"
           :unclaimed-dividend-formatted="unclaimedDividendFormatted"
           :is-claiming-dividends="isClaimingDividends"

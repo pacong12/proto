@@ -426,6 +426,16 @@
                 }}
               </span>
             </div>
+
+            <!-- Live preview: where each trade's tax will flow, following the sliders. -->
+            <FeeFlowDiagram
+              :source-label="t('taxRevenue')"
+              :items="[
+                { label: t('creatorShare'), percent: revenueSplit.creator },
+                { label: t('buyback'), percent: revenueSplit.buyback },
+                { label: t('holders'), percent: revenueSplit.holders },
+              ]"
+            />
           </div>
         </div>
       </div>
@@ -450,6 +460,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue';
+import { FeeFlowDiagram } from '@/components/motion';
 import { ChevronDown, Plus, X } from 'lucide-vue-next';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';

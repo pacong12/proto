@@ -224,8 +224,6 @@ const messages: Record<string, string> = {
   activity: 'アクティビティ',
   light: 'ライト',
   dark: 'ダーク',
-  footerSubtitle:
-    'Robinhood Chain & Arc で固定供給トークンをローンチ・探索。すべての取引はあなたのウォレットが送信。goton は資産を管理しません。',
   product: 'プロダクト',
   network: 'ネットワーク',
   legal: '法的情報',
@@ -457,6 +455,7 @@ const messages: Record<string, string> = {
   creator: '作成者',
   buyback: 'バイバック',
   growth: '流動性',
+  taxRevenue: '税収',
   pnlShareTitle: 'トレードPnLカードを共有',
   pnlShare: 'PnLをシェア',
   pnlShareHint: 'このトークンでのあなたの損益',
@@ -544,9 +543,6 @@ const messages: Record<string, string> = {
   orderTypeMarket: '成行',
   orderTypeLimit: '指値',
   orderTypeTpSl: '利確 / 損切り',
-  footerCurveToV4: 'ボンディングカーブ、その後 Uniswap v4',
-  footerPoolFromLaunch: 'ローンチ時から Uniswap v4 プール',
-  footerLiquidityLocked: '流動性は永久ロック',
   inPoolLiveHint:
     '最初のブロックからロックされた Uniswap v4 プールで取引されます。埋めるカーブはありません。',
   memestockMomentum: 'モメンタム',
@@ -614,8 +610,6 @@ const messages: Record<string, string> = {
   holderBurned: 'バーンアドレス',
   holderContract: 'プロトコルのコントラクト',
   holderAtCall: 'コール時に保有',
-  footerSplitCurve: 'プール手数料：プロトコル 30%、残りは各トークンの配分どおり',
-  footerSplitInPool: 'プール手数料と税：プロトコル 20%、残りは各トークンの配分どおり',
   launchPrebuyRequired:
     '{network}：発行手数料は無料ですが、{min} {symbol} 以上のプレバイが必須です。',
   launchPrebuyTooLow: 'プレバイは {min} {symbol} 以上にしてください',

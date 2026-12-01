@@ -54,13 +54,20 @@ function niceStep(raw: number): number {
   return nice * power;
 }
 
-/** Y axis from 0 to a round number at or above the largest value, in four equal steps. */
+/**
+ * Y axis from 0 to a round number at or above the largest value, in up to four equal steps.
+ * Counts (launches) step in whole units and stop at the first tick that covers the maximum, so a
+ * day with one launch is not drawn against an axis up to 4.
+ */
 const yTicks = computed(() => {
   const max = Math.max(0, ...props.data.map((d) => d.value));
   let step = max > 0 ? niceStep(max / Y_TICKS) : 1;
-  // Counts (launches) step in whole units.
-  if (!props.isCurrency) step = Math.max(1, Math.ceil(step));
-  return Array.from({ length: Y_TICKS + 1 }, (_, i) => i * step);
+  let count = Y_TICKS;
+  if (!props.isCurrency) {
+    step = Math.max(1, Math.ceil(step));
+    count = Math.min(Y_TICKS, Math.max(1, Math.ceil(max / step)));
+  }
+  return Array.from({ length: count + 1 }, (_, i) => i * step);
 });
 const yMax = computed(() => yTicks.value[yTicks.value.length - 1] || 1);
 const yOf = (value: number) => TOP + innerHeight.value * (1 - Math.max(0, value) / yMax.value);
@@ -75,7 +82,8 @@ const linePath = computed(() => {
   const pts = points.value;
   if (pts.length === 0) return '';
   if (pts.length === 1) return `M 0 ${pts[0].y} L ${VIEW_WIDTH} ${pts[0].y}`;
-  let d = `M ${pts[0].x} ${pts[0].y}`;
+  // Flat from the left edge to the first bucket's centre, so the plot has no empty margin.
+  let d = `M 0 ${pts[0].y} L ${pts[0].x} ${pts[0].y}`;
   for (let i = 0; i < pts.length - 1; i++) {
     const p0 = pts[i === 0 ? 0 : i - 1];
     const p1 = pts[i];
@@ -90,15 +98,13 @@ const linePath = computed(() => {
     const cp2y = clampY(p2.y - (p3.y - p1.y) / 6);
     d += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
   }
-  return d;
+  // ...and flat on to the right edge.
+  return `${d} L ${VIEW_WIDTH} ${pts[pts.length - 1].y}`;
 });
 
 const areaPath = computed(() => {
-  const pts = points.value;
-  if (!linePath.value || pts.length === 0) return '';
-  const first = pts.length === 1 ? 0 : pts[0].x;
-  const last = pts.length === 1 ? VIEW_WIDTH : pts[pts.length - 1].x;
-  return `${linePath.value} L ${last} ${baseline.value} L ${first} ${baseline.value} Z`;
+  if (!linePath.value) return '';
+  return `${linePath.value} L ${VIEW_WIDTH} ${baseline.value} L 0 ${baseline.value} Z`;
 });
 
 const bars = computed(() => {
@@ -118,8 +124,21 @@ const xLabels = computed(() => {
   for (let i = n - 1; i >= 0; i -= every) shown.add(i);
   return [...shown]
     .sort((a, b) => a - b)
-    .map((i) => ({ i, label: props.data[i].label, left: (centerX(i) / VIEW_WIDTH) * 100 }));
+    .map((i) => {
+      const left = (centerX(i) / VIEW_WIDTH) * 100;
+      // Centred under the bucket, except near an edge, where it aligns inwards to stay inside.
+      const align = left < 8 ? 'start' : left > 92 ? 'end' : 'center';
+      return { i, label: props.data[i].label, left, align };
+    });
 });
+
+/**
+ * Restarts the entrance animation when what the chart shows changes (metric, range, mode), but
+ * not when a refresh only updates the values.
+ */
+const animationKey = computed(
+  () => `${props.mode}:${props.gradientId}:${props.data.length}:${props.data[0]?.label ?? ''}`,
+);
 
 const activePoint = computed(() =>
   activeIndex.value === null ? null : (points.value[activeIndex.value] ?? null),
@@ -225,8 +244,14 @@ function formatValue(val: number): string {
               vector-effect="non-scaling-stroke"
             />
 
-            <template v-if="mode === 'area'">
-              <path v-if="areaPath" :d="areaPath" :fill="`url(#${gradientId})`" />
+            <!-- Entrance: the line draws from the left over a fading-in area; bars grow in turn. -->
+            <g v-if="mode === 'area'" :key="animationKey">
+              <path
+                v-if="areaPath"
+                :d="areaPath"
+                :fill="`url(#${gradientId})`"
+                class="chart-morph motion-chart-fade"
+              />
               <path
                 v-if="linePath"
                 :d="linePath"
@@ -236,10 +261,12 @@ function formatValue(val: number): string {
                 stroke-linecap="round"
                 stroke-linejoin="round"
                 vector-effect="non-scaling-stroke"
+                pathLength="1"
+                class="chart-morph motion-chart-draw"
               />
-            </template>
+            </g>
 
-            <g v-else>
+            <g v-else :key="animationKey">
               <rect
                 v-for="(b, i) in bars"
                 :key="i"
@@ -248,8 +275,9 @@ function formatValue(val: number): string {
                 :width="b.width"
                 :height="b.height"
                 :fill="color"
-                class="transition-opacity duration-150"
+                class="motion-chart-bar transition-opacity duration-150"
                 :class="activeIndex === null || activeIndex === i ? 'opacity-100' : 'opacity-50'"
+                :style="{ '--i': i }"
               />
             </g>
 
@@ -303,8 +331,18 @@ function formatValue(val: number): string {
           <span
             v-for="x in xLabels"
             :key="x.i"
-            class="absolute -translate-x-1/2 whitespace-nowrap text-xs tabular-nums text-muted-foreground"
-            :style="{ left: `${x.left}%` }"
+            class="absolute whitespace-nowrap text-xs tabular-nums text-muted-foreground"
+            :class="{
+              '-translate-x-1/2': x.align === 'center',
+              '-translate-x-full': x.align === 'end',
+            }"
+            :style="
+              x.align === 'start'
+                ? { left: '0%' }
+                : x.align === 'end'
+                  ? { left: '100%' }
+                  : { left: `${x.left}%` }
+            "
           >
             {{ x.label }}
           </span>
@@ -313,3 +351,10 @@ function formatValue(val: number): string {
     </div>
   </div>
 </template>
+
+<style scoped>
+/* A refresh that only moves the values glides the shapes there (where `d` can transition). */
+.chart-morph {
+  transition: d 0.6s var(--ease-glide);
+}
+</style>

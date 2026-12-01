@@ -1,22 +1,39 @@
 <template>
   <div class="max-w-7xl mx-auto space-y-10">
     <!-- 1. What this page is, and the one action it leads to. -->
-    <section class="flex flex-col sm:flex-row sm:items-start justify-between gap-5">
+    <section
+      class="relative isolate flex flex-col sm:flex-row sm:items-start justify-between gap-5"
+    >
+      <!-- Decorative particle field behind the hero, faded out towards the edges. -->
+      <div
+        class="absolute -inset-x-4 -inset-y-6 -z-10 text-primary/25 [mask-image:radial-gradient(ellipse_at_30%_40%,black,transparent_75%)]"
+      >
+        <ParticleField :density="0.7" :link-distance="96" />
+      </div>
       <div class="space-y-2 max-w-3xl">
-        <h1 class="text-display font-extrabold tracking-tight text-foreground">
-          The launch floor for {{ activeNetwork.name }}.
+        <h1
+          :key="activeNetwork.slug"
+          class="text-display font-extrabold tracking-tight text-foreground"
+        >
+          <template v-for="(word, i) in heroWords" :key="i"
+            ><span class="motion-word" :style="{ '--i': i }">{{ word }}</span
+            >{{ i < heroWords.length - 1 ? ' ' : '' }}</template
+          >
         </h1>
-        <p class="text-sm sm:text-base text-muted-foreground leading-relaxed">
+        <p
+          class="motion-rise text-sm sm:text-base text-muted-foreground leading-relaxed"
+          :style="{ '--i': heroWords.length }"
+        >
           Launch a coin with locked liquidity. Find your community. Every trade shares fees in
           {{ activeNetwork.nativeCurrency.symbol }}.
         </p>
         <p class="text-sm text-muted-foreground tabular-nums">
           <span class="font-semibold text-foreground"
-            >${{ totalVolume24hUsd.toLocaleString(undefined, { maximumFractionDigits: 0 }) }}</span
-          >
+            >$<AnimatedNumber :value="totalVolume24hUsd"
+          /></span>
           traded in 24h
           <span class="mx-1.5 text-muted-foreground/50">&middot;</span>
-          <span class="font-semibold text-foreground">{{ totalTokensCount }}</span>
+          <AnimatedNumber :value="totalTokensCount" class="font-semibold text-foreground" />
           coins
         </p>
       </div>
@@ -32,8 +49,9 @@
     </section>
 
     <!-- 2. The latest launches. Shown while loading too (skeleton), so the list does not jump. -->
-    <section v-if="latestLaunches.length > 0 || loading" class="space-y-3">
-      <h2 class="text-base font-bold text-foreground tracking-tight">
+    <section v-if="latestLaunches.length > 0 || loading" v-reveal class="space-y-3">
+      <h2 class="text-base font-bold text-foreground tracking-tight flex items-center gap-2">
+        <LiveDot />
         New on {{ activeNetwork.name }}
       </h2>
       <div
@@ -205,6 +223,8 @@ import { useWallet } from '@/composables/useWallet';
 import { useTokenStore } from '@/composables/useTokenStore';
 import { usePinnedTokens } from '@/composables/usePinnedTokens';
 import { ExploreFeaturedMovers, ExploreTable, ExploreGrid } from './explore';
+import { AnimatedNumber, LiveDot, ParticleField } from './motion';
+import { vReveal } from '@/composables/motion';
 import { hasCurve } from './explore/curve';
 
 const { t } = useI18n();
@@ -254,6 +274,7 @@ const latestLaunches = computed(() => {
   return [...networkTokens.value].sort((a, b) => b.token.createdAt - a.token.createdAt).slice(0, 4);
 });
 
+const heroWords = computed(() => `The launch floor for ${activeNetwork.value.name}.`.split(' '));
 const totalTokensCount = computed(() => networkTokens.value.length);
 const totalVolume24hUsd = computed(() => {
   return networkTokens.value.reduce((acc, curr) => acc + (curr.marketData?.volume24hUsd || 0), 0);

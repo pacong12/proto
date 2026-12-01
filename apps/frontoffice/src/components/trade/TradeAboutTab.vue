@@ -123,42 +123,19 @@
         <p class="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
           Tax Revenue Split Allocation
         </p>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-          <div class="p-2 rounded-lg bg-muted/40 border border-border">
-            <span class="text-muted-foreground block text-xs">{{ t('creatorShare') }}</span>
-            <span class="font-bold text-foreground"
-              >{{ currentToken.taxConfig.revenueSplit.creator }}%</span
-            >
-          </div>
-          <div class="p-2 rounded-lg bg-muted/40 border border-border">
-            <span class="text-muted-foreground block text-xs">{{ t('buyback') }}</span>
-            <span class="font-bold text-foreground"
-              >{{ currentToken.taxConfig.revenueSplit.buyback }}%</span
-            >
-          </div>
-          <div class="p-2 rounded-lg bg-muted/40 border border-border">
-            <span class="text-muted-foreground block text-xs">{{ t('holders') }}</span>
-            <span class="font-bold text-foreground"
-              >{{ currentToken.taxConfig.revenueSplit.holders }}%</span
-            >
-          </div>
-          <div class="p-2 rounded-lg bg-muted/40 border border-border">
-            <span class="text-muted-foreground block text-xs">{{ t('growth') }}</span>
-            <span class="font-bold text-foreground"
-              >{{ currentToken.taxConfig.revenueSplit.growth }}%</span
-            >
-          </div>
-        </div>
+        <FeeFlowDiagram :source-label="t('taxRevenue')" :items="revenueSplitItems" />
       </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { computed } from 'vue';
 import { Copy, Check, ExternalLink } from 'lucide-vue-next';
 import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { formatCompactUsd, formatPriceUsd } from '@/lib/utils';
+import { FeeFlowDiagram } from '@/components/motion';
 import type { LaunchedTokenEntity, TokenMarketData, NetworkConfig } from '@goton/shared-types';
 
 const { t } = useI18n();
@@ -173,9 +150,21 @@ interface Props {
   isCreator: boolean;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   explorerUrl: '',
   copied: false,
+});
+
+/** Revenue split shown as a flow from the tax to each destination. */
+const revenueSplitItems = computed(() => {
+  const split = props.currentToken.taxConfig?.revenueSplit;
+  if (!split) return [];
+  return [
+    { label: t('creatorShare'), percent: split.creator },
+    { label: t('buyback'), percent: split.buyback },
+    { label: t('holders'), percent: split.holders },
+    { label: t('growth'), percent: split.growth },
+  ];
 });
 
 defineEmits<{

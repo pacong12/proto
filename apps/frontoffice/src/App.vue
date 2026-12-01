@@ -19,25 +19,11 @@
     <footer
       class="border-t border-border bg-card text-muted-foreground py-10 sm:py-12 px-4 mt-12 transition-colors"
     >
-      <div
-        class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-8 mb-8 text-sm"
-      >
-        <!-- Brand Info -->
-        <div class="space-y-3">
-          <div class="flex items-center gap-2.5">
-            <img
-              src="/logo-pink.svg"
-              alt="goton"
-              draggable="false"
-              oncontextmenu="return false;"
-              class="w-6 h-6 object-contain shrink-0 select-none pointer-events-none"
-            />
-            <span class="text-foreground font-bold tracking-tight text-xl">goton</span>
-          </div>
-          <p class="text-sm text-muted-foreground leading-relaxed">
-            {{ t('footerSubtitle') }}
-          </p>
-        </div>
+      <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8 text-sm">
+        <!-- Brand: the logo assembles from particles in its own pink and scatters from the pointer. -->
+        <RouterLink to="/launchpad" class="inline-flex self-start" aria-label="goton">
+          <ParticleShape src="/logo-pink.svg" label="goton" :width="132" :height="144" :gap="3" />
+        </RouterLink>
 
         <!-- Product Links -->
         <div class="space-y-2">
@@ -81,19 +67,6 @@
                 <ExternalLink class="w-3 h-3 text-muted-foreground" />
               </a>
             </li>
-          </ul>
-        </div>
-
-        <!-- Resources & Network -->
-        <div class="space-y-2">
-          <h2 class="text-sm font-semibold uppercase tracking-wider text-foreground">
-            {{ t('network') }}
-          </h2>
-          <ul class="space-y-2 text-sm text-muted-foreground">
-            <li>{{ activeNetwork.name }} ({{ activeNetwork.chainId }})</li>
-            <li>{{ t(isInPoolLaunch ? 'footerPoolFromLaunch' : 'footerCurveToV4') }}</li>
-            <li>{{ t('footerLiquidityLocked') }}</li>
-            <li>{{ t(isInPoolLaunch ? 'footerSplitInPool' : 'footerSplitCurve') }}</li>
           </ul>
         </div>
 
@@ -200,6 +173,7 @@
     />
     <CookieConsentBanner />
     <Toaster />
+    <ConfettiOverlay />
   </div>
 </template>
 
@@ -207,12 +181,12 @@
 import { defineAsyncComponent, onMounted, onUnmounted, ref, watch, computed } from 'vue';
 import { useRouter, useRoute, RouterLink, RouterView } from 'vue-router';
 import { ExternalLink, BookOpen } from 'lucide-vue-next';
-import { getLaunchModel } from '@goton/math-sdk';
 import { useI18n } from '@/lib/i18n';
 import { legalUrl, resolveDocsUrl } from '@/lib/site';
 import AppNavbar from './components/AppNavbar.vue';
 import MaintenanceBanner from './components/MaintenanceBanner.vue';
 import { Toaster } from '@/components/ui/sonner';
+import { ConfettiOverlay, ParticleShape } from '@/components/motion';
 import { walletAddress, walletModalOpen } from './lib/wallet-store';
 import { useWallet } from './composables/useWallet';
 import { useOrderNotifications } from './composables/useOrderNotifications';
@@ -230,7 +204,6 @@ const CookieConsentBanner = defineAsyncComponent(
 
 const { t, locale } = useI18n();
 const { activeNetwork, disconnectWallet, account } = useWallet();
-const isInPoolLaunch = computed(() => getLaunchModel(activeNetwork.value.chainId) === 'v4-in-pool');
 const router = useRouter();
 // Toast when one of the connected wallet's limit / TP / SL orders fills, on any page.
 useOrderNotifications(account, router, t);

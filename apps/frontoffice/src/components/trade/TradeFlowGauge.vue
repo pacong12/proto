@@ -24,15 +24,21 @@
 
     <!-- B% / S% bar, from real buy and sell volume (not votes) -->
     <div class="space-y-1">
-      <div class="w-full h-2 rounded-full bg-muted/60 overflow-hidden flex">
+      <!-- The split glides to each new value; a needle marks the balance point. -->
+      <div class="relative w-full h-2 rounded-full bg-muted/60 overflow-hidden flex">
         <template v-if="flow && flow.buyPercent !== null">
           <div
-            class="h-full bg-emerald-500 transition-all duration-500"
+            class="h-full bg-emerald-500 transition-[width] duration-700 ease-[var(--ease-glide)]"
             :style="{ width: `${flow.buyPercent}%` }"
           />
           <div
-            class="h-full bg-rose-500 transition-all duration-500"
+            class="h-full bg-rose-500 transition-[width] duration-700 ease-[var(--ease-glide)]"
             :style="{ width: `${flow.sellPercent}%` }"
+          />
+          <span
+            class="absolute inset-y-0 w-0.5 -translate-x-1/2 bg-background transition-[left] duration-700 ease-[var(--ease-glide)]"
+            :style="{ left: `${flow.buyPercent}%` }"
+            aria-hidden="true"
           />
         </template>
       </div>
@@ -42,8 +48,13 @@
       </p>
       <template v-else>
         <div class="flex items-center justify-between text-xs font-mono font-bold">
-          <span class="text-emerald-500">B {{ formatPercent(flow.buyPercent) }}</span>
-          <span class="text-rose-500">{{ formatPercent(flow.sellPercent!) }} S</span>
+          <span class="text-emerald-500"
+            >B <AnimatedNumber :value="flow.buyPercent" :format="formatPercent" :duration="700"
+          /></span>
+          <span class="text-rose-500"
+            ><AnimatedNumber :value="flow.sellPercent!" :format="formatPercent" :duration="700" />
+            S</span
+          >
         </div>
         <div
           class="flex items-center justify-between text-xs font-mono text-muted-foreground tabular-nums"
@@ -67,6 +78,7 @@ import { onMounted, onUnmounted, ref, watch } from 'vue';
 import { apiFetch } from '@/lib/api-client';
 import { useI18n } from '@/lib/i18n';
 import { formatCompactUsd } from '@/lib/utils';
+import { AnimatedNumber } from '@/components/motion';
 
 /**
  * Buy vs sell pressure, like the B% / S% bar on a centralized exchange: the share of quote volume

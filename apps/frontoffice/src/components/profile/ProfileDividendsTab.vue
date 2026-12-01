@@ -18,7 +18,8 @@
         <!-- Total + Claim All -->
         <div class="flex items-end justify-between pt-3 border-t border-border/60">
           <div>
-            <span class="text-xs text-muted-foreground uppercase block">
+            <span class="text-xs text-muted-foreground uppercase flex items-center gap-1.5">
+              <LiveDot v-if="dividendsHasAny" />
               {{ t('totalClaimable') }}
             </span>
             <p
@@ -53,7 +54,7 @@
             <div>
               <span class="font-bold text-foreground">${{ entry.tokenSymbol }}</span>
               <span class="text-muted-foreground ml-2">
-                {{ entry.earnedFormatted }} {{ entry.currencySymbol }}
+                <DividendAmount :value="entry.earnedFormatted" /> {{ entry.currencySymbol }}
               </span>
             </div>
             <Button
@@ -100,6 +101,8 @@ import { useI18n } from '@/lib/i18n';
 import { Card } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Empty } from '@/components/ui/empty';
+import { LiveDot } from '@/components/motion';
+import DividendAmount from './DividendAmount.vue';
 
 const { t } = useI18n();
 

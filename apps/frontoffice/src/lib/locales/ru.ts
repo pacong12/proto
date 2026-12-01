@@ -225,8 +225,6 @@ const messages: Record<string, string> = {
   activity: 'Активность',
   light: 'Светлая',
   dark: 'Тёмная',
-  footerSubtitle:
-    'Запускайте и исследуйте токены с фиксированным запасом на Robinhood Chain & Arc. Ваш кошелек отправляет каждую транзакцию. goton не хранит активы.',
   product: 'Продукт',
   network: 'Сеть',
   legal: 'Юридическая информация',
@@ -463,6 +461,7 @@ const messages: Record<string, string> = {
   creator: 'Создатель',
   buyback: 'Выкуп',
   growth: 'Ликвидность',
+  taxRevenue: 'Налоговый доход',
   pnlShareTitle: 'Поделиться карточкой PnL',
   pnlShare: 'Поделиться PnL',
   pnlShareHint: 'Ваша прибыль и убыток по этому токену',
@@ -553,9 +552,6 @@ const messages: Record<string, string> = {
   orderTypeMarket: 'Рынок',
   orderTypeLimit: 'Лимит',
   orderTypeTpSl: 'TP / SL',
-  footerCurveToV4: 'Бондинг-кривая, затем Uniswap v4',
-  footerPoolFromLaunch: 'Пул Uniswap v4 с запуска',
-  footerLiquidityLocked: 'Ликвидность заблокирована навсегда',
   inPoolLiveHint:
     'Торгуется в заблокированном пуле Uniswap v4 с первого блока. Кривую заполнять не нужно.',
   memestockMomentum: 'Импульс',
@@ -623,8 +619,6 @@ const messages: Record<string, string> = {
   holderBurned: 'Адрес сжигания',
   holderContract: 'Контракт протокола',
   holderAtCall: 'Держатель на момент колла',
-  footerSplitCurve: 'Комиссии пула: 30% протоколу, остальное по схеме каждого токена',
-  footerSplitInPool: 'Комиссии пула и налог: 20% протоколу, остальное по схеме каждого токена',
   launchPrebuyRequired:
     '{network}: без комиссии за запуск, но нужна предпокупка не менее {min} {symbol}.',
   launchPrebuyTooLow: 'Предпокупка должна быть не менее {min} {symbol}',
