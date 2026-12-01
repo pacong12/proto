@@ -225,8 +225,6 @@ const messages: Record<string, string> = {
   activity: 'Atividade',
   light: 'Claro',
   dark: 'Escuro',
-  footerSubtitle:
-    'Lance e explore tokens de fornecimento fixo na Robinhood Chain & Arc. Sua carteira envia cada transação. goton não custodia ativos.',
   product: 'Produto',
   network: 'Rede',
   legal: 'Legal',
@@ -461,6 +459,7 @@ const messages: Record<string, string> = {
   creator: 'Criador',
   buyback: 'Recompra',
   growth: 'Crescimento',
+  taxRevenue: 'Receita de impostos',
   pnlShareTitle: 'Compartilhar cartão de PnL',
   pnlShare: 'Compartilhar PnL',
   pnlShareHint: 'Seu lucro e prejuízo neste token',
@@ -550,9 +549,6 @@ const messages: Record<string, string> = {
   orderTypeMarket: 'Mercado',
   orderTypeLimit: 'Limite',
   orderTypeTpSl: 'TP / SL',
-  footerCurveToV4: 'Curva de bonding, depois Uniswap v4',
-  footerPoolFromLaunch: 'Pool Uniswap v4 desde o lançamento',
-  footerLiquidityLocked: 'Liquidez travada para sempre',
   inPoolLiveHint:
     'Negociado no pool Uniswap v4 travado desde o primeiro bloco. Não há curva para preencher.',
   memestockMomentum: 'Momentum',
@@ -620,9 +616,6 @@ const messages: Record<string, string> = {
   holderBurned: 'Endereço de queima',
   holderContract: 'Contrato do protocolo',
   holderAtCall: 'Holder na publicação',
-  footerSplitCurve: 'Taxas do pool: 30% protocolo, o resto conforme a divisão de cada token',
-  footerSplitInPool:
-    'Taxas do pool e imposto: 20% protocolo, o resto conforme a divisão de cada token',
   launchPrebuyRequired:
     '{network}: sem taxa de lançamento, mas uma pré-compra de pelo menos {min} {symbol} é obrigatória.',
   launchPrebuyTooLow: 'A pré-compra deve ser de pelo menos {min} {symbol}',

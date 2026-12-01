@@ -225,8 +225,6 @@ const messages: Record<string, string> = {
   activity: 'Activité',
   light: 'Clair',
   dark: 'Sombre',
-  footerSubtitle:
-    'Lancez et explorez des tokens à offre fixe sur Robinhood Chain & Arc. Votre portefeuille soumet chaque transaction. goton ne conserve pas vos actifs.',
   product: 'Produit',
   network: 'Réseau',
   legal: 'Mentions Légales',
@@ -465,6 +463,7 @@ const messages: Record<string, string> = {
   creator: 'Créateur',
   buyback: 'Rachat',
   growth: 'Croissance',
+  taxRevenue: 'Revenus de la taxe',
   pnlShareTitle: 'Partager la carte PnL',
   pnlShare: 'Partager le PnL',
   pnlShareHint: 'Vos gains et pertes sur ce token',
@@ -555,9 +554,6 @@ const messages: Record<string, string> = {
   orderTypeMarket: 'Marché',
   orderTypeLimit: 'Limite',
   orderTypeTpSl: 'TP / SL',
-  footerCurveToV4: 'Courbe de bonding, puis Uniswap v4',
-  footerPoolFromLaunch: 'Pool Uniswap v4 dès le lancement',
-  footerLiquidityLocked: 'Liquidité verrouillée à vie',
   inPoolLiveHint:
     'Se négocie dans son pool Uniswap v4 verrouillé dès le premier bloc. Aucune courbe à remplir.',
   memestockMomentum: 'Momentum',
@@ -625,9 +621,6 @@ const messages: Record<string, string> = {
   holderBurned: 'Adresse de burn',
   holderContract: 'Contrat du protocole',
   holderAtCall: 'Détenteur au moment du call',
-  footerSplitCurve: 'Frais du pool : 30 % protocole, le reste selon la répartition de chaque jeton',
-  footerSplitInPool:
-    'Frais du pool et taxe : 20 % protocole, le reste selon la répartition de chaque jeton',
   launchPrebuyRequired:
     '{network} : pas de frais de lancement, mais un pré-achat d’au moins {min} {symbol} est requis.',
   launchPrebuyTooLow: 'Le pré-achat doit être d’au moins {min} {symbol}',

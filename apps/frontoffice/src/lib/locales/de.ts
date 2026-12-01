@@ -224,8 +224,6 @@ const messages: Record<string, string> = {
   activity: 'Aktivität',
   light: 'Hell',
   dark: 'Dunkel',
-  footerSubtitle:
-    'Starte und erkunde Token mit festem Angebot auf Robinhood Chain & Arc. Deine Wallet sendet jede Transaktion. goton verwahrt keine Vermögenswerte.',
   product: 'Produkt',
   network: 'Netzwerk',
   legal: 'Rechtliches',
@@ -464,6 +462,7 @@ const messages: Record<string, string> = {
   creator: 'Ersteller',
   buyback: 'Rückkauf',
   growth: 'Wachstum',
+  taxRevenue: 'Steuereinnahmen',
   pnlShareTitle: 'PnL-Karte teilen',
   pnlShare: 'PnL teilen',
   pnlShareHint: 'Dein Gewinn und Verlust bei diesem Token',
@@ -553,9 +552,6 @@ const messages: Record<string, string> = {
   orderTypeMarket: 'Markt',
   orderTypeLimit: 'Limit',
   orderTypeTpSl: 'TP / SL',
-  footerCurveToV4: 'Bonding-Curve, dann Uniswap v4',
-  footerPoolFromLaunch: 'Uniswap-v4-Pool ab dem Launch',
-  footerLiquidityLocked: 'Liquidität dauerhaft gesperrt',
   inPoolLiveHint:
     'Wird ab dem ersten Block in seinem gesperrten Uniswap-v4-Pool gehandelt. Es gibt keine Curve zu füllen.',
   memestockMomentum: 'Momentum',
@@ -623,9 +619,6 @@ const messages: Record<string, string> = {
   holderBurned: 'Burn-Adresse',
   holderContract: 'Protokollvertrag',
   holderAtCall: 'Halter beim Call',
-  footerSplitCurve: 'Pool-Gebühren: 30 % Protokoll, der Rest nach der Aufteilung des Tokens',
-  footerSplitInPool:
-    'Pool-Gebühren und Steuer: 20 % Protokoll, der Rest nach der Aufteilung des Tokens',
   launchPrebuyRequired:
     '{network}: keine Launch-Gebühr, aber ein Pre-Buy von mindestens {min} {symbol} ist erforderlich.',
   launchPrebuyTooLow: 'Der Pre-Buy muss mindestens {min} {symbol} betragen',

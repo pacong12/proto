@@ -145,8 +145,6 @@ const messages: Record<string, string> = {
   light: 'Light',
   dark: 'Dark',
   system: 'System',
-  footerSubtitle:
-    'Launch and explore fixed-supply tokens on Robinhood Chain & Arc. Your wallet submits every transaction. goton does not custody assets.',
   footerDisclaimer:
     'Transactions are submitted through your wallet and may be irreversible. Tokens can be volatile.',
   copyright: '© 2026 Goton Labs, LLC. Fixed-supply token launch protocol on Robinhood Chain & Arc.',
@@ -458,6 +456,7 @@ const messages: Record<string, string> = {
   creator: 'Creator',
   buyback: 'Buyback',
   growth: 'Growth',
+  taxRevenue: 'Tax revenue',
   pnlShareTitle: 'Share PnL card',
   pnlShare: 'Share PnL',
   pnlShareHint: 'Your profit and loss on this token',
@@ -547,9 +546,6 @@ const messages: Record<string, string> = {
   orderTypeMarket: 'Market',
   orderTypeLimit: 'Limit',
   orderTypeTpSl: 'TP / SL',
-  footerCurveToV4: 'Bonding curve, then Uniswap v4',
-  footerPoolFromLaunch: 'Uniswap v4 pool from launch',
-  footerLiquidityLocked: 'Liquidity locked permanently',
   inPoolLiveHint:
     'Trades in its locked Uniswap v4 pool from the first block. There is no curve to fill.',
   memestockMomentum: 'Momentum',
@@ -617,8 +613,6 @@ const messages: Record<string, string> = {
   holderBurned: 'Burn address',
   holderContract: 'Protocol contract',
   holderAtCall: 'Holder at call',
-  footerSplitCurve: 'Pool fees: 30% protocol, rest by each token’s split',
-  footerSplitInPool: 'Pool fees and tax: 20% protocol, rest by each token’s split',
   launchPrebuyRequired:
     '{network}: no launch fee, but a pre-buy of at least {min} {symbol} is required.',
   launchPrebuyTooLow: 'Pre-buy must be at least {min} {symbol}',

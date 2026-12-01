@@ -73,6 +73,11 @@
             v-for="trade in paginatedTrades"
             :key="trade.id || trade.transactionHash"
             class="border-b border-border/60 hover:bg-muted/40 transition-colors"
+            :class="
+              isFresh(trade)
+                ? ['motion-row-in', trade.isBuy ? 'motion-flash-up' : 'motion-flash-down']
+                : undefined
+            "
           >
             <!-- 1. Time / Age -->
             <TableCell class="py-2 px-3 whitespace-nowrap text-muted-foreground text-xs">
@@ -198,6 +203,7 @@ import {
 } from '@/lib/utils';
 import { getUserIdentity } from '@/lib/username';
 import { FALLBACK_ETH_PRICE_USD } from '@goton/shared-types';
+import { useFreshKeys } from '@/composables/motion';
 
 const { t } = useI18n();
 
@@ -233,6 +239,12 @@ const props = withDefaults(defineProps<Props>(), {
   quoteAssetPriceUsd: FALLBACK_ETH_PRICE_USD,
   explorerUrl: '',
 });
+
+/** Trades that arrived after the table first loaded slide in and flash buy green / sell red. */
+const { isFresh } = useFreshKeys(
+  () => props.trades,
+  (trade) => trade.id || trade.transactionHash,
+);
 
 type TradeFilterType = 'all' | 'buy' | 'sell';
 const tradeFilter = ref<TradeFilterType>('all');

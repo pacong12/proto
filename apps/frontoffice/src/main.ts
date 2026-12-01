@@ -2,6 +2,7 @@ import { createApp } from 'vue';
 import App from './App.vue';
 import { router } from './router';
 import './style.css';
+import './motion.css';
 import 'vue-sonner/style.css';
 import { initAnalytics } from './lib/analytics';
 import { applyRouteSeo } from './lib/seo';

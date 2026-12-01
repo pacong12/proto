@@ -144,8 +144,6 @@ const messages: Record<string, string> = {
   light: 'Terang',
   dark: 'Gelap',
   system: 'Sistem',
-  footerSubtitle:
-    'Luncurkan dan jelajahi token pasokan tetap di Robinhood Chain & Arc. Dompet Anda mengirimkan setiap transaksi. goton tidak menyimpan aset.',
   footerDisclaimer:
     'Transaksi dikirimkan melalui dompet Anda dan tidak dapat dibatalkan. Token bisa sangat volatil.',
   copyright:
@@ -460,6 +458,7 @@ const messages: Record<string, string> = {
   creator: 'Kreator',
   buyback: 'Buyback',
   growth: 'Pertumbuhan',
+  taxRevenue: 'Pendapatan pajak',
   pnlShareTitle: 'Bagikan kartu PnL',
   pnlShare: 'Bagikan PnL',
   pnlShareHint: 'Untung dan rugimu di token ini',
@@ -549,9 +548,6 @@ const messages: Record<string, string> = {
   orderTypeMarket: 'Market',
   orderTypeLimit: 'Limit',
   orderTypeTpSl: 'TP / SL',
-  footerCurveToV4: 'Bonding curve, lalu Uniswap v4',
-  footerPoolFromLaunch: 'Pool Uniswap v4 sejak peluncuran',
-  footerLiquidityLocked: 'Likuiditas dikunci permanen',
   inPoolLiveHint:
     'Diperdagangkan di pool Uniswap v4 terkunci sejak blok pertama. Tidak ada kurva yang perlu diisi.',
   memestockMomentum: 'Momentum',
@@ -619,8 +615,6 @@ const messages: Record<string, string> = {
   holderBurned: 'Alamat burn',
   holderContract: 'Kontrak protokol',
   holderAtCall: 'Holder saat call',
-  footerSplitCurve: 'Fee pool: 30% protokol, sisanya mengikuti pembagian tiap token',
-  footerSplitInPool: 'Fee pool dan pajak: 20% protokol, sisanya mengikuti pembagian tiap token',
   launchPrebuyRequired:
     '{network}: tanpa biaya peluncuran, tetapi pre-buy minimal {min} {symbol} wajib.',
   launchPrebuyTooLow: 'Pre-buy minimal {min} {symbol}',
