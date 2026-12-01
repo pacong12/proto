@@ -1,15 +1,44 @@
 import { ROBINHOOD_NETWORK, ROBINHOOD_CHAIN_ID } from './robinhood';
 import { ARC_NETWORK, ARC_CHAIN_ID } from './arc';
-import type { NetworkConfig } from './types';
+import { ELYSIUM_NETWORK, ELYSIUM_CHAIN_ID } from './elysium';
+import { getEnv } from './env';
+import { isDeployed, type NetworkConfig } from './types';
 
 /**
- * Every supported network. The first entry is the default network.
+ * Every network Goton has a module for, enabled or not. The first entry is the default network.
  * To add a chain: create `./<slug>.ts` exporting a `NetworkConfig`, then append it here
  * (see README.md in this folder for the full cross-package checklist).
  */
-export const CHAINS: readonly NetworkConfig[] = [ROBINHOOD_NETWORK, ARC_NETWORK];
+export const ALL_CHAINS: readonly NetworkConfig[] = [
+  ROBINHOOD_NETWORK,
+  ARC_NETWORK,
+  ELYSIUM_NETWORK,
+];
 
-export type SupportedChainId = typeof ROBINHOOD_CHAIN_ID | typeof ARC_CHAIN_ID | (number & {});
+/**
+ * Whether the apps serve a network. `ENABLED_CHAINS` (comma-separated slugs, e.g.
+ * `robinhood,arc`) lists them explicitly; without it, a network is enabled once its launch
+ * factory is deployed, so a chain whose contracts are not configured never reaches users.
+ */
+export function isChainEnabled(
+  net: NetworkConfig,
+  enabledList = getEnv('ENABLED_CHAINS', ''),
+): boolean {
+  const slugs = enabledList
+    .split(',')
+    .map((s) => s.trim().toLowerCase())
+    .filter(Boolean);
+  if (slugs.length > 0) return slugs.includes(net.slug);
+  return isDeployed(net.contracts.factoryV2 ?? net.contracts.factory);
+}
+
+const enabled = ALL_CHAINS.filter((net) => isChainEnabled(net));
+
+/** Networks the apps serve (see `isChainEnabled`); never empty, falling back to the default network. */
+export const CHAINS: readonly NetworkConfig[] = enabled.length > 0 ? enabled : [ALL_CHAINS[0]];
+
+export type SupportedChainId =
+  typeof ROBINHOOD_CHAIN_ID | typeof ARC_CHAIN_ID | typeof ELYSIUM_CHAIN_ID | (number & {});
 
 export const SUPPORTED_CHAINS: Record<number, NetworkConfig> = Object.fromEntries(
   CHAINS.map((net) => [net.chainId, net]),

@@ -1,7 +1,7 @@
 import { erc20Abi, type PublicClient } from 'viem';
 import {
   getChainAbis,
-  launchpadV2FactoryArcAbi,
+  gotonInPoolV4FactoryAbi,
   gotonFeeSplitterAbi,
   gotonV4GraduatorAbi,
   gotonV4HookAbi,
@@ -9,6 +9,7 @@ import {
 import { protoV4PoolKey, type V4PoolKey } from '@goton/contracts-abi';
 import { UNDEPLOYED, type NetworkConfig } from './types';
 import { v4PoolId } from './v4-pool';
+import { poolQuoteOf } from './quote';
 
 export interface FeeSplitterInfo {
   address: `0x${string}`;
@@ -46,7 +47,7 @@ export async function resolveFeeSplitter(
     if (!isDeployed(factory)) return null;
     const launch = await client.readContract({
       address: factory,
-      abi: launchpadV2FactoryArcAbi,
+      abi: gotonInPoolV4FactoryAbi,
       functionName: 'launches',
       args: [token],
     });
@@ -73,17 +74,11 @@ export function supportsFeeSplitters(network: NetworkConfig): boolean {
   return isDeployed(network.contracts.factoryV2 ?? network.contracts.factory);
 }
 
-/**
- * PoolKey of a token's Goton v4 pool. Bonding-curve chains (with a graduator) pair the token with
- * native ETH; in-pool chains pair it with the chain's quote ERC-20 (`contracts.weth`, USDC on Arc).
- */
+/** PoolKey of a token's Goton v4 pool, quoted in the network's pool quote currency. */
 export function protoV4PoolKeyFor(network: NetworkConfig, token: `0x${string}`): V4PoolKey | null {
   const hook = network.contracts.memeHook;
   if (!isDeployed(hook)) return null;
-  const quote = getChainAbis(network.chainId).graduator
-    ? (UNDEPLOYED as `0x${string}`)
-    : network.contracts.weth;
-  return protoV4PoolKey(token, quote, hook);
+  return protoV4PoolKey(token, poolQuoteOf(network), hook);
 }
 
 /** Basis points of GotonFeeSplitter's split. */
@@ -150,14 +145,14 @@ export async function readCreatorFees(
 /** The contract holding a token's locked LP position: the graduator, or the Arc factory. */
 export function feeCollector(network: NetworkConfig): {
   address: `0x${string}`;
-  abi: typeof gotonV4GraduatorAbi | typeof launchpadV2FactoryArcAbi;
+  abi: typeof gotonV4GraduatorAbi | typeof gotonInPoolV4FactoryAbi;
 } | null {
   const graduated = Boolean(getChainAbis(network.chainId).graduator);
   const address = graduated
     ? network.contracts.graduator
     : (network.contracts.factoryV2 ?? network.contracts.factory);
   if (!isDeployed(address)) return null;
-  return { address, abi: graduated ? gotonV4GraduatorAbi : launchpadV2FactoryArcAbi };
+  return { address, abi: graduated ? gotonV4GraduatorAbi : gotonInPoolV4FactoryAbi };
 }
 
 /** Quote-side LP fees collectFees would collect now (simulated), 0 when it cannot. */

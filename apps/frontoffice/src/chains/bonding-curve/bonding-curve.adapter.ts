@@ -5,14 +5,17 @@ import {
   type PublicClient,
   type WalletClient,
 } from 'viem';
-import { launchpadTokenAbi, launchpadV2FactoryAbi, gotonV4GraduatorAbi } from '@goton/shared-types';
+import {
+  launchpadTokenAbi,
+  launchpadV2FactoryAbi,
+  gotonV4GraduatorAbi,
+  poolQuoteOf,
+} from '@goton/shared-types';
 import { revenueSplitToBps, taxPercentToBps } from '@goton/math-sdk';
 import type { ChainLaunchParams, ChainLaunchResult, ChainSwapParams } from '../types';
 import { waitForReceiptWithFallback } from '../../lib/viem-client';
 import { LaunchpadChainAdapter } from '../shared/base.adapter';
 import { isDeployed, parseInitialBuyWei } from '../shared/utils';
-
-const NATIVE_ETH = '0x0000000000000000000000000000000000000000' as const;
 
 // PUSH4 <selector>, as the factory's function dispatcher has it.
 const LAUNCH_WITH_CONFIG_DISPATCH = `63${toFunctionSelector(
@@ -48,7 +51,7 @@ async function factoryTakesLaunchConfig(
  */
 export class BondingCurveChainAdapter extends LaunchpadChainAdapter {
   /** Graduated pools pair the token with native ETH. */
-  protected readonly poolQuote = { quote: NATIVE_ETH, nativeScale: 1n };
+  protected readonly poolQuote = { quote: poolQuoteOf(this.network), nativeScale: 1n };
 
   async launchToken(
     params: ChainLaunchParams,

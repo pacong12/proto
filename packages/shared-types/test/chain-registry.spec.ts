@@ -2,7 +2,13 @@ import { describe, it, expect } from 'vitest';
 import { getChainMathConfig, getLaunchModel, CHAIN_MATH_CONFIGS } from '@goton/math-sdk';
 import { CHAIN_ABIS, getChainAbis, getFactoryV2Abi } from '@goton/contracts-abi';
 import {
+  ALL_CHAINS,
   CHAINS,
+  ELYSIUM_NETWORK,
+  NATIVE_CURRENCY,
+  isChainEnabled,
+  poolQuoteOf,
+  protoV4PoolKeyFor,
   DEFAULT_NETWORK,
   SUPPORTED_CHAINS,
   ROBINHOOD_NETWORK,
@@ -28,17 +34,18 @@ describe('chain registry', () => {
   });
 
   it('registers the same chains in shared-types, math-sdk and contracts-abi', () => {
-    // Arc testnet (5042002) is registered for math and ABIs whether or not ARC_CHAIN_ID selects it.
+    // Testnets (Arc 5042002, Elysium 99801) are registered for math and ABIs whether or not
+    // ARC_CHAIN_ID / ELYSIUM_CHAIN_ID selects them.
     const ids = (list: readonly { chainId: number }[]) =>
       list
         .map((c) => c.chainId)
-        .filter((id) => id !== 5042002)
+        .filter((id) => id !== 5042002 && id !== 99801)
         .sort();
-    expect(ids(CHAIN_MATH_CONFIGS)).toEqual(ids(CHAINS));
-    expect(ids(CHAIN_ABIS)).toEqual(ids(CHAINS));
+    expect(ids(CHAIN_MATH_CONFIGS)).toEqual(ids(ALL_CHAINS));
+    expect(ids(CHAIN_ABIS)).toEqual(ids(ALL_CHAINS));
   });
 
-  it.each(CHAINS.map((c) => [c.slug, c] as const))(
+  it.each(ALL_CHAINS.map((c) => [c.slug, c] as const))(
     '%s: math-sdk matches network config',
     (slug, net) => {
       const math = getChainMathConfig(net.chainId);
@@ -53,7 +60,7 @@ describe('chain registry', () => {
     },
   );
 
-  it.each(CHAINS.map((c) => [c.slug, c] as const))(
+  it.each(ALL_CHAINS.map((c) => [c.slug, c] as const))(
     '%s: contracts-abi slug matches',
     (slug, net) => {
       expect(CHAIN_ABIS.find((a) => a.chainId === net.chainId)?.slug).toBe(slug);
@@ -62,6 +69,50 @@ describe('chain registry', () => {
       );
     },
   );
+});
+
+describe('enabling networks', () => {
+  it('serves only networks whose launch factory is deployed by default', () => {
+    // No Elysium factory is configured in tests: it stays out of CHAINS.
+    expect(isChainEnabled(ELYSIUM_NETWORK, '')).toBe(false);
+    expect(CHAINS).not.toContain(ELYSIUM_NETWORK);
+    expect(isChainEnabled(ARC_NETWORK, '')).toBe(true);
+    expect(CHAINS).toEqual(ALL_CHAINS.filter((net) => isChainEnabled(net)));
+  });
+
+  it('follows ENABLED_CHAINS when it is set', () => {
+    expect(isChainEnabled(ELYSIUM_NETWORK, 'robinhood, Elysium')).toBe(true);
+    expect(isChainEnabled(ARC_NETWORK, 'robinhood, elysium')).toBe(false);
+  });
+});
+
+describe('elysium in-pool v4 network', () => {
+  it('quotes pools in native HYPE through the in-pool factory', () => {
+    expect(getChainMathConfig(ELYSIUM_NETWORK.chainId)?.model).toBe('v4-in-pool');
+    expect(poolQuoteOf(ELYSIUM_NETWORK)).toBe(NATIVE_CURRENCY);
+    expect(nativeWeiPerQuoteUnit(ELYSIUM_NETWORK)).toBe(1n);
+    expect(stableQuoteUsd(ELYSIUM_NETWORK)).toBeNull();
+    expect(getFactoryV2Abi(ELYSIUM_NETWORK.chainId)).toBe(getFactoryV2Abi(ARC_NETWORK.chainId));
+  });
+
+  it('builds a pool key with native HYPE as currency0 once the hook is set', () => {
+    const hook = '0x00000000000000000000000000000000000020cc' as const;
+    const token = '0x1111111111111111111111111111111111111111' as const;
+    const net = { ...ELYSIUM_NETWORK, contracts: { ...ELYSIUM_NETWORK.contracts, memeHook: hook } };
+    expect(protoV4PoolKeyFor(ELYSIUM_NETWORK, token)).toBeNull();
+    expect(protoV4PoolKeyFor(net, token)).toMatchObject({
+      currency0: NATIVE_CURRENCY,
+      currency1: token,
+      hooks: hook,
+    });
+  });
+});
+
+describe('pool quote currency', () => {
+  it('is native ETH on Robinhood and the USDC ERC-20 on Arc', () => {
+    expect(poolQuoteOf(ROBINHOOD_NETWORK)).toBe(NATIVE_CURRENCY);
+    expect(poolQuoteOf(ARC_NETWORK)).toBe(ARC_NETWORK.contracts.weth);
+  });
 });
 
 describe('arc in-pool v4 network', () => {
@@ -143,6 +194,14 @@ describe('network helpers', () => {
       name: net.blockExplorerName,
       url: net.blockExplorer,
     });
+  });
+});
+
+describe('Elysium testnet', () => {
+  it('shares Elysium mainnet ABIs and math', () => {
+    expect(getChainAbis(99801).factoryV2).toBe(getChainAbis(99901).factoryV2);
+    expect(getChainMathConfig(99801)?.slug).toBe('elysium');
+    expect(getLaunchModel(99801)).toBe('v4-in-pool');
   });
 });
 

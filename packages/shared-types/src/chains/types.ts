@@ -5,6 +5,9 @@
  */
 export const UNDEPLOYED = '0x0000000000000000000000000000000000000000' as const;
 
+/** Currency address of a chain's native gas token in Uniswap v4 pool keys. */
+export const NATIVE_CURRENCY = '0x0000000000000000000000000000000000000000' as const;
+
 /** Whether an address is set: present and not UNDEPLOYED (address(0)). */
 export function isDeployed(address?: string | null): address is `0x${string}` {
   return Boolean(address) && address!.toLowerCase() !== UNDEPLOYED;
@@ -41,8 +44,20 @@ export interface NetworkConfig {
   blockExplorer: string;
   /** Display name of `blockExplorer` (wallet chain metadata). */
   blockExplorerName: string;
-  /** Decimals of `contracts.weth`, the ERC-20 quote of launch pools (6 for USDC on Arc). */
+  /** Decimals of the launch pools' quote currency (6 for USDC on Arc, 18 for a native quote). */
   quoteTokenDecimals: number;
+  /**
+   * Quote currency of Goton's v4 pools: `NATIVE_CURRENCY` for the native gas token (Robinhood ETH,
+   * Elysium HYPE), else an ERC-20. Defaults to `contracts.weth` (Arc USDC).
+   */
+  poolQuote?: `0x${string}`;
+  /** Live USD price source of a floating quote currency (unused for stablecoin quotes). */
+  quotePriceFeed?: {
+    /** CoinGecko `simple/price` id, e.g. 'ethereum'. */
+    coingeckoId: string;
+    /** Coinbase spot pair, e.g. 'ETH-USD', used when CoinGecko fails. */
+    coinbasePair: string;
+  };
   keeper: {
     /** Smallest accrued amount, in quote-token units, worth a keeper transaction. */
     minQuote: bigint;

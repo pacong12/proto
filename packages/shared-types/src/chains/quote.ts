@@ -19,3 +19,8 @@ export function stableQuoteUsd(cfg: NetworkConfig): number | null {
 export function nativeWeiPerQuoteUnit(cfg: NetworkConfig): bigint {
   return 10n ** BigInt(cfg.nativeCurrency.decimals - cfg.quoteTokenDecimals);
 }
+
+/** Quote currency of a network's Goton v4 pools (NATIVE_CURRENCY for the native gas token). */
+export function poolQuoteOf(cfg: NetworkConfig): `0x${string}` {
+  return cfg.poolQuote ?? cfg.contracts.weth;
+}

@@ -60,8 +60,8 @@ Arc and Elysium factories only set their quote currency and launch defaults), `G
 buyback-and-burn), `VestingVault`, plus `src/libraries/`
 (incl. `v4/TickMath`, `v4/V4Lib`) and `src/interfaces/`. Elysium (Kinetiq, chain 99901) has its contracts in `contracts/src/chains/elysium/`,
 `contracts/script/elysium/` and `contracts/test/elysium/`: the Arc in-pool v4 model quoted in native HYPE
-(opening tick 173200 ≈ 30.09 HYPE FDV, bond tick 144200 ≈ 546.7 HYPE FDV, 0.05 HYPE minimum prebuy). It is not
-yet registered in `CHAINS`, so the apps do not show it. Superseded contracts (V1 factory, V3 `LiquidityLocker` / `BuybackBurner` path,
+(opening tick 173200 ≈ 30.09 HYPE FDV, bond tick 144200 ≈ 546.7 HYPE FDV, 0.05 HYPE minimum prebuy). It is
+registered in `ALL_CHAINS` and stays disabled until `ELYSIUM_V4_FACTORY_ADDRESS` is set (see below). Superseded contracts (V1 factory, V3 `LiquidityLocker` / `BuybackBurner` path,
 `HolderFeeDistributor`, `ProtoLiquidityLockerV4`, `ProtoMemeHook`) live in `contracts/src/legacy/`.
 
 ### Adding a New Chain
@@ -86,6 +86,13 @@ Use the chain slug (lowercase, e.g. `base`) consistently for every folder and fi
    scripts (`smoke.ts`, `backfill-tokens.ts`) pick it up from `CHAINS`. A new launch model needs its adapter in
    `apps/frontoffice/src/chains/<model>/`, registered in `ADAPTER_FOR_MODEL` (`src/chains/index.ts`). Add
    `public/chains/<slug>.svg` for the icon.
+
+### Enabling and Disabling a Chain
+
+`packages/shared-types/src/chains/registry.ts` keeps every chain module in `ALL_CHAINS` and serves the enabled
+subset as `CHAINS`. `ENABLED_CHAINS` (and `VITE_ENABLED_CHAINS` for the frontoffice build), a comma-separated list of
+slugs, enables chains explicitly; without it a chain is enabled once its launch factory address is configured. Use
+`pause()` on a chain's factory to stop new launches on-chain.
 
 Resolvers (`resolveTokenNetwork`, `resolveNetworkByParam`, `getFactoryV2Abi`, `getChainMathConfig`) iterate the
 registries, so they pick up the new chain without code changes.

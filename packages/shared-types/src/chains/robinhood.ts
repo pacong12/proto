@@ -1,4 +1,4 @@
-import type { NetworkConfig } from './types';
+import { NATIVE_CURRENCY, type NetworkConfig } from './types';
 import { getEnv, getEnvAddresses, getEnvBigInt } from './env';
 
 /**
@@ -33,6 +33,9 @@ export const ROBINHOOD_NETWORK: NetworkConfig = {
   ),
   blockExplorerName: 'Blockscout',
   quoteTokenDecimals: 18, // WETH
+  // Graduated pools pair the token with native ETH.
+  poolQuote: NATIVE_CURRENCY,
+  quotePriceFeed: { coingeckoId: 'ethereum', coinbasePair: 'ETH-USD' },
   keeper: {
     minQuote: getEnvBigInt('KEEPER_MIN_QUOTE_ROBINHOOD', 1_000_000_000_000_000n), // 0.001 ETH
     minGasWei: 200_000_000_000_000n, // 0.0002 ETH
