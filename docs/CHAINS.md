@@ -55,9 +55,13 @@ between chains is read from the config, never from a chain ID:
 
 Chain-agnostic contracts used by every chain live in `contracts/src/core/`: `LaunchpadToken`, `BondingCurve`,
 `GotonV4Hook` (singleton v4 hook with TWAP oracle), `GotonFeeSplitter` (per-token fees and streamed dividends),
-`GotonV4Graduator` (trustless curve → v4 graduation), `GotonV4Router` (swaps), `GotonV4Buyback` (TWAP-guarded
+`GotonV4Graduator` (trustless curve → v4 graduation), `GotonInPoolV4Factory` (in-pool v4 launch logic; the
+Arc and Elysium factories only set their quote currency and launch defaults), `GotonV4Router` (swaps), `GotonV4Buyback` (TWAP-guarded
 buyback-and-burn), `VestingVault`, plus `src/libraries/`
-(incl. `v4/TickMath`, `v4/V4Lib`) and `src/interfaces/`. Superseded contracts (V1 factory, V3 `LiquidityLocker` / `BuybackBurner` path,
+(incl. `v4/TickMath`, `v4/V4Lib`) and `src/interfaces/`. Elysium (Kinetiq, chain 99901) has its contracts in `contracts/src/chains/elysium/`,
+`contracts/script/elysium/` and `contracts/test/elysium/`: the Arc in-pool v4 model quoted in native HYPE
+(opening tick 173200 ≈ 30.09 HYPE FDV, bond tick 144200 ≈ 546.7 HYPE FDV, 0.05 HYPE minimum prebuy). It is not
+yet registered in `CHAINS`, so the apps do not show it. Superseded contracts (V1 factory, V3 `LiquidityLocker` / `BuybackBurner` path,
 `HolderFeeDistributor`, `ProtoLiquidityLockerV4`, `ProtoMemeHook`) live in `contracts/src/legacy/`.
 
 ### Adding a New Chain
