@@ -8,8 +8,10 @@
             {{ currentToken.version === 'v2' ? t('bondingCurveProgress') : t('uniswapLiquidity') }}
           </span>
           <Badge
+            ref="graduationBadge"
             :variant="currentMarketData.isGraduated ? 'default' : 'outline'"
             class="text-xs h-4 px-1.5 uppercase whitespace-nowrap shrink-0"
+            :class="justGraduated ? 'motion-glow' : undefined"
           >
             {{
               currentMarketData.isGraduated
@@ -23,9 +25,17 @@
           {{ currentMarketData.graduationThresholdWeth }} {{ currencySymbol }}
         </span>
       </div>
+      <!-- Stripes flow along the bar while the curve fills; it glows once it graduates. -->
       <Progress
         :model-value="currentMarketData.graduationProgress * 100"
         class="h-2 rounded-full"
+        :class="
+          currentMarketData.isGraduated
+            ? justGraduated
+              ? 'motion-glow'
+              : undefined
+            : 'motion-progress-flow'
+        "
       />
       <div class="flex items-center justify-between text-xs text-muted-foreground">
         <span
@@ -112,13 +122,19 @@
     >
       <div>
         <span class="text-muted-foreground text-xs block">{{ t('marketCap') }}</span>
-        <span class="font-semibold text-foreground text-sm block mt-0.5 tabular-nums">
+        <span
+          class="font-semibold text-foreground text-sm block mt-0.5 tabular-nums"
+          :class="marketCapFlash"
+        >
           {{ formatMarketCap(currentMarketData.marketCapUsd) }}
         </span>
       </div>
       <div>
         <span class="text-muted-foreground text-xs block">{{ t('price') }}</span>
-        <span class="font-semibold text-foreground text-sm block mt-0.5 tabular-nums truncate">
+        <span
+          class="font-semibold text-foreground text-sm block mt-0.5 tabular-nums truncate"
+          :class="priceFlash"
+        >
           {{ formatPriceUsd(currentMarketData.priceUsd) }}
         </span>
       </div>
@@ -179,10 +195,11 @@
       </template>
       <template v-if="burnedInfo.percent > 0">
         <span aria-hidden="true">&middot;</span>
-        <span :title="t('totalBurnedSupply')">
+        <span :title="t('totalBurnedSupply')" class="inline-flex items-center gap-1">
+          <Flame class="w-3 h-3 text-orange-500 motion-flicker" aria-hidden="true" />
           {{ t('burned') }}
-          <span class="font-semibold text-foreground tabular-nums">
-            {{ burnedInfo.percent.toFixed(1) }}%
+          <span class="font-semibold text-foreground tabular-nums" :class="burnFlash">
+            <AnimatedNumber :value="burnedInfo.percent" :format="formatPercent" />
           </span>
         </span>
       </template>
@@ -209,13 +226,16 @@
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue';
-import { Check, Copy, ExternalLink } from 'lucide-vue-next';
+import { computed, ref, watch } from 'vue';
+import { Check, Copy, ExternalLink, Flame } from 'lucide-vue-next';
 import { useI18n } from '@/lib/i18n';
 import { Progress } from '@/components/ui/progress';
 import { Badge } from '@/components/ui/badge';
 import { shortenAddress, formatCompactUsd, formatPriceUsd, formatMarketCap } from '@/lib/utils';
 import type { LaunchedTokenEntity, TokenMarketData } from '@goton/shared-types';
+import { AnimatedNumber } from '@/components/motion';
+import { useFlashOnChange } from '@/composables/motion';
+import { celebrateFrom } from '@/lib/celebrate';
 
 const { t } = useI18n();
 
@@ -280,6 +300,30 @@ const remainingToGraduate = computed(() => {
   const current = parseFloat(props.currentMarketData.pairedPrincipalWeth) || 0;
   return Math.max(0, target - current).toFixed(2);
 });
+
+// Live figures flash green when they rise and red when they fall; a new burn pops orange.
+const priceFlash = useFlashOnChange(() => props.currentMarketData.priceUsd);
+const marketCapFlash = useFlashOnChange(() => props.currentMarketData.marketCapUsd);
+const burnFlash = useFlashOnChange(() => props.burnedInfo.percent, {
+  up: 'motion-burn-pop',
+  down: null,
+});
+const formatPercent = (value: number) => `${value.toFixed(1)}%`;
+
+/**
+ * Graduation seen live (not on page load): confetti from the badge, and the badge and bar glow.
+ */
+const graduationBadge = ref<{ $el?: Element } | null>(null);
+const justGraduated = ref(false);
+watch(
+  () => props.currentMarketData.isGraduated,
+  (graduated, was) => {
+    if (!graduated || was !== false) return;
+    justGraduated.value = true;
+    celebrateFrom(graduationBadge.value?.$el);
+    setTimeout(() => (justGraduated.value = false), 3_000);
+  },
+);
 
 function copyPairAddress(addr: string) {
   emit('copyPair', addr);

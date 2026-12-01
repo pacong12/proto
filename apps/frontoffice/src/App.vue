@@ -173,6 +173,7 @@
     />
     <CookieConsentBanner />
     <Toaster />
+    <ConfettiOverlay />
   </div>
 </template>
 
@@ -185,7 +186,7 @@ import { legalUrl, resolveDocsUrl } from '@/lib/site';
 import AppNavbar from './components/AppNavbar.vue';
 import MaintenanceBanner from './components/MaintenanceBanner.vue';
 import { Toaster } from '@/components/ui/sonner';
-import { ParticleShape } from '@/components/motion';
+import { ConfettiOverlay, ParticleShape } from '@/components/motion';
 import { walletAddress, walletModalOpen } from './lib/wallet-store';
 import { useWallet } from './composables/useWallet';
 import { useOrderNotifications } from './composables/useOrderNotifications';

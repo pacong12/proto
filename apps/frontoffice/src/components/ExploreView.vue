@@ -50,7 +50,8 @@
 
     <!-- 2. The latest launches. Shown while loading too (skeleton), so the list does not jump. -->
     <section v-if="latestLaunches.length > 0 || loading" v-reveal class="space-y-3">
-      <h2 class="text-base font-bold text-foreground tracking-tight">
+      <h2 class="text-base font-bold text-foreground tracking-tight flex items-center gap-2">
+        <LiveDot />
         New on {{ activeNetwork.name }}
       </h2>
       <div
@@ -222,7 +223,7 @@ import { useWallet } from '@/composables/useWallet';
 import { useTokenStore } from '@/composables/useTokenStore';
 import { usePinnedTokens } from '@/composables/usePinnedTokens';
 import { ExploreFeaturedMovers, ExploreTable, ExploreGrid } from './explore';
-import { AnimatedNumber, ParticleField } from './motion';
+import { AnimatedNumber, LiveDot, ParticleField } from './motion';
 import { vReveal } from '@/composables/motion';
 import { hasCurve } from './explore/curve';
 

@@ -349,6 +349,8 @@
           </Button>
           <Button
             v-else
+            ref="swapButton"
+            v-ripple
             :disabled="isSwapDisabled"
             class="w-full font-sans font-bold h-12 cursor-pointer rounded-xl text-sm transition shadow-md"
             :class="
@@ -359,6 +361,7 @@
             @click="$emit('executeSwap')"
           >
             <Loader2 v-if="isSwapping" class="w-4 h-4 mr-2 animate-spin" />
+            <CheckDraw v-else-if="showSwapCheck" class="w-4 h-4 mr-2" />
             <ArrowUpDown v-else class="w-4 h-4 mr-2" />
             {{ swapButtonText }}
           </Button>
@@ -481,7 +484,11 @@
 </template>
 
 <script setup lang="ts">
+import { ref, watch } from 'vue';
 import { AlertCircle, Settings, ArrowUpDown, Loader2, Share2 } from 'lucide-vue-next';
+import { CheckDraw } from '@/components/motion';
+import { vRipple } from '@/composables/motion';
+import { celebrateFrom } from '@/lib/celebrate';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover';
@@ -519,6 +526,8 @@ interface Props {
   onchainTaxConfig: { buyTaxBps: number; sellTaxBps: number };
   isSwapDisabled: boolean;
   isSwapping: boolean;
+  /** Hash of the last confirmed swap; a new one shows a drawn check and a small burst. */
+  swapSuccessTx?: string | null;
   swapButtonText: string;
   unclaimedDividendFormatted?: string;
   isClaimingDividends?: boolean;
@@ -530,10 +539,25 @@ interface Props {
   isClaimingCreatorFees?: boolean;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   currencySymbol: 'ETH',
   slippageWarnThreshold: 5.0,
+  swapSuccessTx: null,
 });
+
+const swapButton = ref<{ $el?: Element } | null>(null);
+const showSwapCheck = ref(false);
+let checkTimer: ReturnType<typeof setTimeout> | undefined;
+watch(
+  () => props.swapSuccessTx,
+  (hash) => {
+    if (!hash) return;
+    showSwapCheck.value = true;
+    celebrateFrom(swapButton.value?.$el, { count: 36 });
+    clearTimeout(checkTimer);
+    checkTimer = setTimeout(() => (showSwapCheck.value = false), 1_800);
+  },
+);
 
 const emit = defineEmits<{
   (e: 'update:tradeTab', tab: 'buy' | 'sell'): void;

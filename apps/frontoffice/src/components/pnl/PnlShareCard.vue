@@ -16,8 +16,15 @@
           :alt="t('pnlCardAlt', { name: share.traderName })"
           width="1200"
           height="630"
-          class="w-full h-full object-cover"
+          class="w-full h-full object-cover transition duration-700 ease-[var(--ease-glide)]"
+          :class="imageLoaded ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.02]'"
           @load="imageLoaded = true"
+        />
+        <!-- One light sweep across the card once it has loaded. -->
+        <span
+          v-if="imageLoaded"
+          class="motion-sheen pointer-events-none absolute inset-0"
+          aria-hidden="true"
         />
       </template>
       <Skeleton v-else class="absolute inset-0 rounded-none" />
@@ -34,7 +41,10 @@
         :class="{ 'col-span-2 sm:col-span-3': i === 0 }"
       >
         <dt class="text-muted-foreground">{{ row.label }}</dt>
-        <dd class="font-bold text-sm" :class="row.tone">{{ row.value }}</dd>
+        <dd class="font-bold text-sm" :class="row.tone">
+          <AnimatedNumber v-if="row.count !== undefined" :value="row.count" :format="row.format" />
+          <template v-else>{{ row.value }}</template>
+        </dd>
       </div>
     </dl>
 
@@ -75,6 +85,7 @@ import { useI18n } from '@/lib/i18n';
 import { formatCompactUsd, formatMarketCap } from '@/lib/utils';
 import { formatSignedPercent, formatSignedUsd, usePnlShare } from '@/composables/usePnlShare';
 import { Skeleton } from '@/components/ui/skeleton';
+import { AnimatedNumber } from '@/components/motion';
 
 const props = defineProps<{
   wallet?: string;
@@ -100,26 +111,38 @@ const tone = (value: number) => {
   return sign === '-' ? 'text-rose-500' : sign === '+' ? 'text-emerald-500' : 'text-foreground';
 };
 
-const rows = computed(() => {
+interface PnlRow {
+  label: string;
+  tone: string;
+  /** Static text, or a number that counts up and is shown with `format`. */
+  value?: string;
+  count?: number;
+  format?: (value: number) => string;
+}
+
+const rows = computed((): PnlRow[] => {
   const pnl = share.value?.pnl;
   if (!pnl) return [];
   return [
     {
       label: t('pnlTotal'),
-      value: `${formatSignedUsd(pnl.totalUsd)} ${formatSignedPercent(pnl.percent)}`,
+      count: pnl.totalUsd,
+      format: (v) => `${formatSignedUsd(v)} ${formatSignedPercent(pnl.percent)}`,
       tone: tone(pnl.totalUsd),
     },
     {
       label: t('pnlRealized'),
-      value: formatSignedUsd(pnl.realizedUsd),
+      count: pnl.realizedUsd,
+      format: formatSignedUsd,
       tone: tone(pnl.realizedUsd),
     },
     {
       label: t('pnlUnrealized'),
-      value: formatSignedUsd(pnl.unrealizedUsd),
+      count: pnl.unrealizedUsd,
+      format: formatSignedUsd,
       tone: tone(pnl.unrealizedUsd),
     },
-    { label: t('pnlInvested'), value: formatCompactUsd(pnl.investedUsd), tone: '' },
+    { label: t('pnlInvested'), count: pnl.investedUsd, format: formatCompactUsd, tone: '' },
     { label: t('pnlAverageEntry'), value: formatMarketCap(pnl.avgEntryMarketCapUsd), tone: '' },
     pnl.status === 'sold'
       ? { label: t('pnlAverageExit'), value: formatMarketCap(pnl.avgExitMarketCapUsd), tone: '' }

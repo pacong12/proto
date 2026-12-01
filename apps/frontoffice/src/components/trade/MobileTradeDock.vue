@@ -4,7 +4,7 @@
   >
     <div class="flex flex-col min-w-0">
       <span class="text-xs text-muted-foreground font-sans">{{ t('price') }}</span>
-      <span class="text-sm font-bold text-foreground truncate">
+      <span class="text-sm font-bold text-foreground truncate" :class="priceFlash">
         {{ formatPriceUsd(currentMarketData.priceUsd) }}
       </span>
     </div>
@@ -31,6 +31,7 @@
 import { Button } from '@/components/ui/button';
 import { useI18n } from '@/lib/i18n';
 import { formatPriceUsd } from '@/lib/utils';
+import { useFlashOnChange } from '@/composables/motion';
 import type { LaunchedTokenEntity, TokenMarketData } from '@goton/shared-types';
 
 interface Props {
@@ -38,7 +39,8 @@ interface Props {
   currentMarketData: TokenMarketData;
 }
 
-defineProps<Props>();
+const props = defineProps<Props>();
+const priceFlash = useFlashOnChange(() => props.currentMarketData.priceUsd);
 
 const { t } = useI18n();
 

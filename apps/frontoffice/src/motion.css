@@ -60,6 +60,96 @@
     motion-flash-down 1.2s ease-out both;
 }
 
+/* Loading placeholder: a soft light band sweeps across. */
+.motion-shimmer {
+  position: relative;
+  overflow: hidden;
+}
+.motion-shimmer::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    color-mix(in srgb, var(--foreground) 8%, transparent),
+    transparent
+  );
+  animation: motion-shimmer 1.6s ease-in-out infinite;
+}
+
+/* A stroke that draws itself once; give the element pathLength="1" (CheckDraw). */
+.motion-draw {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: motion-draw 0.55s var(--motion-ease) forwards;
+  animation-delay: var(--draw-delay, 0ms);
+}
+
+/* A live number that just rose or fell (useFlashOnChange). */
+.motion-text-up {
+  animation: motion-text-up 0.9s ease-out;
+}
+.motion-text-down {
+  animation: motion-text-down 0.9s ease-out;
+}
+
+/* A progress bar that is still filling: stripes flow along its indicator. */
+.motion-progress-flow > * {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent 0 6px,
+    color-mix(in srgb, var(--background) 22%, transparent) 6px 12px
+  );
+  background-size: 17px 17px;
+  animation: motion-stripes 0.8s linear infinite;
+}
+
+/* A one-off highlight, e.g. a graduation badge and bar: a brand glow pulses three times. */
+.motion-glow {
+  animation: motion-glow 1s ease-in-out 3;
+}
+
+/* A burn counter that just grew. */
+.motion-burn-pop {
+  display: inline-block;
+  animation: motion-burn-pop 0.9s var(--motion-ease);
+}
+
+/* A small flame that never quite sits still. */
+.motion-flicker {
+  animation: motion-flicker 1.6s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+
+/* One light sweep across a surface (e.g. a PnL card that just loaded). */
+.motion-sheen {
+  background: linear-gradient(
+    105deg,
+    transparent 35%,
+    color-mix(in srgb, white 28%, transparent) 50%,
+    transparent 65%
+  );
+  transform: translateX(-100%);
+  animation: motion-sheen 1.4s var(--motion-ease) 0.3s forwards;
+}
+
+/* v-ripple: a soft circle spreads from the press point. */
+.motion-ripple-host {
+  position: relative;
+  overflow: hidden;
+}
+.motion-ripple {
+  position: absolute;
+  border-radius: 9999px;
+  background: currentColor;
+  opacity: 0.25;
+  transform: scale(0);
+  pointer-events: none;
+  animation: motion-ripple 0.6s var(--motion-ease) forwards;
+}
+
 /* Flowing SVG stroke: set stroke-dasharray on the path. */
 .motion-dash-flow {
   animation: motion-dash-flow 1.1s linear infinite;
@@ -118,6 +208,77 @@
   }
 }
 
+@keyframes motion-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes motion-draw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@keyframes motion-text-up {
+  from {
+    color: var(--bullish);
+  }
+}
+
+@keyframes motion-text-down {
+  from {
+    color: var(--bearish);
+  }
+}
+
+@keyframes motion-stripes {
+  to {
+    background-position: 17px 0;
+  }
+}
+
+@keyframes motion-glow {
+  50% {
+    box-shadow:
+      0 0 0 3px color-mix(in srgb, #fc4198 35%, transparent),
+      0 0 18px color-mix(in srgb, #fc4198 45%, transparent);
+  }
+}
+
+@keyframes motion-burn-pop {
+  30% {
+    color: #f97316;
+    transform: scale(1.2);
+  }
+}
+
+@keyframes motion-flicker {
+  0%,
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
+  30% {
+    transform: scale(1.08, 0.94) rotate(-3deg);
+  }
+  60% {
+    transform: scale(0.95, 1.06) rotate(2deg);
+  }
+}
+
+@keyframes motion-sheen {
+  to {
+    transform: translateX(100%);
+  }
+}
+
+@keyframes motion-ripple {
+  to {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
 @keyframes motion-dash-flow {
   to {
     stroke-dashoffset: -16;
@@ -146,6 +307,10 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .motion-draw {
+    stroke-dashoffset: 0;
+    animation: none;
+  }
   [data-reveal] {
     opacity: 1;
     transform: none;
@@ -163,6 +328,14 @@
   .motion-row-in.motion-flash-up,
   .motion-row-in.motion-flash-down,
   .motion-dash-flow,
+  .motion-shimmer::after,
+  .motion-text-up,
+  .motion-progress-flow > *,
+  .motion-glow,
+  .motion-sheen,
+  .motion-burn-pop,
+  .motion-flicker,
+  .motion-text-down,
   .motion-float,
   .motion-pulse-ring::after {
     animation: none;

@@ -137,7 +137,7 @@
         v-if="launchStep === 'success'"
         class="mt-4 p-4 rounded-xl bg-muted border border-border text-center"
       >
-        <CheckCircle class="w-10 h-10 text-foreground mx-auto mb-2" />
+        <CheckDraw class="w-10 h-10 text-bullish mx-auto mb-2" />
         <h4 class="text-sm font-bold text-foreground">
           {{ t('launchSuccessTitle') }}
         </h4>
@@ -268,6 +268,7 @@
 </template>
 
 <script setup lang="ts">
+import { watch } from 'vue';
 import {
   Rocket,
   Loader2,
@@ -287,6 +288,8 @@ import {
   DialogDescription,
 } from '@/components/ui/dialog';
 import { useI18n } from '@/lib/i18n';
+import { celebrate } from '@/lib/celebrate';
+import { CheckDraw } from '@/components/motion';
 
 const { t } = useI18n();
 
@@ -305,7 +308,7 @@ interface Props {
   isCheckingStatus?: boolean;
 }
 
-withDefaults(defineProps<Props>(), {
+const props = withDefaults(defineProps<Props>(), {
   tokenName: 'Token',
   tokenSymbol: 'SYMBOL',
   networkName: '',
@@ -316,6 +319,14 @@ withDefaults(defineProps<Props>(), {
   error: null,
   isCheckingStatus: false,
 });
+
+// The launch landed: a confetti burst over the dialog.
+watch(
+  () => props.launchStep,
+  (step, previous) => {
+    if (step === 'success' && previous !== 'success') celebrate();
+  },
+);
 
 defineEmits<{
   (e: 'close'): void;
