@@ -30,6 +30,20 @@ Untuk berinteraksi dengan Goton, tambahkan jaringan yang diinginkan ke dompet We
 
 ---
 
+## 3. Elysium (Mainnet, segera hadir)
+
+Peluncuran Goton di Elysium belum aktif; jaringan ini muncul di menu pilihan jaringan setelah kontraknya di-deploy.
+
+| Parameter              | Nilai                                  |
+| :--------------------- | :------------------------------------- |
+| **Nama Jaringan**      | Elysium                                |
+| **RPC URL**            | `https://rpc.elysium.kinetiq.xyz`      |
+| **Chain ID**           | `99901` (`0x1863d`)                    |
+| **Simbol Mata Uang**   | `HYPE` (18 desimal)                    |
+| **URL Block Explorer** | `https://elysium.kinetiq.xyz/explorer` |
+
+---
+
 ## Koneksi Satu Klik & Pergantian Jaringan
 
 Saat membuka [%APP_HOST%](%APP_URL%), sistem secara otomatis mendeteksi jaringan dompet Anda dan menyediakan opsi perpindahan instan antara **Robinhood Chain** dan **Arc Network** melalui menu pilihan jaringan di bilah navigasi atas.

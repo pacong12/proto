@@ -30,6 +30,20 @@ Goton 作为原生多链发射协议，同时支持 **Robinhood Chain Layer 2** 
 
 ---
 
+## 3. Elysium（主网，即将上线）
+
+Goton 在 Elysium 上的发射尚未开放；合约部署后，该网络会出现在网络切换器中。
+
+| 参数             | 值                                     |
+| :--------------- | :------------------------------------- |
+| **网络名称**     | Elysium                                |
+| **RPC URL**      | `https://rpc.elysium.kinetiq.xyz`      |
+| **Chain ID**     | `99901` (`0x1863d`)                    |
+| **原生货币符号** | `HYPE`（18 位小数）                    |
+| **区块浏览器**   | `https://elysium.kinetiq.xyz/explorer` |
+
+---
+
 ## 一键切换与网络自适应
 
 在访问 [%APP_HOST%](%APP_URL%) 时，系统将自动识别您钱包当前所在网络。您可以通过顶部导航栏的网络切换器，一键在 **Robinhood Chain** 与 **Arc Network** 之间流畅切换。

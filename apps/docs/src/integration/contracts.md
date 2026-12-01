@@ -37,6 +37,20 @@ For transparency and safety, all Goton launchpad contracts across supported netw
 | **Canonical Quote Token (USDC)**   | `0x3600000000000000000000000000000000000000` | Canonical ERC-20 USDC pair currency (6 dec)         |
 | **Legacy Factory (pre-v4)**        | `0xf94d16c9E90fCd55b75D318d0104269146612abF` | Earlier launches; no new tokens                     |
 
+---
+
+## 3. Elysium (Mainnet, Chain ID: 99901, coming soon)
+
+Goton's Elysium contracts are not deployed yet. Launches will go straight into a locked Uniswap v4 pool paired with native HYPE.
+
+| Contract Name                      | Address                                      | Function                                                                  |
+| :--------------------------------- | :------------------------------------------- | :------------------------------------------------------------------------ |
+| **Launchpad Factory (Uniswap V4)** | Not yet deployed                             | Launches tokens straight into their locked v4 pool, quoted in native HYPE |
+| **Uniswap V4 PoolManager**         | `0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1` | Canonical v4 singleton                                                    |
+| **Wrapped HYPE (WHYPE)**           | `0xbA876237B0F021A6c6D852d6c26E107997cC5E81` | Canonical wrapped native HYPE token                                       |
+
+---
+
 ## Security Audits
 
 All smart contract logic has been rigorously tested through static analysis (Slither), formal lifecycle tests (Foundry), and monorepo regression suites. Liquidity positions are permanently locked without admin keys, mint backdoors, or withdrawal permissions.

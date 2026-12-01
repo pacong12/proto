@@ -30,6 +30,20 @@ To interact with Goton, add either network to your Web3 wallet.
 
 ---
 
+## 3. Elysium (Mainnet, coming soon)
+
+Goton launches on Elysium are not live yet; the network appears in the selector once its contracts are deployed.
+
+| Parameter              | Value                                  |
+| :--------------------- | :------------------------------------- |
+| **Network Name**       | Elysium                                |
+| **RPC URL**            | `https://rpc.elysium.kinetiq.xyz`      |
+| **Chain ID**           | `99901` (`0x1863d`)                    |
+| **Currency Symbol**    | `HYPE` (18 decimals)                   |
+| **Block Explorer URL** | `https://elysium.kinetiq.xyz/explorer` |
+
+---
+
 ## One-Click Connection & Network Switching
 
 When visiting [%APP_HOST%](%APP_URL%), the platform will automatically detect your wallet's active chain and allow you to switch seamlessly between **Robinhood Chain** and **Arc Network** with a single click from the network selector in the top navigation bar.

@@ -59,5 +59,6 @@ Jeder auf Goton erstellte Token hat einen streng festen Supply:
 
 - **Robinhood Chain**: Ein Token handelt auf seiner Bonding Curve, bis die Curve **4,2 ETH** aufbringt. Die Curve schließt dann, und ihr ETH und die verbleibenden Tokens wandern in einen Uniswap-v4-Pool, dessen Liquidität für immer gesperrt ist. Die Graduation ist permissionless: Gotons Keeper löst sie in etwa 30 Sekunden aus, und wenn jemand zuerst handelt, löst seine Transaktion sie stattdessen aus.
 - **Arc Network**: Es gibt keine Curve. Ein Token handelt ab dem ersten Block in seinem gesperrten Uniswap-v4-Pool.
+- **Elysium** (demnächst): das Arc-Modell, bepreist in nativem HYPE. Ein Token handelt ab dem ersten Block in seinem gesperrten Uniswap-v4-Pool, mit einer Start-Marktkapitalisierung von etwa 30 HYPE; ein Launch erfordert einen Vorkauf von mindestens 0,05 HYPE.
 
 Nach der Graduation handelt der Token weiter auf derselben Seite; die App leitet Trades an den Pool.

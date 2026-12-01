@@ -39,6 +39,18 @@ Untuk menjaga transparansi dan keamanan, seluruh smart contract launchpad Goton 
 
 ---
 
+## 3. Elysium (Mainnet, Chain ID: 99901, segera hadir)
+
+Kontrak Goton di Elysium belum di-deploy. Peluncuran akan langsung masuk ke pool Uniswap v4 terkunci yang dipasangkan dengan HYPE native.
+
+| Nama Kontrak                       | Alamat                                       | Fungsi                                                                         |
+| :--------------------------------- | :------------------------------------------- | :----------------------------------------------------------------------------- |
+| **Launchpad Factory (Uniswap V4)** | Belum di-deploy                              | Meluncurkan token langsung ke pool v4 terkunci, dengan harga dalam HYPE native |
+| **Uniswap V4 PoolManager**         | `0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1` | Singleton v4 kanonis                                                           |
+| **Wrapped HYPE (WHYPE)**           | `0xbA876237B0F021A6c6D852d6c26E107997cC5E81` | Token HYPE native yang di-wrap                                                 |
+
+---
+
 ## Audit Keamanan
 
 Seluruh logika kontrak pintar telah diuji secara ketat melalui analisis statis (Slither), pengujian formal siklus hidup (Foundry), dan rangkaian uji regresi monorepo. Posisi likuiditas dikunci secara abadi tanpa kunci admin, celah pencetakan, atau izin penarikan sepihak.
