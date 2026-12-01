@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.12.0](https://github.com/pacong12/proto/compare/v0.11.0...v0.12.0) (2026-12-01)
+
+
+### Features
+
+* **frontoffice:** add a motion toolkit and animate the app ([#298](https://github.com/pacong12/proto/issues/298)) ([b19f32b](https://github.com/pacong12/proto/commit/b19f32b5c5005ef223e04c6f89c7f7ea3e1bd44c))
+
 ## [0.11.0](https://github.com/pacong12/proto/compare/v0.10.0...v0.11.0) (2026-12-01)
 
 
