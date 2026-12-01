@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.11.0](https://github.com/pacong12/proto/compare/v0.10.0...v0.11.0) (2026-12-01)
+
+
+### Features
+
+* analytics report ranges, referral invite card, profile sync and UI polish ([#294](https://github.com/pacong12/proto/issues/294)) ([63e6b67](https://github.com/pacong12/proto/commit/63e6b67384cdcd7d08e8c430463ea0a6824d267b))
+* browser push notifications for price & market-cap alerts ([#293](https://github.com/pacong12/proto/issues/293)) ([c23c62d](https://github.com/pacong12/proto/commit/c23c62d688b66e05b0ced304ac1ef10a1aed00c4))
+* referral links on shares + username refs; docs for profile features ([#291](https://github.com/pacong12/proto/issues/291)) ([96ff9d3](https://github.com/pacong12/proto/commit/96ff9d33f38fac15d887fc235613c39abc99856f))
+
 ## [0.10.0](https://github.com/pacong12/proto/compare/v0.9.1...v0.10.0) (2026-11-12)
 
 
