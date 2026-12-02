@@ -5,7 +5,7 @@
         {{ t('launchToken') }}
       </h1>
       <p class="text-sm text-muted-foreground mt-1 leading-relaxed">
-        {{ t(isInPoolLaunch ? 'v2SubtitleInPool' : 'v2Subtitle') }}
+        {{ t(isInPoolLaunch ? 'v2SubtitleInPool' : 'v2Subtitle', { symbol: currencySymbol }) }}
       </p>
     </div>
 
@@ -337,7 +337,7 @@
                   />
                   {{
                     isInPoolLaunch && Number(launchFeeFormatted) === 0
-                      ? 'Free (0 USDC)'
+                      ? `Free (0 ${currencySymbol})`
                       : `${launchFeeFormatted} ${currencySymbol}`
                   }}
                 </span>

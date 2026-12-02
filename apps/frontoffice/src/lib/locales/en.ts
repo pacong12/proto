@@ -501,7 +501,7 @@ const messages: Record<string, string> = {
     'Scheduled maintenance is in progress. Some features may be unavailable for a short time.',
   maintenanceDismiss: 'Dismiss notice',
   v2SubtitleInPool:
-    'Launch a token straight into a locked Uniswap v4 pool. Your tax is paid in USDC on every trade.',
+    'Launch a token straight into a locked Uniswap v4 pool. Your tax is paid in {symbol} on every trade.',
   buySellPressure: 'Buy / sell pressure',
   timeWindow: 'Time window',
   noTradesInWindow: 'No trades in this window yet.',

@@ -503,7 +503,7 @@ const messages: Record<string, string> = {
     'Pemeliharaan terjadwal sedang berlangsung. Beberapa fitur mungkin tidak tersedia untuk sementara.',
   maintenanceDismiss: 'Tutup pemberitahuan',
   v2SubtitleInPool:
-    'Luncurkan token langsung ke pool Uniswap v4 yang terkunci. Pajak Anda dibayar dalam USDC di setiap trade.',
+    'Luncurkan token langsung ke pool Uniswap v4 yang terkunci. Pajak Anda dibayar dalam {symbol} di setiap trade.',
   buySellPressure: 'Tekanan beli / jual',
   timeWindow: 'Rentang waktu',
   noTradesInWindow: 'Belum ada trade di rentang ini.',

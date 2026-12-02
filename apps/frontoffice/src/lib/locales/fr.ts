@@ -508,7 +508,7 @@ const messages: Record<string, string> = {
     'Maintenance planifiée en cours. Certaines fonctionnalités peuvent être indisponibles pendant un moment.',
   maintenanceDismiss: "Fermer l'avis",
   v2SubtitleInPool:
-    'Lancez un token directement dans un pool Uniswap v4 verrouillé. Votre taxe est payée en USDC à chaque échange.',
+    'Lancez un token directement dans un pool Uniswap v4 verrouillé. Votre taxe est payée en {symbol} à chaque échange.',
   buySellPressure: 'Pression achat / vente',
   timeWindow: 'Période',
   noTradesInWindow: 'Aucune transaction sur cette période.',

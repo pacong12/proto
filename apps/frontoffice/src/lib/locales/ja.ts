@@ -500,7 +500,7 @@ const messages: Record<string, string> = {
     '定期メンテナンスを実施中です。一部の機能が一時的にご利用いただけない場合があります。',
   maintenanceDismiss: 'お知らせを閉じる',
   v2SubtitleInPool:
-    'ロックされた Uniswap v4 プールに直接トークンを発行します。取引ごとの税は USDC で支払われます。',
+    'ロックされた Uniswap v4 プールに直接トークンを発行します。取引ごとの税は {symbol} で支払われます。',
   buySellPressure: '買い / 売り圧力',
   timeWindow: '期間',
   noTradesInWindow: 'この期間の取引はまだありません。',

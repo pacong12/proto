@@ -491,7 +491,7 @@ const messages: Record<string, string> = {
   maintenanceBanner: 'تجري صيانة مجدولة حاليًا. قد لا تتوفر بعض الميزات لفترة قصيرة.',
   maintenanceDismiss: 'إغلاق الإشعار',
   v2SubtitleInPool:
-    'أطلق رمزًا مباشرة في مجمع Uniswap v4 مقفل. تُدفع ضريبتك بعملة USDC في كل صفقة.',
+    'أطلق رمزًا مباشرة في مجمع Uniswap v4 مقفل. تُدفع ضريبتك بعملة {symbol} في كل صفقة.',
   buySellPressure: 'ضغط الشراء / البيع',
   timeWindow: 'الفترة الزمنية',
   noTradesInWindow: 'لا توجد صفقات في هذه الفترة بعد.',

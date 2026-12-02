@@ -507,7 +507,7 @@ const messages: Record<string, string> = {
     'Geplante Wartung läuft. Einige Funktionen sind vorübergehend nicht verfügbar.',
   maintenanceDismiss: 'Hinweis schließen',
   v2SubtitleInPool:
-    'Starte einen Token direkt in einem gesperrten Uniswap-v4-Pool. Deine Steuer wird bei jedem Trade in USDC gezahlt.',
+    'Starte einen Token direkt in einem gesperrten Uniswap-v4-Pool. Deine Steuer wird bei jedem Trade in {symbol} gezahlt.',
   buySellPressure: 'Kauf- / Verkaufsdruck',
   timeWindow: 'Zeitraum',
   noTradesInWindow: 'In diesem Zeitraum noch keine Trades.',

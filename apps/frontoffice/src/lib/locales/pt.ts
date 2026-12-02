@@ -504,7 +504,7 @@ const messages: Record<string, string> = {
     'Manutenção programada em andamento. Alguns recursos podem ficar indisponíveis por um curto período.',
   maintenanceDismiss: 'Fechar aviso',
   v2SubtitleInPool:
-    'Lance um token direto em um pool Uniswap v4 bloqueado. Seu imposto é pago em USDC a cada negociação.',
+    'Lance um token direto em um pool Uniswap v4 bloqueado. Seu imposto é pago em {symbol} a cada negociação.',
   buySellPressure: 'Pressão de compra / venda',
   timeWindow: 'Período',
   noTradesInWindow: 'Ainda não há negociações neste período.',
