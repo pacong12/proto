@@ -14,6 +14,7 @@ import {
   tokenSeoDescription,
   trimTrailingSlashes,
 } from './packages/shared-types/src/constants/seo';
+import { ALL_CHAINS } from './packages/shared-types/src/chains/registry';
 import { isAddress } from './packages/shared-types/src/domain/address';
 import type { PnlShare } from './packages/shared-types/src/domain/pnl';
 
@@ -282,11 +283,11 @@ export function buildSitemap(origin: string, tokens: SeoToken[], now = new Date(
 export const HOME_FAQ: Array<[string, string]> = [
   [
     'What is goton?',
-    'goton is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain (chain ID 4663) and Arc (chain ID 5042). Anyone can launch a token, trade it, place limit, take-profit and stop-loss orders, and post calls on tokens they hold.',
+    'goton is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain (chain ID 4663), Arc (chain ID 5042) and Elysium (chain ID 99901). Anyone can launch a token, trade it, place limit, take-profit and stop-loss orders, and post calls on tokens they hold.',
   ],
   [
     'How does a token launch on goton?',
-    'On Robinhood Chain a token starts on a bonding curve and moves into a locked Uniswap v4 pool once the curve raises 4.2 ETH. On Arc a token trades in a locked Uniswap v4 pool paired with USDC from launch.',
+    'On Robinhood Chain a token starts on a bonding curve and moves into a locked Uniswap v4 pool once the curve raises 4.2 ETH. On Arc and Elysium a token trades in a locked Uniswap v4 pool from launch, paired with USDC on Arc and HYPE on Elysium.',
   ],
   [
     'How many tokens does a goton launch create?',
@@ -298,11 +299,11 @@ export const HOME_FAQ: Array<[string, string]> = [
   ],
   [
     'How much does it cost to launch a token?',
-    'The launch fee is 0.0005 ETH on Robinhood Chain. On Arc there is no fee, with a minimum initial buy of 4.50 USDC.',
+    'The launch fee is 0.0005 ETH on Robinhood Chain. On Arc and Elysium there is no fee, with a minimum initial buy of 4.50 USDC on Arc and 0.05 HYPE on Elysium.',
   ],
   [
     'How do token creators earn?',
-    "Each token's trading fees and tax are split on-chain: 70% goes to the creator's share on Robinhood Chain and 80% on Arc. The creator can share it with holders, a buyback and burn, or a team of wallets.",
+    "Each token's trading fees and tax are split on-chain: 70% goes to the creator's share on Robinhood Chain and 80% on Arc and Elysium. The creator can share it with holders, a buyback and burn, or a team of wallets.",
   ],
   [
     'Does goton hold my funds?',
@@ -325,8 +326,8 @@ const PAGE_COPY: Record<string, StaticPageCopy> = {
     h1: 'goton: launch fixed-supply tokens on Robinhood Chain, Arc and Elysium',
     body: [
       'goton is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain, Arc and Elysium. Every token has a supply of 1,000,000,000, no mint function and liquidity locked for good.',
-      'Launch on a bonding curve that graduates into a locked Uniswap v4 pool, or straight into a Uniswap v4 pool paired with USDC on Arc. Trade with live charts, place limit, take-profit and stop-loss orders, post calls on tokens you hold and follow other callers.',
-      'Explore lists every token launched on goton, with live market cap, 24 hour volume and price since launch. Tokens on Robinhood Chain trade on a bonding curve until it raises 4.2 ETH, then in a locked Uniswap v4 pool; tokens on Arc trade in a locked Uniswap v4 pool paired with USDC from launch.',
+      'Launch on a bonding curve that graduates into a locked Uniswap v4 pool, or straight into a Uniswap v4 pool paired with USDC on Arc or HYPE on Elysium. Trade with live charts, place limit, take-profit and stop-loss orders, post calls on tokens you hold and follow other callers.',
+      'Explore lists every token launched on goton, with live market cap, 24 hour volume and price since launch. Tokens on Robinhood Chain trade on a bonding curve until it raises 4.2 ETH, then in a locked Uniswap v4 pool; tokens on Arc and Elysium trade in a locked Uniswap v4 pool from launch, paired with USDC and HYPE.',
     ],
   },
   '/memestock': {
@@ -354,16 +355,14 @@ const PAGE_COPY: Record<string, StaticPageCopy> = {
     h1: 'Create a token on goton',
     crumb: 'Create',
     body: [
-      'Launch a token with a fixed supply of 1,000,000,000 and permanently locked liquidity. The fee is 0.0005 ETH on Robinhood Chain; Arc has no fee and a minimum initial buy of 4.50 USDC.',
-      "Creators keep 70% of each token's fees and tax on Robinhood Chain and 80% on Arc, and can share it with holders, a buyback and burn, or a team of wallets.",
+      'Launch a token with a fixed supply of 1,000,000,000 and permanently locked liquidity. The fee is 0.0005 ETH on Robinhood Chain; Arc and Elysium have no fee and a minimum initial buy of 4.50 USDC and 0.05 HYPE.',
+      "Creators keep 70% of each token's fees and tax on Robinhood Chain and 80% on Arc and Elysium, and can share it with holders, a buyback and burn, or a team of wallets.",
     ],
   },
 };
 
-const EXPLORERS: Record<string, string> = {
-  'Robinhood Chain': 'https://robinhoodchain.blockscout.com',
-  Arc: 'https://explorer.arc.io',
-};
+/** Each network by the name `seoChainName` gives it, for its explorer and pool quote. */
+const NETWORKS_BY_NAME = new Map(ALL_CHAINS.map((net) => [net.shortName ?? net.name, net]));
 
 /** Content and structured data for one page, rendered into the app shell for crawlers. */
 export interface PageContent {
@@ -446,11 +445,14 @@ export function pageContent(
   if (token && /^\/token\/0x[a-fA-F0-9]{40}$/.test(path)) {
     const address = token.address.toLowerCase();
     const chain = token.chainName ?? 'Robinhood Chain';
-    const explorer = EXPLORERS[chain];
+    const network = NETWORKS_BY_NAME.get(chain);
+    const explorer = network?.blockExplorer;
+    // Chains without a bonding curve (no graduator) launch straight into the pool.
+    const inPool = network !== undefined && !network.contracts.graduator;
     const status = token.isGraduated
       ? 'Trading in a locked Uniswap v4 pool'
-      : chain === 'Arc'
-        ? 'Trading in a locked Uniswap v4 pool paired with USDC'
+      : inPool
+        ? `Trading in a locked Uniswap v4 pool paired with ${network.nativeCurrency.symbol}`
         : 'Trading on the bonding curve';
     const facts: Array<[string, string]> = [
       ['Chain', chain],

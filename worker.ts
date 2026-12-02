@@ -406,6 +406,7 @@ interface ApiToken {
   logo?: string;
   createdAt?: number;
   pairedToken?: string;
+  chainId?: number;
   isGraduated?: boolean;
   deployer?: string;
   socials?: Record<string, string>;
@@ -432,7 +433,10 @@ function toSeoToken(token: ApiToken, market?: ApiMarketData): SeoToken {
     isGraduated: market?.isGraduated ?? token.isGraduated,
     deployer: token.deployer,
     socials: token.socials,
-    chainName: seoChainName((token.pairedToken ?? '').toLowerCase() === ARC_USDC ? 5042 : 4663),
+    // Tokens indexed before chainId was stored fall back to the quote: Arc's USDC, else Robinhood.
+    chainName: seoChainName(
+      token.chainId ?? ((token.pairedToken ?? '').toLowerCase() === ARC_USDC ? 5042 : 4663),
+    ),
   };
 }
 
