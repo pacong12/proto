@@ -39,3 +39,11 @@ export function nativeWeiPerQuoteUnit(cfg: NetworkConfig): bigint {
 export function poolQuoteOf(cfg: NetworkConfig): `0x${string}` {
   return cfg.poolQuote ?? cfg.contracts.weth;
 }
+
+/**
+ * Whether `token` is currency0 of its Goton v4 pool on `cfg`. Compared with the pool's real quote,
+ * not the wrapped token: a native quote is `address(0)`, so the token is then always currency1.
+ */
+export function isTokenCurrency0(token: `0x${string}`, cfg: NetworkConfig): boolean {
+  return BigInt(token) < BigInt(poolQuoteOf(cfg));
+}

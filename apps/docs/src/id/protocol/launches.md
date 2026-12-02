@@ -59,6 +59,6 @@ Setiap token yang dibuat melalui Goton memiliki pasokan yang mutlak dan tidak da
 
 - **Robinhood Chain**: token diperdagangkan di bonding curve-nya sampai curve mengumpulkan **4.2 ETH**. Curve lalu ditutup, dan ETH serta sisa tokennya dipindahkan ke pool Uniswap v4 yang likuiditasnya dikunci permanen. Graduasi tidak memerlukan izin: keeper Goton memicunya dalam sekitar 30 detik, dan jika ada yang bertransaksi lebih dulu, transaksinya yang memicu graduasi.
 - **Arc Network**: tidak ada curve. Token diperdagangkan di pool Uniswap v4 terkunci sejak blok pertama.
-- **Elysium** (segera hadir): model Arc dengan harga dalam HYPE native. Token diperdagangkan di pool Uniswap v4 terkunci sejak blok pertama, dengan market cap awal sekitar 30 HYPE; peluncuran membutuhkan pre-buy minimal 0.05 HYPE.
+- **Elysium**: model Arc dengan harga dalam HYPE native. Token diperdagangkan di pool Uniswap v4 terkunci sejak blok pertama, dengan market cap awal sekitar 30 HYPE; peluncuran membutuhkan pre-buy minimal 0.05 HYPE.
 
 Setelah graduasi, token tetap diperdagangkan di halaman yang sama; aplikasi mengarahkan transaksi ke pool.

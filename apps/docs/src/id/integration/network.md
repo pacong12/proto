@@ -30,9 +30,9 @@ Untuk berinteraksi dengan Goton, tambahkan jaringan yang diinginkan ke dompet We
 
 ---
 
-## 3. Elysium (Mainnet, segera hadir)
+## 3. Elysium (Mainnet)
 
-Peluncuran Goton di Elysium belum aktif; jaringan ini muncul di menu pilihan jaringan setelah kontraknya di-deploy.
+Token di Elysium diluncurkan langsung ke pool Uniswap v4 terkunci yang dipasangkan dengan HYPE native.
 
 | Parameter              | Nilai                                  |
 | :--------------------- | :------------------------------------- |

@@ -30,9 +30,9 @@ To interact with Goton, add either network to your Web3 wallet.
 
 ---
 
-## 3. Elysium (Mainnet, coming soon)
+## 3. Elysium (Mainnet)
 
-Goton launches on Elysium are not live yet; the network appears in the selector once its contracts are deployed.
+Tokens on Elysium launch straight into a locked Uniswap v4 pool paired with native HYPE.
 
 | Parameter              | Value                                  |
 | :--------------------- | :------------------------------------- |

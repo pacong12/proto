@@ -13,6 +13,7 @@ import {
   readCurveState,
   readTokenMetadata,
   readV2LaunchedToken,
+  isTokenCurrency0,
   type CurveState,
   type NetworkConfig,
 } from '@goton/shared-types';
@@ -89,7 +90,8 @@ export class ViemChainIndexerAdapter implements ChainIndexerPort {
       deployer: creator,
       pairedToken: quote,
       poolAddress: poolId,
-      isToken0: BigInt(tokenAddress) < BigInt(quote),
+      // Ordered against the pool's quote: native HYPE is address(0), not WHYPE (`quote`).
+      isToken0: isTokenCurrency0(tokenAddress, networkConfig),
       poolFee: networkConfig.launchConfig.poolFee,
       positionId: 0n,
       restrictionsEndBlock: 0n,

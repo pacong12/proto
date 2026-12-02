@@ -39,13 +39,13 @@ For transparency and safety, all Goton launchpad contracts across supported netw
 
 ---
 
-## 3. Elysium (Mainnet, Chain ID: 99901, coming soon)
+## 3. Elysium (Mainnet, Chain ID: 99901)
 
-Goton's Elysium contracts are not deployed yet. Launches will go straight into a locked Uniswap v4 pool paired with native HYPE.
+Launches go straight into a locked Uniswap v4 pool paired with native HYPE.
 
 | Contract Name                      | Address                                      | Function                                                                  |
 | :--------------------------------- | :------------------------------------------- | :------------------------------------------------------------------------ |
-| **Launchpad Factory (Uniswap V4)** | Not yet deployed                             | Launches tokens straight into their locked v4 pool, quoted in native HYPE |
+| **Launchpad Factory (Uniswap V4)** | —                                            | Launches tokens straight into their locked v4 pool, quoted in native HYPE |
 | **Uniswap V4 PoolManager**         | `0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1` | Canonical v4 singleton                                                    |
 | **Wrapped HYPE (WHYPE)**           | `0xbA876237B0F021A6c6D852d6c26E107997cC5E81` | Canonical wrapped native HYPE token                                       |
 

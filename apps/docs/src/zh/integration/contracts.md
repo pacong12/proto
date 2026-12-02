@@ -39,13 +39,13 @@
 
 ---
 
-## 3. Elysium（主网，Chain ID: 99901，即将上线）
+## 3. Elysium（主网，Chain ID: 99901）
 
-Goton 的 Elysium 合约尚未部署。发射将直接进入与原生 HYPE 配对的锁定 Uniswap v4 池。
+发射直接进入与原生 HYPE 配对的锁定 Uniswap v4 池。
 
 | 合约名称                           | 地址                                         | 功能                                           |
 | :--------------------------------- | :------------------------------------------- | :--------------------------------------------- |
-| **Launchpad Factory (Uniswap V4)** | 尚未部署                                     | 将代币直接发射到锁定的 v4 池，以原生 HYPE 计价 |
+| **Launchpad Factory (Uniswap V4)** | —                                            | 将代币直接发射到锁定的 v4 池，以原生 HYPE 计价 |
 | **Uniswap V4 PoolManager**         | `0xE2e105d3F7209A9DA11f83cCf3E7398a753823F1` | 官方 v4 单例合约                               |
 | **Wrapped HYPE (WHYPE)**           | `0xbA876237B0F021A6c6D852d6c26E107997cC5E81` | 官方封装的原生 HYPE 代币                       |
 

@@ -9,6 +9,7 @@ import {
   isChainEnabled,
   poolQuoteOf,
   quoteIconOf,
+  isTokenCurrency0,
   networksLabel,
   buyPresetsOf,
   protoV4PoolKeyFor,
@@ -245,5 +246,18 @@ describe('networksLabel', () => {
     expect(networksLabel([ROBINHOOD_NETWORK, ARC_NETWORK, ELYSIUM_NETWORK])).toMatch(
       /^Robinhood Chain, Arc & Elysium/,
     );
+  });
+});
+
+describe('isTokenCurrency0', () => {
+  it('puts the token after a native quote even when its address sorts below the wrapped token', () => {
+    const low = '0x0000000000000000000000000000000000000001';
+    expect(isTokenCurrency0(low, ELYSIUM_NETWORK)).toBe(false);
+    expect(isTokenCurrency0(low, ROBINHOOD_NETWORK)).toBe(false);
+  });
+
+  it('orders the token against an ERC-20 quote by address', () => {
+    expect(isTokenCurrency0('0x0000000000000000000000000000000000000001', ARC_NETWORK)).toBe(true);
+    expect(isTokenCurrency0('0xffffffffffffffffffffffffffffffffffffffff', ARC_NETWORK)).toBe(false);
   });
 });
