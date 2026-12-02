@@ -18,7 +18,7 @@ import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
  *           1. GotonV4Hook via CREATE2 at an address whose low bits equal its permission
  *              flags (0x20CC), mined in this script.
  *           2. VestingVault, GotonFeeSplitterDeployer + LaunchpadV2FactoryElysium (open tick 173200,
- *              bond tick 144200, 0.05 HYPE min prebuy, 5% max dev buy, 0 launch fee).
+ *              bond tick 144200), then the launch economics from the env below.
  *           3. hook.setFactory(factory).
  *           4. GotonV4Router (native HYPE msg.value for buys).
  *           5. GotonV4Buyback, set as the factory's buyback vault.
@@ -34,6 +34,10 @@ import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
  *   PROTOCOL_FEE_RECIPIENT     - treasury (also default buyback & liquidity vault)
  *   ELYSIUM_POOL_MANAGER_V4    - Uniswap v4 PoolManager (required off mainnet)
  *   ELYSIUM_PROTOCOL_FEE_BPS   - protocol cut of each tax payment (default 2000 = 20%, max 3000)
+ *   ELYSIUM_LAUNCH_FEE_WEI     - flat HYPE fee per launch, in wei (default 0, max 1 HYPE)
+ *   ELYSIUM_MIN_PREBUY_WEI     - smallest creator prebuy, in wei (default 0.05 HYPE)
+ *   ELYSIUM_MAX_DEV_BUY_BPS    - largest creator prebuy as a share of supply (default 500 = 5%,
+ *                                max 1000)
  *   EMERGENCY_GUARDIAN         - optional address that can pause launches
  *   OWNER_SAFE                 - Safe multisig that takes ownership (required on mainnet unless
  *                                ALLOW_EOA_OWNER=true); also the default fee recipient
@@ -102,7 +106,9 @@ contract DeployElysium is Script {
         console.log("Opening tick              :", uint256(int256(factory.initialTick())), "(~30.09 HYPE FDV)");
         console.log("Bond tick                 :", uint256(int256(factory.bondTick())), "(~546.7 HYPE FDV)");
         console.log("Min prebuy (HYPE wei)     :", factory.minPrebuy());
+        console.log("Max dev buy (bps)         :", factory.maxDevBuyBps());
         console.log("Protocol cut (bps)        :", factory.protocolFeeBps());
+        console.log("Launch fee (HYPE wei)     :", factory.launchFee());
     }
 
     function _deploy(IPoolManagerV4 poolManager, address payable feeRecipient, address deployer, bytes32 hookSalt)
@@ -125,7 +131,7 @@ contract DeployElysium is Script {
         LaunchpadV2FactoryElysium(factory).setRecipients(feeRecipient, address(buyback), feeRecipient);
         address guardian = vm.envOr("EMERGENCY_GUARDIAN", address(0));
         if (guardian != address(0)) LaunchpadV2FactoryElysium(factory).setGuardian(guardian);
-        _setProtocolFee(LaunchpadV2FactoryElysium(factory));
+        _setEconomics(LaunchpadV2FactoryElysium(factory));
         // Two-step: the Safe completes each handover with acceptOwnership().
         address ownerSafe = vm.envOr("OWNER_SAFE", address(0));
         if (ownerSafe != address(0)) {
@@ -135,10 +141,16 @@ contract DeployElysium is Script {
         }
     }
 
-    /// @dev Protocol cut for new launches; the factory enforces the 30% cap.
-    function _setProtocolFee(LaunchpadV2FactoryElysium f) internal {
+    /// @dev Launch economics from the env; the factory enforces every cap (dev buy 10%, protocol
+    ///      cut 30%, launch fee 1 HYPE), so an out-of-range value reverts the deploy.
+    function _setEconomics(LaunchpadV2FactoryElysium f) internal {
+        uint256 minPrebuy = vm.envOr("ELYSIUM_MIN_PREBUY_WEI", f.minPrebuy());
+        uint16 maxDevBuyBps = uint16(vm.envOr("ELYSIUM_MAX_DEV_BUY_BPS", uint256(f.maxDevBuyBps())));
         uint16 protocolFeeBps = uint16(vm.envOr("ELYSIUM_PROTOCOL_FEE_BPS", uint256(2_000)));
-        if (protocolFeeBps == f.protocolFeeBps()) return;
-        f.setLaunchParams(f.initialTick(), f.bondTick(), f.minPrebuy(), f.maxDevBuyBps(), protocolFeeBps);
+        if (minPrebuy != f.minPrebuy() || maxDevBuyBps != f.maxDevBuyBps() || protocolFeeBps != f.protocolFeeBps()) {
+            f.setLaunchParams(f.initialTick(), f.bondTick(), minPrebuy, maxDevBuyBps, protocolFeeBps);
+        }
+        uint256 launchFee = vm.envOr("ELYSIUM_LAUNCH_FEE_WEI", uint256(0));
+        if (launchFee != f.launchFee()) f.setLaunchFee(launchFee);
     }
 }
