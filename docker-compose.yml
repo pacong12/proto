@@ -70,6 +70,16 @@ services:
       - ARC_V4_BUYBACK=${ARC_V4_BUYBACK:-}
       - ARC_LIMIT_ORDERS=${ARC_LIMIT_ORDERS:-}
       - ARC_LIMIT_ORDERS_PREVIOUS=${ARC_LIMIT_ORDERS_PREVIOUS:-}
+      # Elysium Mainnet (Chain ID 99901): stays disabled until ELYSIUM_V4_FACTORY_ADDRESS is set.
+      - ELYSIUM_RPC_URL=${ELYSIUM_RPC_URL:-https://rpc.elysium.kinetiq.xyz}
+      - ELYSIUM_V4_FACTORY_ADDRESS=${ELYSIUM_V4_FACTORY_ADDRESS:-}
+      - ELYSIUM_MEME_HOOK=${ELYSIUM_MEME_HOOK:-}
+      - ELYSIUM_V4_ROUTER=${ELYSIUM_V4_ROUTER:-}
+      - ELYSIUM_V4_BUYBACK=${ELYSIUM_V4_BUYBACK:-}
+      - ELYSIUM_LIMIT_ORDERS=${ELYSIUM_LIMIT_ORDERS:-}
+      - ELYSIUM_LIMIT_ORDERS_PREVIOUS=${ELYSIUM_LIMIT_ORDERS_PREVIOUS:-}
+      # Optional: comma-separated slugs (e.g. robinhood,arc) to serve only those networks.
+      - ENABLED_CHAINS=${ENABLED_CHAINS:-}
       # Protocol config
       - PROTOCOL_FEE_RECIPIENT=${PROTOCOL_FEE_RECIPIENT:-0x555C0456641d5ff4Fb47E24D6472b4a16aC1b0c2}
       # Optional: CoinGecko API key for higher rate limits
