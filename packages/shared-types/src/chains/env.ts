@@ -12,7 +12,10 @@ export function getEnv(key: string, fallback: string): string {
 
   // 2. Check import.meta.env (Vite frontend client)
   try {
-    const metaEnv = (import.meta as unknown as { env?: Record<string, string> })?.env;
+    // Keep this a plain `import.meta.env` member access: Vite only injects (dev) or defines
+    // (build) env for that exact shape, and `import.meta?.env` left the browser with no
+    // VITE_* variables at all.
+    const metaEnv = (import.meta as unknown as { env?: Record<string, string> }).env;
     if (metaEnv) {
       if (metaEnv[key]) return metaEnv[key];
       if (metaEnv[`VITE_${key}`]) return metaEnv[`VITE_${key}`];
