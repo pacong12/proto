@@ -60,8 +60,7 @@ export const ELYSIUM_NETWORK: NetworkConfig = {
   blockExplorerName: 'Elysium Explorer',
   quoteTokenDecimals: 18, // native HYPE
   poolQuote: NATIVE_CURRENCY,
-  // Placeholder until an official HYPE mark is added under public/tokens/.
-  quoteIcon: '/chains/elysium.svg',
+  quoteIcon: '/tokens/hype.svg',
   // HYPE trades far below ETH, so ETH's 0.01-0.5 presets would be cents.
   buyPresets: ['0.5', '1', '5', '10'],
   quotePriceFeed: { coingeckoId: 'hyperliquid', coinbasePair: 'HYPE-USD' },

@@ -233,7 +233,7 @@ describe('quote display', () => {
   });
 
   it('gives Elysium its own HYPE icon and presets', () => {
-    expect(quoteIconOf(ELYSIUM_NETWORK)).not.toBe('/tokens/eth.svg');
+    expect(quoteIconOf(ELYSIUM_NETWORK)).toBe('/tokens/hype.svg');
     expect(buyPresetsOf(ELYSIUM_NETWORK)).toEqual(['0.5', '1', '5', '10']);
   });
 });
