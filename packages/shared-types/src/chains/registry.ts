@@ -37,6 +37,16 @@ const enabled = ALL_CHAINS.filter((net) => isChainEnabled(net));
 /** Networks the apps serve (see `isChainEnabled`); never empty, falling back to the default network. */
 export const CHAINS: readonly NetworkConfig[] = enabled.length > 0 ? enabled : [ALL_CHAINS[0]];
 
+/**
+ * The networks' short names as one phrase for running copy: "Robinhood Chain", "Robinhood Chain &
+ * Arc", "Robinhood Chain, Arc & Elysium". Defaults to the enabled networks.
+ */
+export function networksLabel(nets: readonly NetworkConfig[] = CHAINS): string {
+  const names = nets.map((net) => net.shortName ?? net.name);
+  if (names.length <= 1) return names[0] ?? '';
+  return `${names.slice(0, -1).join(', ')} & ${names[names.length - 1]}`;
+}
+
 export type SupportedChainId =
   typeof ROBINHOOD_CHAIN_ID | typeof ARC_CHAIN_ID | typeof ELYSIUM_CHAIN_ID | (number & {});
 

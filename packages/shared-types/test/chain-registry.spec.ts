@@ -9,6 +9,7 @@ import {
   isChainEnabled,
   poolQuoteOf,
   quoteIconOf,
+  networksLabel,
   buyPresetsOf,
   protoV4PoolKeyFor,
   DEFAULT_NETWORK,
@@ -234,5 +235,15 @@ describe('quote display', () => {
   it('gives Elysium its own HYPE icon and presets', () => {
     expect(quoteIconOf(ELYSIUM_NETWORK)).not.toBe('/tokens/eth.svg');
     expect(buyPresetsOf(ELYSIUM_NETWORK)).toEqual(['0.5', '1', '5', '10']);
+  });
+});
+
+describe('networksLabel', () => {
+  it('joins short names with commas and a final ampersand', () => {
+    expect(networksLabel([ROBINHOOD_NETWORK])).toBe('Robinhood Chain');
+    expect(networksLabel([ROBINHOOD_NETWORK, ARC_NETWORK])).toBe('Robinhood Chain & Arc');
+    expect(networksLabel([ROBINHOOD_NETWORK, ARC_NETWORK, ELYSIUM_NETWORK])).toMatch(
+      /^Robinhood Chain, Arc & Elysium/,
+    );
   });
 });

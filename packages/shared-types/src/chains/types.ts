@@ -22,6 +22,8 @@ export interface NetworkConfig {
   /** Additional curve/pool addresses (legacy deployments) that identify a token as belonging to this chain. */
   knownAddresses?: readonly `0x${string}`[];
   name: string;
+  /** Name in running copy ("on Robinhood Chain, Arc & Elysium"). Defaults to `name`. */
+  shortName?: string;
   icon?: string;
   nativeCurrency: {
     name: string;

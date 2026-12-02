@@ -1,4 +1,5 @@
 import { ref, computed, shallowReactive } from 'vue';
+import { networksLabel } from '@goton/shared-types';
 import en from './locales/en';
 
 export type SupportedLocale =
@@ -110,11 +111,21 @@ export async function setLocale(locale: SupportedLocale): Promise<void> {
   }
 }
 
-/** The string for `key` in the current locale, with `{name}` placeholders filled from `params`. */
+/** Placeholders every string can use: `{networks}` names the enabled networks. */
+const GLOBAL_PARAMS: Record<string, string> = { networks: networksLabel() };
+
+/**
+ * The string for `key` in the current locale, with `{name}` placeholders filled from `params`,
+ * then from `GLOBAL_PARAMS`.
+ */
 export function t(key: string, params?: Record<string, string>): string {
   const loc = currentLocale.value;
   const text = messages[loc]?.[key] ?? en[key] ?? key;
-  return params ? text.replace(/\{(\w+)\}/g, (m, name: string) => params[name] ?? m) : text;
+  if (!text.includes('{')) return text;
+  return text.replace(
+    /\{(\w+)\}/g,
+    (m, name: string) => params?.[name] ?? GLOBAL_PARAMS[name] ?? m,
+  );
 }
 
 export function useI18n() {

@@ -87,7 +87,7 @@ const messages: Record<string, string> = {
   shareProfile: 'Bagikan Profil',
   searchPlaceholder: 'Cari token berdasarkan nama, simbol, atau alamat...',
   exploreLaunches: 'Jelajahi Peluncuran',
-  exploreSubtitle: 'Token pasokan tetap menuju kelulusan.',
+  exploreSubtitle: 'Token pasokan tetap menuju kelulusan di {networks}.',
   all: 'Semua',
   createToken: 'Buat Token',
   trendingFeed: 'Feed Tren',
@@ -96,7 +96,7 @@ const messages: Record<string, string> = {
   protocolAnalytics: 'Analitik Protokol',
   livePreview: 'Pratinjau Langsung',
   analyticsSubtitle:
-    'Metrik onchain real-time, pelacakan volume 24 jam, dan penerapan kontrak di Robinhood Chain & Arc.',
+    'Metrik onchain real-time, pelacakan volume 24 jam, dan penerapan kontrak di {networks}.',
   totalTradingVolume: 'Total Volume Perdagangan',
   totalTokensLaunched: 'Total Token Diluncurkan',
   protocolBuybackAndBurn: 'Buyback & Burn Protokol',
@@ -149,8 +149,7 @@ const messages: Record<string, string> = {
   system: 'Sistem',
   footerDisclaimer:
     'Transaksi dikirimkan melalui dompet Anda dan tidak dapat dibatalkan. Token bisa sangat volatil.',
-  copyright:
-    '© 2026 Goton Labs, LLC. Protokol peluncuran token pasokan tetap di Robinhood Chain & Arc.',
+  copyright: '© 2026 Goton Labs, LLC. Protokol peluncuran token pasokan tetap di {networks}.',
   explorer: 'Penjelajah Blok',
   cookieBannerTitle: 'Preferensi Cookie & Penyimpanan',
   cookieBannerDesc:
@@ -159,7 +158,7 @@ const messages: Record<string, string> = {
   accept: 'Terima',
   privacyAgreementTitle: 'Persetujuan Ketentuan & Privasi',
   privacyAgreementDesc:
-    'Sebelum berinteraksi dengan protokol launchpad Robinhood Chain & Arc, harap tinjau ketentuan kami.',
+    'Sebelum berinteraksi dengan protokol launchpad {networks}, harap tinjau ketentuan kami.',
   privacyAgreementCheck: 'Saya telah membaca dan menyetujui Ketentuan Layanan & Kebijakan Privasi',
   acceptAndContinue: 'Terima & Lanjutkan',
   cookieSettings: 'Pengaturan cookie',
@@ -189,14 +188,13 @@ const messages: Record<string, string> = {
   permanentlyLocked: '100% terkunci permanen',
   protocolFeesBurned: '80% biaya protokol dibakar',
   volumeAndLiquidity: 'Volume 24 Jam & Aliran Likuiditas',
-  hourlyAggregatedVolume: 'Volume gabungan per jam di Robinhood Chain & Arc',
+  hourlyAggregatedVolume: 'Volume gabungan per jam di {networks}',
   deployedContracts: 'Kontrak Sistem yang Diterapkan',
   hasSocials: 'Ada Medsos',
   sortTokens: 'Urutkan token',
   loadingTokens: 'Memuat token...',
   noTokensFound: 'Tidak ada token ditemukan',
-  noTokensDesc:
-    'Jadilah pembuat pertama yang menerapkan token pasokan tetap di Robinhood Chain & Arc.',
+  noTokensDesc: 'Jadilah pembuat pertama yang menerapkan token pasokan tetap di {networks}.',
   priceUsd: 'Harga (USD)',
   marketCap: 'Kap. Pasar',
   progress: 'Progres',

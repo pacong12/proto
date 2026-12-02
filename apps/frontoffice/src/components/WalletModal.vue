@@ -113,7 +113,7 @@
             </Button>
           </div>
 
-          <!-- Multi-Chain Network Selector (Robinhood & Arc) with Shadcn Select -->
+          <!-- Multi-Chain Network Selector (Robinhood, Arc & Elysium) with Shadcn Select -->
           <div class="space-y-1.5 pt-2 border-t border-border">
             <span
               class="text-xs uppercase tracking-wider text-muted-foreground block font-semibold"

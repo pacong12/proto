@@ -45,6 +45,7 @@ export const ARC_NETWORK: NetworkConfig = {
   slug: 'arc',
   knownAddresses: [ARC_PROTO_CURVE_ADDRESS, ARC_LEGACY_POOL_ADDRESS, ARC_LEGACY_CURVE_FACTORY],
   name: 'Arc Network',
+  shortName: 'Arc',
   icon: '/chains/arc.svg',
   nativeCurrency: {
     name: 'USD Coin',
