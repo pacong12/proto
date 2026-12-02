@@ -49,7 +49,7 @@ Some limits to keep in mind:
 
 ## Security & Protection Guarantees
 
-- **Liquidity is Untouchable**: Liquidity stays permanently locked, in the liquidity locker on Robinhood Chain and in the launch factory for Arc's Uniswap v4 pools. A Community Takeover cannot withdraw, migrate, or drain the pool's liquidity.
+- **Liquidity is Untouchable**: Liquidity stays permanently locked, in the liquidity locker on Robinhood Chain and in the launch factory for the Uniswap v4 pools on Arc and Elysium. A Community Takeover cannot withdraw, migrate, or drain the pool's liquidity.
 - **Token Contract is Immutable**: Token rules, total supply (1 Billion), and transfer parameters cannot be modified or reconfigured by anyone.
 - **Protocol Share is Separate**: A redirect changes only who receives the creator portion. It cannot touch the protocol share or the other portions of the split.
 - **Non-Custodial Transparency**: All fee claims and redirects are recorded on-chain for public verification.

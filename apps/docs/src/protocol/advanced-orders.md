@@ -6,11 +6,11 @@ Besides buying and selling at the live price, the trade panel has two more tabs:
 
 ## The Three Order Types
 
-| Order           | What you deposit              | Fills when                                                                              |
-| :-------------- | :---------------------------- | :-------------------------------------------------------------------------------------- |
-| **Limit buy**   | ETH (Robinhood) or USDC (Arc) | The market cap falls to your target, so you receive at least the tokens you were quoted |
-| **Take profit** | Tokens                        | The market cap rises to your target, so you receive at least the quoted amount          |
-| **Stop loss**   | Tokens                        | The market cap falls to your stop, then sells with your slippage limit                  |
+| Order           | What you deposit                              | Fills when                                                                              |
+| :-------------- | :-------------------------------------------- | :-------------------------------------------------------------------------------------- |
+| **Limit buy**   | ETH (Robinhood), USDC (Arc) or HYPE (Elysium) | The market cap falls to your target, so you receive at least the tokens you were quoted |
+| **Take profit** | Tokens                                        | The market cap rises to your target, so you receive at least the quoted amount          |
+| **Stop loss**   | Tokens                                        | The market cap falls to your stop, then sells with your slippage limit                  |
 
 Targets are entered as a **market cap in USD**, which the app converts into the on-chain price and the minimum you receive. That minimum already accounts for the pool or curve fee, the token's tax and the 0.1% executor fee, so an order fills when the market reaches your target, not later.
 
@@ -48,6 +48,7 @@ A take profit and a stop loss can share one deposit (**one-cancels-other**): the
 | :-------------- | :------------------------------ | :------------------------------ |
 | Robinhood Chain | Tokens from the current factory | Graduated tokens                |
 | Arc Network     | — (Arc has no curves)           | Tokens from the current factory |
+| Elysium         | — (Elysium has no curves)       | Tokens from the current factory |
 
 The Limit and TP / SL tabs only appear on tokens where an order can fill. Tokens from earlier factories do not show them.
 

@@ -6,11 +6,12 @@ description: Read goton launchpad data (tokens, prices, candles, trades, holders
 # goton
 
 goton (https://goton.fun) is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain
-(chain id 4663, native ETH) and Arc (chain id 5042, native USDC). Every token has a supply of
+(chain id 4663, native ETH), Arc (chain id 5042, native USDC) and Elysium (chain id 99901, native
+HYPE). Every token has a supply of
 1,000,000,000 (18 decimals), no mint function, and liquidity locked for good.
 
 - Robinhood Chain: a token trades on its bonding curve until it graduates, then in a Uniswap v4 pool.
-- Arc: a token trades in a Uniswap v4 pool from launch.
+- Arc and Elysium: a token trades in a Uniswap v4 pool from launch.
 
 Full docs: https://docs.goton.fun. Public API reference: https://docs.goton.fun/integration/api.
 
@@ -51,14 +52,14 @@ Amounts in `token` fields are raw units (strings). Prices are numbers.
 
 ## Contracts
 
-|                          | Robinhood Chain (4663)                       | Arc (5042)                                                     |
-| :----------------------- | :------------------------------------------- | :------------------------------------------------------------- |
-| RPC                      | https://rpc.mainnet.chain.robinhood.com      | https://rpc.mainnet.arc.io                                     |
-| Quote currency           | native ETH (`address(0)` in pools)           | USDC `0x3600000000000000000000000000000000000000` (6 decimals) |
-| Uniswap v4 hook          | `0xb5C88A6101e6b979Ad63Bf5e6302dF8F031360Cc` | `0xb5C88A6101e6b979Ad63Bf5e6302dF8F031360Cc`                   |
-| GotonV4Router            | `0x5F88CE2BeD0f2639133b5EeB8b8fFE1fD50BA2dc` | `0xD8Ec94F07f590F8Ceb620A8D17Bb555fBde366f1`                   |
-| GotonLimitOrders         | `0x2f3212D06104eEbb5bA4FA934B9B55b906dC3F61` | `0x3983F223E7Ef0B3c24b3a8F76Db96ed4Bf349Ee6`                   |
-| GotonTeamSplitterFactory | `0xF2187BdcDcdB0999Bf1143b18089dc37c09f7Ef4` | `0x1F64014D2fA9B8Dd277E2Fbd6581553916175C09`                   |
+|                          | Robinhood Chain (4663)                       | Arc (5042)                                                     | Elysium (99901)                     |
+| :----------------------- | :------------------------------------------- | :------------------------------------------------------------- | :---------------------------------- |
+| RPC                      | https://rpc.mainnet.chain.robinhood.com      | https://rpc.mainnet.arc.io                                     | https://rpc.elysium.kinetiq.xyz     |
+| Quote currency           | native ETH (`address(0)` in pools)           | USDC `0x3600000000000000000000000000000000000000` (6 decimals) | native HYPE (`address(0)` in pools) |
+| Uniswap v4 hook          | `0xb5C88A6101e6b979Ad63Bf5e6302dF8F031360Cc` | `0xb5C88A6101e6b979Ad63Bf5e6302dF8F031360Cc`                   | —                                   |
+| GotonV4Router            | `0x5F88CE2BeD0f2639133b5EeB8b8fFE1fD50BA2dc` | `0xD8Ec94F07f590F8Ceb620A8D17Bb555fBde366f1`                   | —                                   |
+| GotonLimitOrders         | `0x2f3212D06104eEbb5bA4FA934B9B55b906dC3F61` | `0x3983F223E7Ef0B3c24b3a8F76Db96ed4Bf349Ee6`                   | —                                   |
+| GotonTeamSplitterFactory | `0xF2187BdcDcdB0999Bf1143b18089dc37c09f7Ef4` | `0x1F64014D2fA9B8Dd277E2Fbd6581553916175C09`                   | —                                   |
 
 Always cross-check with https://docs.goton.fun/integration/contracts before the first trade.
 
@@ -73,7 +74,7 @@ function buy(uint256 minTokensOut) external payable returns (uint256 tokensOut);
 function sell(uint256 tokenIn, uint256 minEthOut) external returns (uint256 ethOut); // approve the curve first
 ```
 
-### 2. Uniswap v4 pool (Arc always; Robinhood Chain after graduation)
+### 2. Uniswap v4 pool (Arc and Elysium always; Robinhood Chain after graduation)
 
 Call `swapExactIn` on GotonV4Router:
 
@@ -84,10 +85,10 @@ function swapExactIn(PoolKey key, bool zeroForOne, uint256 amountIn, uint256 min
 ```
 
 - Pool key: the token and the quote sorted by address (lower one is `currency0`), `fee = 10000`,
-  `tickSpacing = 200`, `hooks` = the hook above. On Robinhood Chain the quote is `address(0)`, so
-  the token is always `currency1`.
+  `tickSpacing = 200`, `hooks` = the hook above. On Robinhood Chain and Elysium the quote is
+  `address(0)`, so the token is always `currency1`.
 - `zeroForOne` is true when you sell `currency0`. Buying the token means paying the quote.
-- Buy on Robinhood Chain: `amountIn` in wei, `msg.value = amountIn`.
+- Buy on Robinhood Chain or Elysium: `amountIn` in wei, `msg.value = amountIn`.
 - Buy on Arc: `amountIn` in USDC units (6 decimals), `msg.value = amountIn * 1e12` (Arc's native
   balance is 18 decimals), or approve USDC and send no value.
 - Sell: approve the router for exactly `amountIn` tokens, send no value. `minAmountOut` is in the
@@ -112,7 +113,7 @@ function cancel(uint256 id) external;
 
 ## Typical flow
 
-1. `GET /api/tokens/{address}`: confirm the chain (`pairedToken` is USDC on Arc), `version`,
+1. `GET /api/tokens/{address}`: confirm the chain (`pairedToken` is USDC on Arc, WHYPE on Elysium), `version`,
    `isGraduated`, price and liquidity.
 2. Read `taxConfig()` on the token if it has a tax.
 3. Quote: simulate the call (`eth_call`) to get the expected output.

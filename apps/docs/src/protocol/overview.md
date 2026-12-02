@@ -1,6 +1,6 @@
 # What is Goton?
 
-**Goton** is a community-first, non-custodial crypto launchpad built on **Robinhood Chain (Chain ID: 4663)** and **Arc Network (Chain ID: 5042)**.
+**Goton** is a community-first, non-custodial crypto launchpad built on **Robinhood Chain (Chain ID: 4663)**, **Arc Network (Chain ID: 5042)** and **Elysium (Chain ID: 99901)**.
 
 It provides an accessible, fair, and safe platform for anyone to create, trade, and discover digital tokens without complex financial barriers, hidden pre-sales, or risk of sudden liquidity drains (_rug pulls_).
 
@@ -23,6 +23,7 @@ In typical crypto launchpads, everyday users face multiple common risks:
 
 - **Robinhood Chain**: tokens trade on a bonding curve. About 714.3M tokens (71.43% of supply) are sold on the curve; once 4.2 ETH is raised, anyone can graduate the market into a permanently locked Uniswap v4 pool holding the remaining ~285.7M tokens.
 - **Arc Network**: there is no separate curve. The full supply sits as single-sided liquidity in a Uniswap v4 pool from the first block (opening value ≈ $2,480). The token graduates in-pool once its market cap passes ≈ $45,000; nothing migrates and the liquidity stays locked.
+- **Elysium**: the Arc model priced in native HYPE. The pool opens at about 30 HYPE market cap and the token graduates in-pool at about 547 HYPE.
 
 ---
 
@@ -31,7 +32,7 @@ In typical crypto launchpads, everyday users face multiple common risks:
 To use Goton, you only need three things:
 
 1. An Ethereum-compatible Web3 wallet (such as MetaMask, Coinbase Wallet, Rabby, or Rainbow).
-2. Either Robinhood Chain or Arc Network added to your wallet.
-3. A small amount of native gas (ETH on Robinhood or USDC on Arc) to cover transaction fees.
+2. Robinhood Chain, Arc Network or Elysium added to your wallet.
+3. A small amount of native gas (ETH on Robinhood, USDC on Arc, HYPE on Elysium) to cover transaction fees.
 
 Ready to explore? Continue to [How to Launch a Token](/protocol/launches) or read the [Trading & Swaps Guide](/protocol/trading-guide).

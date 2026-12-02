@@ -19,7 +19,7 @@ Post a call from the **Feed** page or with the **Call** button on any token page
 ## The Feed
 
 - **Tabs**: All Calls, Following (calls from accounts you follow, when your wallet is connected), Targets (calls with a target market cap), Whales (callers holding at least 1% of supply or $500), In Profit and Media.
-- **Chain filter**: All Chains, Robinhood or Arc.
+- **Chain filter**: All Chains, Robinhood, Arc or Elysium.
 - **Alpha Radar**: the tokens with the most calls in the last 24 hours and how many calls each has. It is hidden when there are no calls.
 - **Top Movers**: the tokens with the most 24-hour trading volume, then the largest price change.
 

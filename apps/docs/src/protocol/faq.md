@@ -8,7 +8,7 @@ Find answers to common questions about trading, launching, and managing tokens o
 
 ### What is Goton?
 
-Goton is a decentralized, non-custodial crypto launchpad supporting both **Robinhood Chain** (L2) and **Arc Network** (Circle Stablecoin L1). It allows anyone to launch fixed-supply tokens, trade with live charts, and participate in fair launches with permanently locked liquidity.
+Goton is a decentralized, non-custodial crypto launchpad supporting **Robinhood Chain** (L2), **Arc Network** (Circle Stablecoin L1) and **Elysium** (Kinetiq, native HYPE). It allows anyone to launch fixed-supply tokens, trade with live charts, and participate in fair launches with permanently locked liquidity.
 
 ### Can a developer rug pull or drain liquidity?
 
@@ -35,12 +35,12 @@ Goton connects wallets only. There is no email or social login, so the app never
 Trades usually fail for two reasons:
 
 1. **Slippage Exceeded**: During high volatility, the price changed more than your configured slippage percentage between the time you clicked and block confirmation. Increase slippage in trade settings (e.g. from 1% to 2%).
-2. **Insufficient Gas Balance**: Always keep a small balance of native gas token (ETH on Robinhood or USDC on Arc) to pay for network execution fees.
+2. **Insufficient Gas Balance**: Always keep a small balance of native gas token (ETH on Robinhood, USDC on Arc, HYPE on Elysium) to pay for network execution fees.
 
 ### What is the difference between On Curve and Graduated?
 
 - **On Curve (v2)**: The token is currently trading on the mathematical bonding curve. Price increases as tokens are bought.
-- **Graduated**: On Robinhood Chain, the curve raised its 4.2 ETH target and the market moved permanently into a locked Uniswap v4 pool. On Arc Network, tokens trade in a Uniswap v4 pool from launch and graduate in-pool once the market cap passes about $45,000.
+- **Graduated**: On Robinhood Chain, the curve raised its 4.2 ETH target and the market moved permanently into a locked Uniswap v4 pool. On Arc Network, tokens trade in a Uniswap v4 pool from launch and graduate in-pool once the market cap passes about $45,000. Elysium works the same way, graduating at about 547 HYPE market cap.
 
 ### Can I buy or sell at a target price?
 
@@ -60,7 +60,7 @@ Explore lists every token. Memestock lists only launches with a written thesis w
 
 ### How much does it cost to launch a token?
 
-The protocol deployment fee is **0.0005 ETH** on Robinhood Chain or **Free (0 USDC)** on Arc Network (requires minimum 4.50 USDC initial pre-buy). This covers smart contract deployment, token minting, and initial liquidity locking.
+The protocol deployment fee is **0.0005 ETH** on Robinhood Chain or **Free (0 USDC)** on Arc Network (requires minimum 4.50 USDC initial pre-buy). On Elysium it is free with a minimum 0.05 HYPE initial pre-buy. This covers smart contract deployment, token minting, and initial liquidity locking.
 
 ### Can more tokens be minted later?
 
@@ -68,7 +68,7 @@ The protocol deployment fee is **0.0005 ETH** on Robinhood Chain or **Free (0 US
 
 ### How do creators earn fees?
 
-Each token's fees and tax are split on-chain: **70% to the creator's share on Robinhood Chain, 80% on Arc**, and the rest to the protocol. The creator can divide that share once, before public trading starts, between themselves, holders and buyback-and-burn. See [Creator Fees & Rewards](/protocol/fees-and-burns). Claim accrued fees on your **Profile** page.
+Each token's fees and tax are split on-chain: **70% to the creator's share on Robinhood Chain, 80% on Arc and Elysium**, and the rest to the protocol. The creator can divide that share once, before public trading starts, between themselves, holders and buyback-and-burn. See [Creator Fees & Rewards](/protocol/fees-and-burns). Claim accrued fees on your **Profile** page.
 
 ---
 
@@ -76,7 +76,7 @@ Each token's fees and tax are split on-chain: **70% to the creator's share on Ro
 
 ### What network does Goton use?
 
-Goton operates as a multi-chain protocol supporting **Robinhood Chain** (Chain ID: `4663`) and **Arc Network** (Chain ID: `5042`).
+Goton operates as a multi-chain protocol supporting **Robinhood Chain** (Chain ID: `4663`), **Arc Network** (Chain ID: `5042`) and **Elysium** (Chain ID: `99901`).
 
 ### Where can I get help?
 
