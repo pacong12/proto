@@ -1,6 +1,12 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { getAddress } from 'viem';
-import type { LaunchedTokenEntity, TradeEventEntity } from '@goton/shared-types';
+import {
+  ARC_NETWORK,
+  ELYSIUM_NETWORK,
+  type LaunchedTokenEntity,
+  type TradeEventEntity,
+} from '@goton/shared-types';
+import { quoteAssetResponse } from '../src/modules/dex/presentation/dex-screener.presenter';
 import { server } from '../src/server';
 import { SqliteTokenRepository } from '../src/app/storage/sqlite-token.repository';
 import {
@@ -273,5 +279,15 @@ describe('GeckoTerminal OHLCV timeframes', () => {
       );
     expect(await minute('0')).toHaveLength(1);
     expect(await minute('-1')).toHaveLength(1);
+  });
+});
+
+describe('quoteAssetResponse', () => {
+  it('lists a native quote as its wrapped token and an ERC-20 quote as itself', () => {
+    expect(quoteAssetResponse(ELYSIUM_NETWORK).asset).toMatchObject({
+      name: 'Wrapped HYPE',
+      symbol: 'WHYPE',
+    });
+    expect(quoteAssetResponse(ARC_NETWORK).asset).toMatchObject({ symbol: 'USDC' });
   });
 });

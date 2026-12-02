@@ -1,7 +1,7 @@
 openapi: 3.0.3
 info:
   title: Goton Protocol API
-  description: Public on-chain indexer, analytics, and non-custodial security gate for Goton Launchpad on Robinhood Chain (Chain ID 4663).
+  description: Public on-chain indexer, analytics, and non-custodial security gate for Goton Launchpad on Robinhood Chain (Chain ID 4663), Arc (5042) and Elysium (99901).
   version: 0.1.0
 
 servers:
@@ -299,7 +299,7 @@ paths:
           name: chain
           schema:
             type: string
-          description: Target chain (robinhood, arc, 4663, 5042)
+          description: Target chain (robinhood, arc, elysium, 4663, 5042, 99901)
       responses:
         '200':
           description: Latest indexed block number.
@@ -369,7 +369,7 @@ paths:
           required: true
           schema:
             type: string
-          description: Network slug (robinhood, arc, 4663, 5042)
+          description: Network slug (robinhood, arc, elysium, 4663, 5042, 99901)
         - in: path
           name: pool
           required: true
