@@ -8,6 +8,8 @@ import {
   NATIVE_CURRENCY,
   isChainEnabled,
   poolQuoteOf,
+  quoteIconOf,
+  buyPresetsOf,
   protoV4PoolKeyFor,
   DEFAULT_NETWORK,
   SUPPORTED_CHAINS,
@@ -218,5 +220,19 @@ describe('Arc RPC fallbacks', () => {
     // ARC_CHAIN_ID is unset in tests: the Arc network is mainnet.
     expect(ARC_NETWORK.rpcUrls.every((u) => !u.includes('testnet'))).toBe(true);
     expect(ARC_NETWORK.rpcUrls.length).toBeGreaterThan(1);
+  });
+});
+
+describe('quote display', () => {
+  it('uses the stablecoin icon and presets for Arc and ETH for Robinhood', () => {
+    expect(quoteIconOf(ARC_NETWORK)).toBe('/tokens/usdc.svg');
+    expect(buyPresetsOf(ARC_NETWORK)).toEqual(['10', '50', '100', '500']);
+    expect(quoteIconOf(ROBINHOOD_NETWORK)).toBe('/tokens/eth.svg');
+    expect(buyPresetsOf(ROBINHOOD_NETWORK)).toEqual(['0.01', '0.05', '0.1', '0.5']);
+  });
+
+  it('gives Elysium its own HYPE icon and presets', () => {
+    expect(quoteIconOf(ELYSIUM_NETWORK)).not.toBe('/tokens/eth.svg');
+    expect(buyPresetsOf(ELYSIUM_NETWORK)).toEqual(['0.5', '1', '5', '10']);
   });
 });

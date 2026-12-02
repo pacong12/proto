@@ -15,6 +15,21 @@ export function stableQuoteUsd(cfg: NetworkConfig): number | null {
   return isStableSymbol(cfg.nativeCurrency.symbol) ? 1 : null;
 }
 
+const STABLE_BUY_PRESETS = ['10', '50', '100', '500'] as const;
+const ETH_BUY_PRESETS = ['0.01', '0.05', '0.1', '0.5'] as const;
+
+/** Icon of a network's quote currency (served from the frontoffice's public folder). */
+export function quoteIconOf(cfg: NetworkConfig): string {
+  if (cfg.quoteIcon) return cfg.quoteIcon;
+  return isStableSymbol(cfg.nativeCurrency.symbol) ? '/tokens/usdc.svg' : '/tokens/eth.svg';
+}
+
+/** Quick-buy amounts in a network's quote currency, smallest first. */
+export function buyPresetsOf(cfg: NetworkConfig): readonly string[] {
+  if (cfg.buyPresets?.length) return cfg.buyPresets;
+  return isStableSymbol(cfg.nativeCurrency.symbol) ? STABLE_BUY_PRESETS : ETH_BUY_PRESETS;
+}
+
 /** Native wei per smallest unit of the quote token (10^12 for 18-decimal native USDC on Arc). */
 export function nativeWeiPerQuoteUnit(cfg: NetworkConfig): bigint {
   return 10n ** BigInt(cfg.nativeCurrency.decimals - cfg.quoteTokenDecimals);

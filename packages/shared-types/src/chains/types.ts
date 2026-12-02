@@ -51,6 +51,13 @@ export interface NetworkConfig {
    * Elysium HYPE), else an ERC-20. Defaults to `contracts.weth` (Arc USDC).
    */
   poolQuote?: `0x${string}`;
+  /** Icon of the quote currency. Defaults to the USDC icon for a stablecoin quote, else ETH. */
+  quoteIcon?: string;
+  /**
+   * Quick-buy amounts in the quote currency, smallest first. Defaults to 10-500 for a stablecoin
+   * quote and 0.01-0.5 for ETH; set it when the quote is worth much less than ETH (HYPE).
+   */
+  buyPresets?: readonly string[];
   /** Live USD price source of a floating quote currency (unused for stablecoin quotes). */
   quotePriceFeed?: {
     /** CoinGecko `simple/price` id, e.g. 'ethereum'. */
