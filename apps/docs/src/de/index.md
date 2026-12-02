@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: 'Goton Wissensdatenbank'
-  text: 'Das faire Token-Launchpad auf Robinhood Chain & Arc'
+  text: 'Das faire Token-Launchpad auf Robinhood Chain, Arc & Elysium'
   tagline: 'Ein einfacher, übersichtlicher Leitfaden zum Erstellen, Entdecken und Handeln von Token mit festem Angebot und dauerhaft gesperrter Liquidität.'
   actions:
     - theme: brand

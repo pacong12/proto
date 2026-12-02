@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: 'Base de Conocimiento Goton'
-  text: 'Plataforma Justa de Lanzamiento de Tokens en Robinhood y Arc Chain'
+  text: 'Plataforma Justa de Lanzamiento de Tokens en Robinhood Chain, Arc y Elysium'
   tagline: 'Guía simple y limpia para crear, descubrir y comerciar tokens de suministro fijo con liquidez bloqueada permanentemente.'
   actions:
     - theme: brand

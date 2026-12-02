@@ -4,7 +4,7 @@ layout: home
 hero:
   name: 'Goton Knowledge Base'
   text: 'The fair token launchpad, on every supported chain'
-  tagline: 'How to create, discover and trade fixed-supply tokens whose liquidity is locked for good, on Robinhood Chain and Arc Network.'
+  tagline: 'How to create, discover and trade fixed-supply tokens whose liquidity is locked for good, on Robinhood Chain, Arc Network and Elysium.'
   actions:
     - theme: brand
       text: What is Goton?

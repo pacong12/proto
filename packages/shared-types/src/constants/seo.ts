@@ -3,9 +3,10 @@
  * after it renders), so both give a page the same title, description and canonical URL.
  */
 
-export const SEO_DEFAULT_TITLE = 'goton · Launch fixed-supply tokens on Robinhood Chain & Arc';
+export const SEO_DEFAULT_TITLE =
+  'goton · Launch fixed-supply tokens on Robinhood Chain, Arc & Elysium';
 export const SEO_DEFAULT_DESCRIPTION =
-  'goton is the non-custodial launchpad for fixed-supply tokens on Robinhood Chain and Arc. Launch on a bonding curve or straight into a locked Uniswap v4 pool, then trade, call and follow.';
+  'goton is the non-custodial launchpad for fixed-supply tokens on Robinhood Chain, Arc and Elysium. Launch on a bonding curve or straight into a locked Uniswap v4 pool, then trade, call and follow.';
 
 export interface SeoCopy {
   /** Page name; the brand is appended (`Explore tokens · goton`). */
@@ -32,7 +33,8 @@ export const SEO_PAGES: Record<string, SeoCopy> = {
   },
   '/analytics': {
     title: 'Analytics',
-    description: 'Protocol volume, launches and deployed contracts on Robinhood Chain and Arc.',
+    description:
+      'Protocol volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium.',
   },
   '/launchpad/create': {
     title: 'Create a token',

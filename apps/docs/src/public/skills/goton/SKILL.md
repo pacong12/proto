@@ -1,6 +1,6 @@
 ---
 name: goton
-description: Read goton launchpad data (tokens, prices, candles, trades, holders, orders, calls) and trade goton tokens on Robinhood Chain and Arc with the agent's own wallet. Use when a task mentions goton, goton.fun, or a token launched on goton.
+description: Read goton launchpad data (tokens, prices, candles, trades, holders, orders, calls) and trade goton tokens on Robinhood Chain, Arc and Elysium with the agent's own wallet. Use when a task mentions goton, goton.fun, or a token launched on goton.
 ---
 
 # goton

@@ -322,9 +322,9 @@ interface StaticPageCopy {
 const PAGE_COPY: Record<string, StaticPageCopy> = {
   // The app's home: / redirects here (worker.ts, as the router does).
   '/launchpad': {
-    h1: 'goton: launch fixed-supply tokens on Robinhood Chain and Arc',
+    h1: 'goton: launch fixed-supply tokens on Robinhood Chain, Arc and Elysium',
     body: [
-      'goton is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain and Arc. Every token has a supply of 1,000,000,000, no mint function and liquidity locked for good.',
+      'goton is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain, Arc and Elysium. Every token has a supply of 1,000,000,000, no mint function and liquidity locked for good.',
       'Launch on a bonding curve that graduates into a locked Uniswap v4 pool, or straight into a Uniswap v4 pool paired with USDC on Arc. Trade with live charts, place limit, take-profit and stop-loss orders, post calls on tokens you hold and follow other callers.',
       'Explore lists every token launched on goton, with live market cap, 24 hour volume and price since launch. Tokens on Robinhood Chain trade on a bonding curve until it raises 4.2 ETH, then in a locked Uniswap v4 pool; tokens on Arc trade in a locked Uniswap v4 pool paired with USDC from launch.',
     ],
@@ -347,7 +347,7 @@ const PAGE_COPY: Record<string, StaticPageCopy> = {
     h1: 'goton analytics',
     crumb: 'Analytics',
     body: [
-      'Protocol-wide volume, launches and deployed contracts on Robinhood Chain and Arc, read from the chains by the goton indexer.',
+      'Protocol-wide volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium, read from the chains by the goton indexer.',
     ],
   },
   '/launchpad/create': {

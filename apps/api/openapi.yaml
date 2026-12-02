@@ -293,7 +293,7 @@ paths:
   /dex/latest-block:
     get:
       summary: DEX Screener Latest Indexed Block
-      description: Returns the latest block number indexed across Robinhood Chain and Arc Network.
+      description: Returns the latest block number indexed across every enabled network.
       parameters:
         - in: query
           name: chain
