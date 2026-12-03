@@ -75,8 +75,25 @@ bun run typecheck
 ## Verifying a deployment
 
 `contracts/scripts/verify-robinhood.sh` and `contracts/scripts/verify-sourcify.sh` rebuild the
-sources and verify them against the block explorers. The deployed source must match this
-repository at the tagged release.
+sources and verify them against the block explorers.
+
+Contracts deployed before the move to BUSL-1.1 were verified with an MIT header, and their
+verified source on the explorers stays under MIT. Rebuilding them from this repository gives the
+same bytecode except for the metadata hash, which covers the license comment, so explorers
+report a partial match.
+
+## License
+
+- **BUSL-1.1** ([LICENSE](LICENSE)): the Goton contracts in `contracts/src/core`,
+  `contracts/src/chains`, `contracts/src/libraries` (except `libraries/v4`) and
+  `contracts/src/legacy`, and `packages/math-sdk`. You may read, copy, modify and test them,
+  but production use needs a commercial license from Goton Labs until the Change Date
+  (2030-12-03), when they convert to GPL-2.0-or-later.
+- **MIT** ([LICENSE-MIT](LICENSE-MIT)): the interfaces in `contracts/src/interfaces`, the
+  Uniswap v4 ports in `contracts/src/libraries/v4`, the tests, the deploy and verify scripts,
+  and `packages/contracts-abi`, so integrators can build on them freely.
+
+Each Solidity file states its license in its SPDX header.
 
 ## Security
 

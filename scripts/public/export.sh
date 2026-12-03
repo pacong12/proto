@@ -34,6 +34,7 @@ import json, sys
 src, dst = sys.argv[1], sys.argv[2]
 data = json.load(open(src))
 data.pop('nx', None)
+data['license'] = 'MIT' if data['name'] == '@goton/contracts-abi' else 'BUSL-1.1'
 data.get('scripts', {}).pop('lint', None)
 json.dump(data, open(dst, 'w'), indent=2)
 open(dst, 'a').write('\n')
