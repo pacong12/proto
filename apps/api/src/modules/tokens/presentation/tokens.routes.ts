@@ -32,6 +32,7 @@ import {
 import type { Router } from '../../../core/http/router';
 import type { AppContainer } from '../../../app/container';
 import { isLaunchReceiptFor } from '../../../core/receipt-guards';
+import { subscribeLaunchEvents } from '../../../core/launch-events';
 
 /** Width of one /api/analytics chart bucket (six per 24h). */
 const ANALYTICS_BUCKET_MS = 4 * 60 * 60 * 1000;
@@ -658,6 +659,68 @@ export function registerTokensRoutes(router: Router, deps: AppContainer): void {
       recentBurns: [],
     };
     return replyJson(ok(stats));
+  });
+
+  // GET /api/tokens/stream[?chainId=] — Server-Sent Events: one `data:` frame per launch or
+  // graduation the indexer records, so the launchpad updates without waiting for its poll.
+  // Frames carry only what changed ({ type, address, chainId }); the client refetches the list.
+  router.on('GET', '/api/tokens/stream', async ({ url, req, corsOrigin, clientIp, replyError }) => {
+    const opened = openStreams.get(clientIp) ?? 0;
+    if (opened >= MAX_STREAMS_PER_IP) {
+      return replyError('TOO_MANY_STREAMS', 'Too many open streams from this client', 429);
+    }
+    openStreams.set(clientIp, opened + 1);
+
+    const chainParam = url.searchParams.get('chainId') || url.searchParams.get('chain');
+    const onlyChain = chainParam ? Number(chainParam) : null;
+    const encoder = new TextEncoder();
+    // Bun drops a connection idle for 10s; a comment line well inside that keeps it open.
+    const HEARTBEAT_MS = 5000;
+    let heartbeat: ReturnType<typeof setInterval> | null = null;
+    let unsubscribe: (() => void) | null = null;
+    let closed = false;
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      if (heartbeat) clearInterval(heartbeat);
+      unsubscribe?.();
+      const left = (openStreams.get(clientIp) ?? 1) - 1;
+      if (left > 0) openStreams.set(clientIp, left);
+      else openStreams.delete(clientIp);
+    };
+
+    const stream = new ReadableStream<Uint8Array>({
+      start(controller) {
+        const write = (text: string) => {
+          try {
+            controller.enqueue(encoder.encode(text));
+          } catch {
+            close(); // the client went away under the write
+          }
+        };
+        write(': ping\n\n');
+        unsubscribe = subscribeLaunchEvents((event) => {
+          if (onlyChain !== null && Number.isFinite(onlyChain) && event.chainId !== onlyChain) {
+            return;
+          }
+          write(`data: ${JSON.stringify(event)}\n\n`);
+        });
+        heartbeat = setInterval(() => write(': ping\n\n'), HEARTBEAT_MS);
+      },
+      cancel: close,
+    });
+    req.signal?.addEventListener('abort', close);
+
+    return new Response(stream, {
+      status: 200,
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache, no-store',
+        Connection: 'keep-alive',
+        'Access-Control-Allow-Origin': corsOrigin,
+        'X-Accel-Buffering': 'no',
+      },
+    });
   });
 
   router.on(

@@ -7,9 +7,19 @@ import {
   TOKEN_LAUNCHED_V1_EVENT,
 } from './indexer-events';
 import { ChainIndexerPart } from './indexer-context';
+import { publishLaunchEvent } from '../../../core/launch-events';
 
 /** Token launches (V1, V2 curves, V4 pools) and curve graduations. */
 export class LaunchIndexer extends ChainIndexerPart {
+  /** Tells open launchpad streams (GET /api/tokens/stream) the token list changed. */
+  private announce(type: 'launch' | 'graduation', address: Address): void {
+    publishLaunchEvent({
+      type,
+      address: address.toLowerCase() as `0x${string}`,
+      chainId: this.network.chainId,
+    });
+  }
+
   async pollV1Launches(from: bigint, to: bigint): Promise<number> {
     const factory = this.network.contracts.factory;
     const factoryV2 = this.network.contracts.factoryV2;
@@ -33,7 +43,10 @@ export class LaunchIndexer extends ChainIndexerPart {
           tokenAddress,
           this.network,
         );
-        if (entity) await this.tokenRepository.save(entity);
+        if (entity) {
+          await this.tokenRepository.save(entity);
+          this.announce('launch', tokenAddress);
+        }
       }
       return logs.length;
     } catch (e) {
@@ -100,6 +113,7 @@ export class LaunchIndexer extends ChainIndexerPart {
             launchBlock: log.blockNumber ?? entity.launchBlock,
             createdAt: launchedAt,
           });
+          this.announce('launch', tokenAddress);
         }
       }
       return logs.length;
@@ -135,6 +149,7 @@ export class LaunchIndexer extends ChainIndexerPart {
           this.network,
         );
         await this.tokenRepository.save(entity);
+        this.announce('launch', token);
       }
       return logs.length;
     } catch (e) {
@@ -170,6 +185,7 @@ export class LaunchIndexer extends ChainIndexerPart {
           isToken0: false,
           isGraduated: true,
         });
+        this.announce('graduation', token);
       }
       return logs.length;
     } catch (e) {
