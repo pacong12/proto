@@ -14,6 +14,7 @@ import {
   type NetworkConfig,
 } from '@goton/shared-types';
 import { apiFetch } from '@/lib/api-client';
+import { readSessionCache, writeSessionCache } from '@/lib/session-cache';
 import { useWallet } from './useWallet';
 
 export interface TokenListItem {
@@ -25,7 +26,12 @@ export interface TokenListItem {
 export type ChainViewMode = 'all' | (string & {});
 
 // Module-level singletons - shared across all composable consumers
-const tokens = ref<TokenListItem[]>([]);
+// The list starts from this tab's last copy (up to 10 minutes old) so the launchpad renders at
+// once; lastFetched stays 0, so the first fetchTokens() still refreshes it.
+const TOKENS_CACHE_KEY = 'goton:tokens:v1';
+const tokens = ref<TokenListItem[]>(
+  readSessionCache<TokenListItem[]>(TOKENS_CACHE_KEY, 10 * 60_000) ?? [],
+);
 const loading = ref(false);
 const error = ref<string | null>(null);
 let lastFetched = 0;
@@ -68,6 +74,7 @@ export function useTokenStore() {
         tokens.value = [];
       }
       lastFetched = Date.now();
+      writeSessionCache(TOKENS_CACHE_KEY, tokens.value);
     } catch (e) {
       error.value = (e as Error).message;
     } finally {
