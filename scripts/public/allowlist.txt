@@ -8,6 +8,7 @@
 contracts/src
 contracts/test
 contracts/script
+contracts/scripts/verify-elysium.sh
 contracts/scripts/verify-robinhood.sh
 contracts/scripts/verify-sourcify.sh
 contracts/foundry.toml
