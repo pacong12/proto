@@ -3,7 +3,7 @@
 <StatusBadge variant="graduated">Last Updated: October 2026</StatusBadge>
 
 <Card>
-Goton Labs and the Goton Protocol operate a non-custodial token launch and decentralized exchange interface on Robinhood Chain (Chain ID: 4663) and Arc Network (Chain ID: 5042). We prioritize data minimization, user sovereignty, and cryptographic privacy.
+Goton Labs and the Goton Protocol operate a non-custodial token launch and decentralized exchange interface on Robinhood Chain (Chain ID: 4663), Arc Network (Chain ID: 5042) and Elysium (Chain ID: 99901). We prioritize data minimization, user sovereignty, and cryptographic privacy.
 </Card>
 
 ## 1. Information We Do Not Collect
@@ -16,7 +16,7 @@ Because Goton is non-custodial and direct-to-contract:
 
 ## 2. Information Handled Onchain
 
-When you interact with the Goton smart contracts on Robinhood Chain or Arc Network:
+When you interact with the Goton smart contracts on Robinhood Chain, Arc Network or Elysium:
 
 - **Public Wallet Address**: Your Ethereum-compatible address interacts with the Launchpad Factory, bonding curve and Uniswap v4 pool contracts.
 - **Transaction Data**: Token deployments, liquidity locks, fee claims, and swaps are publicly broadcast and permanently recorded on the blockchain ledger.
@@ -43,7 +43,7 @@ You may clear your browser storage at any time to remove these local settings.
 
 Interactions may route through decentralized infrastructure:
 
-- **Robinhood Chain (L2) and Arc Network**: Block execution and transaction consensus.
+- **Robinhood Chain (L2), Arc Network and Elysium**: Block execution and transaction consensus.
 - **Uniswap v4**: Pool manager contracts that hold locked liquidity and execute swaps.
 - **Google Analytics**: Page-view analytics on the web app (see section 3a).
 - **IPFS Gateways**: Decentralized hosting of token icons and self-describing metadata.

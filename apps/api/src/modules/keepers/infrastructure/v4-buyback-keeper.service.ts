@@ -5,7 +5,7 @@ import {
   gotonFeeSplitterAbi,
   gotonV4HookAbi,
   gotonV4GraduatorAbi,
-  launchpadV2FactoryArcAbi,
+  gotonInPoolV4FactoryAbi,
   gotonV4BuybackAbi,
   protoV4PoolKeyFor,
   v4PoolId,
@@ -163,7 +163,7 @@ export class V4BuybackKeeperService {
     try {
       const { result, request } = await this.publicClient.simulateContract({
         address: holder,
-        abi: graduated ? gotonV4GraduatorAbi : launchpadV2FactoryArcAbi,
+        abi: graduated ? gotonV4GraduatorAbi : gotonInPoolV4FactoryAbi,
         functionName: 'collectFees',
         args: [token],
         account,

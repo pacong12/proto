@@ -30,6 +30,20 @@ To interact with Goton, add either network to your Web3 wallet.
 
 ---
 
+## 3. Elysium (Mainnet)
+
+Tokens on Elysium launch straight into a locked Uniswap v4 pool paired with native HYPE.
+
+| Parameter              | Value                                  |
+| :--------------------- | :------------------------------------- |
+| **Network Name**       | Elysium                                |
+| **RPC URL**            | `https://rpc.elysium.kinetiq.xyz`      |
+| **Chain ID**           | `99901` (`0x1863d`)                    |
+| **Currency Symbol**    | `HYPE` (18 decimals)                   |
+| **Block Explorer URL** | `https://elysium.kinetiq.xyz/explorer` |
+
+---
+
 ## One-Click Connection & Network Switching
 
 When visiting [%APP_HOST%](%APP_URL%), the platform will automatically detect your wallet's active chain and allow you to switch seamlessly between **Robinhood Chain** and **Arc Network** with a single click from the network selector in the top navigation bar.

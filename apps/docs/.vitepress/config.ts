@@ -120,7 +120,7 @@ const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u0
 export default defineConfig({
   title: 'Goton User Guide',
   description:
-    'Clean, step-by-step user guide and knowledge base for trading, launching, and exploring tokens on Robinhood Chain and Arc Network.',
+    'Clean, step-by-step user guide and knowledge base for trading, launching, and exploring tokens on Robinhood Chain, Arc Network and Elysium.',
   srcDir: './src',
   outDir: './dist',
   cleanUrls: true,
@@ -422,7 +422,7 @@ export default defineConfig({
             text: 'Network & Contracts',
             collapsed: false,
             items: [
-              { text: 'Network Setup (Robinhood & Arc)', link: '/integration/network' },
+              { text: 'Network Setup (Robinhood, Arc & Elysium)', link: '/integration/network' },
               { text: 'Verified Smart Contracts', link: '/integration/contracts' },
               { text: 'Public API', link: '/integration/api' },
               { text: 'For AI Agents', link: '/integration/agents' },
@@ -578,7 +578,7 @@ export default defineConfig({
             text: '网络与合约',
             collapsed: false,
             items: [
-              { text: '网络配置 (Robinhood & Arc)', link: '/zh/integration/network' },
+              { text: '网络配置 (Robinhood, Arc & Elysium)', link: '/zh/integration/network' },
               { text: '已验证智能合约', link: '/zh/integration/contracts' },
               { text: '公开 API', link: '/zh/integration/api' },
               { text: 'AI 代理', link: '/zh/integration/agents' },
@@ -1194,7 +1194,7 @@ export default defineConfig({
     footer: {
       message: 'Core contracts released under BUSL-1.1; interfaces under MIT.',
       copyright:
-        'Copyright © 2026 Goton Labs. Multi-chain launchpad protocol on Robinhood Chain and Arc Network.',
+        'Copyright © 2026 Goton Labs. Multi-chain launchpad protocol on Robinhood Chain, Arc Network and Elysium.',
     },
   },
 });

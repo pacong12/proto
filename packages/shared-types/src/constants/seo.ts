@@ -3,9 +3,12 @@
  * after it renders), so both give a page the same title, description and canonical URL.
  */
 
-export const SEO_DEFAULT_TITLE = 'goton · Launch fixed-supply tokens on Robinhood Chain & Arc';
+import { ALL_CHAINS } from '../chains/registry';
+
+export const SEO_DEFAULT_TITLE =
+  'goton · Launch fixed-supply tokens on Robinhood Chain, Arc & Elysium';
 export const SEO_DEFAULT_DESCRIPTION =
-  'goton is the non-custodial launchpad for fixed-supply tokens on Robinhood Chain and Arc. Launch on a bonding curve or straight into a locked Uniswap v4 pool, then trade, call and follow.';
+  'goton is the non-custodial launchpad for fixed-supply tokens on Robinhood Chain, Arc and Elysium. Launch on a bonding curve or straight into a locked Uniswap v4 pool, then trade, call and follow.';
 
 export interface SeoCopy {
   /** Page name; the brand is appended (`Explore tokens · goton`). */
@@ -32,7 +35,8 @@ export const SEO_PAGES: Record<string, SeoCopy> = {
   },
   '/analytics': {
     title: 'Analytics',
-    description: 'Protocol volume, launches and deployed contracts on Robinhood Chain and Arc.',
+    description:
+      'Protocol volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium.',
   },
   '/launchpad/create': {
     title: 'Create a token',
@@ -72,9 +76,13 @@ export function clipText(text: string, max: number): string {
   return `${cut.slice(0, Math.max(cut.lastIndexOf(' '), max - 20))}…`;
 }
 
-/** Chain name used in token page titles, descriptions and text. */
-export function seoChainName(chainId: number): string {
-  return chainId === 5042 || chainId === 5042002 ? 'Arc' : 'Robinhood Chain';
+/**
+ * Chain name used in token page titles, descriptions and text: the network's short name from the
+ * chain registry (disabled networks included), else the default network's.
+ */
+export function seoChainName(chainId?: number): string {
+  const net = ALL_CHAINS.find((n) => n.chainId === chainId) ?? ALL_CHAINS[0];
+  return net.shortName ?? net.name;
 }
 
 /** Meta description of a token page: the creator's description, or a summary. */

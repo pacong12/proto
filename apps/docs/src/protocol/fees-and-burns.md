@@ -10,10 +10,11 @@ Where fees come from depends on the chain:
 
 - **Robinhood Chain**: while a token is on its bonding curve, each curve trade pays a 1% fee to the protocol. After graduation, the locked Uniswap v4 pool charges a 1% LP fee.
 - **Arc Network**: the Uniswap v4 pool charges a 1% LP fee from launch, plus an optional buy/sell tax of 0–10% that the creator sets at launch.
+- **Elysium**: the same as Arc, with fees and tax paid in HYPE.
 
 Pool fees and taxes are split by each token's on-chain fee splitter:
 
-- **To the protocol** treasury: 30% on Robinhood Chain, 20% on Arc. The contracts cap the protocol cut at 30% and the launch fee at 10 USDC on Arc (0.01 ETH on Robinhood Chain).
+- **To the protocol** treasury: 30% on Robinhood Chain, 20% on Arc and Elysium. The contracts cap the protocol cut at 30% and the launch fee at 10 USDC on Arc, 1 HYPE on Elysium and 0.01 ETH on Robinhood Chain.
 - **The rest (70% or 80%) is the creator's share**, which the creator can divide once, before public trading starts, between:
   - **Creator**: claimable by the creator (or their redirected recipient).
   - **Holders**: streamed to token holders pro-rata over 24 hours.
@@ -38,7 +39,7 @@ By default the whole creator share goes to the creator. The protocol share is no
 A creator can share their fee share with a team. Under **Advanced → Fee recipients** on the create page, add team wallets with fixed percentages (up to 10 wallets, adding up to 100%). The app then creates a `GotonTeamSplitter` for the team before the launch:
 
 - **Robinhood Chain**: the token tax goes to the team from launch. After graduation, route the pool fees to the same team from your profile (48-hour timelock).
-- **Arc**: fees and tax reach the team once the payout redirect proposed at launch becomes active, 48 hours later. Until then they go to the creator.
+- **Arc and Elysium**: fees and tax reach the team once the payout redirect proposed at launch becomes active, 48 hours later. Until then they go to the creator.
 
 The team contract has no owner and its members and shares can never change. Anyone can release the members' shares from the token page (**About → Team payouts**); each member is always paid directly.
 

@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: 'Goton 官方指南'
-  text: 'Robinhood 与 Arc 链上的公平代币发射平台'
+  text: 'Robinhood、Arc 与 Elysium 链上的公平代币发射平台'
   tagline: '简单、清晰的固定供应量代币创建、发现与交易指南，提供永久锁定的流动性保障。'
   actions:
     - theme: brand

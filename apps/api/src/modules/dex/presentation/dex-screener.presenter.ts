@@ -1,5 +1,11 @@
 import { formatUnits, getAddress } from 'viem';
-import type { LaunchedTokenEntity, NetworkConfig, TradeEventEntity } from '@goton/shared-types';
+import {
+  NATIVE_CURRENCY,
+  poolQuoteOf,
+  type LaunchedTokenEntity,
+  type NetworkConfig,
+  type TradeEventEntity,
+} from '@goton/shared-types';
 import { isCurvePair, parsePairId, toUnixSeconds } from '../domain/dex-pair';
 
 /**
@@ -37,15 +43,19 @@ export function tokenAssetResponse(token: LaunchedTokenEntity) {
   };
 }
 
-/** The quote asset of every goton pair on `network`: WETH on Robinhood Chain, USDC on Arc. */
+/**
+ * The quote asset of every goton pair on `network`. A native quote is listed as its wrapped token
+ * (WETH on Robinhood Chain, WHYPE on Elysium); an ERC-20 quote as itself (USDC on Arc).
+ */
 export function quoteAssetResponse(network: NetworkConfig) {
   const native = network.nativeCurrency;
-  const wrapped = native.symbol === 'ETH';
+  const wrapped = poolQuoteOf(network) === NATIVE_CURRENCY;
+  const wrappedName = native.symbol === 'ETH' ? 'Wrapped Ether' : `Wrapped ${native.name}`;
   return {
     asset: {
       id: getAddress(network.contracts.weth),
-      name: wrapped ? 'Wrapped Ether' : native.name,
-      symbol: wrapped ? 'WETH' : native.symbol,
+      name: wrapped ? wrappedName : native.name,
+      symbol: wrapped ? `W${native.symbol}` : native.symbol,
     },
   };
 }

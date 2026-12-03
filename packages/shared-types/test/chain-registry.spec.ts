@@ -2,7 +2,17 @@ import { describe, it, expect } from 'vitest';
 import { getChainMathConfig, getLaunchModel, CHAIN_MATH_CONFIGS } from '@goton/math-sdk';
 import { CHAIN_ABIS, getChainAbis, getFactoryV2Abi } from '@goton/contracts-abi';
 import {
+  ALL_CHAINS,
   CHAINS,
+  ELYSIUM_NETWORK,
+  NATIVE_CURRENCY,
+  isChainEnabled,
+  poolQuoteOf,
+  quoteIconOf,
+  isTokenCurrency0,
+  networksLabel,
+  buyPresetsOf,
+  protoV4PoolKeyFor,
   DEFAULT_NETWORK,
   SUPPORTED_CHAINS,
   ROBINHOOD_NETWORK,
@@ -28,17 +38,18 @@ describe('chain registry', () => {
   });
 
   it('registers the same chains in shared-types, math-sdk and contracts-abi', () => {
-    // Arc testnet (5042002) is registered for math and ABIs whether or not ARC_CHAIN_ID selects it.
+    // Testnets (Arc 5042002, Elysium 99801) are registered for math and ABIs whether or not
+    // ARC_CHAIN_ID / ELYSIUM_CHAIN_ID selects them.
     const ids = (list: readonly { chainId: number }[]) =>
       list
         .map((c) => c.chainId)
-        .filter((id) => id !== 5042002)
+        .filter((id) => id !== 5042002 && id !== 99801)
         .sort();
-    expect(ids(CHAIN_MATH_CONFIGS)).toEqual(ids(CHAINS));
-    expect(ids(CHAIN_ABIS)).toEqual(ids(CHAINS));
+    expect(ids(CHAIN_MATH_CONFIGS)).toEqual(ids(ALL_CHAINS));
+    expect(ids(CHAIN_ABIS)).toEqual(ids(ALL_CHAINS));
   });
 
-  it.each(CHAINS.map((c) => [c.slug, c] as const))(
+  it.each(ALL_CHAINS.map((c) => [c.slug, c] as const))(
     '%s: math-sdk matches network config',
     (slug, net) => {
       const math = getChainMathConfig(net.chainId);
@@ -53,7 +64,7 @@ describe('chain registry', () => {
     },
   );
 
-  it.each(CHAINS.map((c) => [c.slug, c] as const))(
+  it.each(ALL_CHAINS.map((c) => [c.slug, c] as const))(
     '%s: contracts-abi slug matches',
     (slug, net) => {
       expect(CHAIN_ABIS.find((a) => a.chainId === net.chainId)?.slug).toBe(slug);
@@ -62,6 +73,50 @@ describe('chain registry', () => {
       );
     },
   );
+});
+
+describe('enabling networks', () => {
+  it('serves only networks whose launch factory is deployed by default', () => {
+    // No Elysium factory is configured in tests: it stays out of CHAINS.
+    expect(isChainEnabled(ELYSIUM_NETWORK, '')).toBe(false);
+    expect(CHAINS).not.toContain(ELYSIUM_NETWORK);
+    expect(isChainEnabled(ARC_NETWORK, '')).toBe(true);
+    expect(CHAINS).toEqual(ALL_CHAINS.filter((net) => isChainEnabled(net)));
+  });
+
+  it('follows ENABLED_CHAINS when it is set', () => {
+    expect(isChainEnabled(ELYSIUM_NETWORK, 'robinhood, Elysium')).toBe(true);
+    expect(isChainEnabled(ARC_NETWORK, 'robinhood, elysium')).toBe(false);
+  });
+});
+
+describe('elysium in-pool v4 network', () => {
+  it('quotes pools in native HYPE through the in-pool factory', () => {
+    expect(getChainMathConfig(ELYSIUM_NETWORK.chainId)?.model).toBe('v4-in-pool');
+    expect(poolQuoteOf(ELYSIUM_NETWORK)).toBe(NATIVE_CURRENCY);
+    expect(nativeWeiPerQuoteUnit(ELYSIUM_NETWORK)).toBe(1n);
+    expect(stableQuoteUsd(ELYSIUM_NETWORK)).toBeNull();
+    expect(getFactoryV2Abi(ELYSIUM_NETWORK.chainId)).toBe(getFactoryV2Abi(ARC_NETWORK.chainId));
+  });
+
+  it('builds a pool key with native HYPE as currency0 once the hook is set', () => {
+    const hook = '0x00000000000000000000000000000000000020cc' as const;
+    const token = '0x1111111111111111111111111111111111111111' as const;
+    const net = { ...ELYSIUM_NETWORK, contracts: { ...ELYSIUM_NETWORK.contracts, memeHook: hook } };
+    expect(protoV4PoolKeyFor(ELYSIUM_NETWORK, token)).toBeNull();
+    expect(protoV4PoolKeyFor(net, token)).toMatchObject({
+      currency0: NATIVE_CURRENCY,
+      currency1: token,
+      hooks: hook,
+    });
+  });
+});
+
+describe('pool quote currency', () => {
+  it('is native ETH on Robinhood and the USDC ERC-20 on Arc', () => {
+    expect(poolQuoteOf(ROBINHOOD_NETWORK)).toBe(NATIVE_CURRENCY);
+    expect(poolQuoteOf(ARC_NETWORK)).toBe(ARC_NETWORK.contracts.weth);
+  });
 });
 
 describe('arc in-pool v4 network', () => {
@@ -146,6 +201,14 @@ describe('network helpers', () => {
   });
 });
 
+describe('Elysium testnet', () => {
+  it('shares Elysium mainnet ABIs and math', () => {
+    expect(getChainAbis(99801).factoryV2).toBe(getChainAbis(99901).factoryV2);
+    expect(getChainMathConfig(99801)?.slug).toBe('elysium');
+    expect(getLaunchModel(99801)).toBe('v4-in-pool');
+  });
+});
+
 describe('Arc testnet', () => {
   it('shares Arc mainnet ABIs and math', () => {
     expect(getChainAbis(5042002).factoryV2).toBe(getChainAbis(5042).factoryV2);
@@ -159,5 +222,42 @@ describe('Arc RPC fallbacks', () => {
     // ARC_CHAIN_ID is unset in tests: the Arc network is mainnet.
     expect(ARC_NETWORK.rpcUrls.every((u) => !u.includes('testnet'))).toBe(true);
     expect(ARC_NETWORK.rpcUrls.length).toBeGreaterThan(1);
+  });
+});
+
+describe('quote display', () => {
+  it('uses the stablecoin icon and presets for Arc and ETH for Robinhood', () => {
+    expect(quoteIconOf(ARC_NETWORK)).toBe('/tokens/usdc.svg');
+    expect(buyPresetsOf(ARC_NETWORK)).toEqual(['10', '50', '100', '500']);
+    expect(quoteIconOf(ROBINHOOD_NETWORK)).toBe('/tokens/eth.svg');
+    expect(buyPresetsOf(ROBINHOOD_NETWORK)).toEqual(['0.01', '0.05', '0.1', '0.5']);
+  });
+
+  it('gives Elysium its own HYPE icon and presets', () => {
+    expect(quoteIconOf(ELYSIUM_NETWORK)).toBe('/tokens/hype.svg');
+    expect(buyPresetsOf(ELYSIUM_NETWORK)).toEqual(['0.5', '1', '5', '10']);
+  });
+});
+
+describe('networksLabel', () => {
+  it('joins short names with commas and a final ampersand', () => {
+    expect(networksLabel([ROBINHOOD_NETWORK])).toBe('Robinhood Chain');
+    expect(networksLabel([ROBINHOOD_NETWORK, ARC_NETWORK])).toBe('Robinhood Chain & Arc');
+    expect(networksLabel([ROBINHOOD_NETWORK, ARC_NETWORK, ELYSIUM_NETWORK])).toMatch(
+      /^Robinhood Chain, Arc & Elysium/,
+    );
+  });
+});
+
+describe('isTokenCurrency0', () => {
+  it('puts the token after a native quote even when its address sorts below the wrapped token', () => {
+    const low = '0x0000000000000000000000000000000000000001';
+    expect(isTokenCurrency0(low, ELYSIUM_NETWORK)).toBe(false);
+    expect(isTokenCurrency0(low, ROBINHOOD_NETWORK)).toBe(false);
+  });
+
+  it('orders the token against an ERC-20 quote by address', () => {
+    expect(isTokenCurrency0('0x0000000000000000000000000000000000000001', ARC_NETWORK)).toBe(true);
+    expect(isTokenCurrency0('0xffffffffffffffffffffffffffffffffffffffff', ARC_NETWORK)).toBe(false);
   });
 });

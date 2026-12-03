@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: 'Goton 지식 베이스'
-  text: 'Robinhood Chain 및 Arc Network 공정 토큰 런치패드'
+  text: 'Robinhood Chain, Arc Network 및 Elysium 공정 토큰 런치패드'
   tagline: '영구 잠금된 유동성을 갖춘 고정 공급 토큰을 생성, 발견 및 거래하기 위한 깔끔한 사용자 가이드.'
   actions:
     - theme: brand

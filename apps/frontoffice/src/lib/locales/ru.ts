@@ -109,14 +109,13 @@ const messages: Record<string, string> = {
   permanentlyLocked: '100% заблокировано навсегда',
   protocolFeesBurned: '80% комиссий протокола сожжено',
   volumeAndLiquidity: 'Объем и ликвидность за 24ч',
-  hourlyAggregatedVolume: 'Почасовой агрегированный объем на Robinhood Chain & Arc',
+  hourlyAggregatedVolume: 'Почасовой агрегированный объем на {networks}',
   deployedContracts: 'Задеплоенные системные контракты',
   hasSocials: 'С соцсетями',
   sortTokens: 'Сортировка',
   loadingTokens: 'Загрузка токенов...',
   noTokensFound: 'Токены не найдены',
-  noTokensDesc:
-    'Станьте первым создателем токена с фиксированным запасом на Robinhood Chain & Arc.',
+  noTokensDesc: 'Станьте первым создателем токена с фиксированным запасом на {networks}.',
   priceUsd: 'Цена (USD)',
   marketCap: 'Рын. капитализация',
   progress: 'Прогресс',
@@ -163,7 +162,7 @@ const messages: Record<string, string> = {
   connecting: 'Подключение...',
   protocolAnalytics: 'Аналитика протокола',
   analyticsSubtitle:
-    'Метрики в реальном времени, отслеживание объема 24ч и деплой контрактов на Robinhood Chain & Arc.',
+    'Метрики в реальном времени, отслеживание объема 24ч и деплой контрактов на {networks}.',
   totalTradingVolume: 'Общий объем торгов',
   totalTokensLaunched: 'Всего запущено токенов',
   protocolBuybackAndBurn: 'Выкуп и сжигание протокола',
@@ -213,7 +212,7 @@ const messages: Record<string, string> = {
   createToken: 'Создать токен',
   privacyAgreementTitle: 'Соглашение об условиях и конфиденциальности',
   privacyAgreementDesc:
-    'Перед взаимодействием с протоколом лаунчпада Robinhood Chain & Arc, пожалуйста, ознакомьтесь с нашими условиями.',
+    'Перед взаимодействием с протоколом лаунчпада {networks}, пожалуйста, ознакомьтесь с нашими условиями.',
   termsOfService: 'Условия использования',
   privacyPolicy: 'Политика конфиденциальности',
   acceptAndContinue: 'Принять и продолжить',
@@ -234,7 +233,7 @@ const messages: Record<string, string> = {
   footerDisclaimer:
     'Транзакции отправляются через ваш кошелек и могут быть необратимыми. Токены могут быть крайне волатильными.',
   copyright:
-    '© 2026 Goton Labs, LLC. Протокол запуска токенов с фиксированным запасом на Robinhood Chain & Arc.',
+    '© 2026 Goton Labs, LLC. Протокол запуска токенов с фиксированным запасом на {networks}.',
   explorer: 'Обозреватель блоков',
   v2Subtitle:
     'Запустите токен на кривой связывания, который переходит в заблокированную ликвидность.',
@@ -263,8 +262,7 @@ const messages: Record<string, string> = {
   tradeToken: 'В торговый зал',
   closeModal: 'Закрыть',
   exploreLaunches: 'Обзор запусков',
-  exploreSubtitle:
-    'Токены с фиксированным предложением на пути к выпуску на Robinhood Chain & Arc.',
+  exploreSubtitle: 'Токены с фиксированным предложением на пути к выпуску на {networks}.',
   livePreview: 'Предпросмотр в реальном времени',
   system: 'Система',
   privacyAgreementCheck:
@@ -506,7 +504,7 @@ const messages: Record<string, string> = {
     'Идут плановые технические работы. Некоторые функции могут быть временно недоступны.',
   maintenanceDismiss: 'Закрыть уведомление',
   v2SubtitleInPool:
-    'Запустите токен сразу в заблокированный пул Uniswap v4. Ваш налог выплачивается в USDC с каждой сделки.',
+    'Запустите токен сразу в заблокированный пул Uniswap v4. Ваш налог выплачивается в {symbol} с каждой сделки.',
   buySellPressure: 'Давление покупок / продаж',
   timeWindow: 'Период',
   noTradesInWindow: 'В этом периоде ещё нет сделок.',

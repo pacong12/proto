@@ -452,7 +452,7 @@ import {
 import { setPageSeo } from '@/lib/seo';
 import {
   resolveTokenNetwork,
-  isStableSymbol,
+  buyPresetsOf,
   type LaunchedTokenEntity,
   type TokenMarketData,
   isIndexableToken,
@@ -531,11 +531,7 @@ const tokenNetwork = computed(() =>
 );
 const currencySymbol = computed(() => tokenNetwork.value.nativeCurrency.symbol);
 const explorerUrl = computed(() => tokenNetwork.value.blockExplorer);
-const buyPresets = computed(() => {
-  return isStableSymbol(currencySymbol.value)
-    ? ['10', '50', '100', '500']
-    : ['0.01', '0.05', '0.1', '0.5'];
-});
+const buyPresets = computed(() => [...buyPresetsOf(tokenNetwork.value)]);
 const tokenNotFound = ref(false);
 const copied = ref(false);
 const tokenLoading = ref(true);

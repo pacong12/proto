@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: 'Base de Conhecimento Goton'
-  text: 'O Launchpad Justo de Tokens na Robinhood Chain & Arc'
+  text: 'O Launchpad Justo de Tokens na Robinhood Chain, Arc & Elysium'
   tagline: 'Guia simples e direto para criar, descobrir e negociar tokens de fornecimento fixo com liquidez permanentemente bloqueada.'
   actions:
     - theme: brand

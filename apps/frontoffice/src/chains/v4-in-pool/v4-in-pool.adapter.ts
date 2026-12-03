@@ -1,7 +1,8 @@
 import { formatEther, parseEventLogs, type PublicClient, type WalletClient } from 'viem';
 import {
-  launchpadV2FactoryArcAbi,
+  gotonInPoolV4FactoryAbi,
   nativeWeiPerQuoteUnit,
+  poolQuoteOf,
   type NetworkConfig,
 } from '@goton/shared-types';
 import { revenueSplitToBps, taxPercentToBps } from '@goton/math-sdk';
@@ -11,19 +12,20 @@ import type { V4QuoteConfig } from '../shared/v4-swap';
 import { parseInitialBuyWei } from '../shared/utils';
 
 /**
- * In-pool v4 chains (Arc Network): tokens launch straight into a Uniswap v4 pool (Argus portal
- * model). Taxes and the revenue split are fixed at launch by LaunchpadV2FactoryArc; trading goes
- * through GotonV4Router. Tokens from a legacy bonding-curve factory still trade on their curve.
+ * In-pool v4 chains (Arc, Elysium): tokens launch straight into a Uniswap v4 pool quoted in the
+ * chain's pool quote currency (Arc USDC, native HYPE). Taxes and the revenue split are fixed at
+ * launch by the chain's GotonInPoolV4Factory; trading goes through GotonV4Router. Tokens from a
+ * legacy bonding-curve factory still trade on their curve.
  */
 export class InPoolV4ChainAdapter extends LaunchpadChainAdapter {
-  /** Native wei per unit of the quote ERC-20 (10^12 for 6-decimal USDC). */
+  /** Native wei per quote unit (10^12 for Arc's 6-decimal USDC, 1 for a native quote). */
   private readonly quoteUnit: bigint;
   protected readonly poolQuote: V4QuoteConfig;
 
   constructor(network: NetworkConfig) {
     super(network);
     this.quoteUnit = nativeWeiPerQuoteUnit(network);
-    this.poolQuote = { quote: network.contracts.weth, nativeScale: this.quoteUnit };
+    this.poolQuote = { quote: poolQuoteOf(network), nativeScale: this.quoteUnit };
   }
 
   async launchToken(
@@ -68,7 +70,7 @@ export class InPoolV4ChainAdapter extends LaunchpadChainAdapter {
     const hash = params.vesting
       ? await walletClient.writeContract({
           address: factory,
-          abi: launchpadV2FactoryArcAbi,
+          abi: gotonInPoolV4FactoryAbi,
           functionName: 'launchTokenWithVesting',
           args: [...launchArgs, params.vesting.cliffSeconds, params.vesting.durationSeconds],
           value,
@@ -77,7 +79,7 @@ export class InPoolV4ChainAdapter extends LaunchpadChainAdapter {
         })
       : await walletClient.writeContract({
           address: factory,
-          abi: launchpadV2FactoryArcAbi,
+          abi: gotonInPoolV4FactoryAbi,
           functionName: 'launchToken',
           args: launchArgs,
           value,
@@ -89,7 +91,7 @@ export class InPoolV4ChainAdapter extends LaunchpadChainAdapter {
     if (!receipt) return null;
 
     const [launch] = parseEventLogs({
-      abi: launchpadV2FactoryArcAbi,
+      abi: gotonInPoolV4FactoryAbi,
       logs: receipt.logs,
       eventName: 'TokenLaunchedV4',
     });

@@ -17,7 +17,7 @@ const MAX_RETRY_MS = 6 * 60 * 60_000;
 
 /**
  * Publishes the source of every launched token and curve on Sourcify, which the Blockscout
- * explorers of Robinhood Chain and Arc import. A factory creates every token (and curve) with the
+ * explorers of Robinhood Chain, Arc and Elysium import. A factory creates every token (and curve) with the
  * same bytecode, so Sourcify's similarity search verifies a new launch from one already verified
  * contract: no source files or API key here. The first launch of a new factory has nothing to
  * match and is verified once by hand (contracts/scripts/verify-sourcify.sh); until then its

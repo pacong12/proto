@@ -5,7 +5,7 @@
         {{ t('launchToken') }}
       </h1>
       <p class="text-sm text-muted-foreground mt-1 leading-relaxed">
-        {{ t(isInPoolLaunch ? 'v2SubtitleInPool' : 'v2Subtitle') }}
+        {{ t(isInPoolLaunch ? 'v2SubtitleInPool' : 'v2Subtitle', { symbol: currencySymbol }) }}
       </p>
     </div>
 
@@ -337,7 +337,7 @@
                   />
                   {{
                     isInPoolLaunch && Number(launchFeeFormatted) === 0
-                      ? 'Free (0 USDC)'
+                      ? `Free (0 ${currencySymbol})`
                       : `${launchFeeFormatted} ${currencySymbol}`
                   }}
                 </span>
@@ -486,6 +486,7 @@ import { compressAndConvertToWebp } from '@/lib/image-optimizer';
 import { toast } from '@/components/ui/sonner';
 import { type RevenueSplit, calculateTotalSplit, getLaunchModel } from '@goton/math-sdk';
 import { getChainAdapter } from '@/chains';
+import { quoteIconOf } from '@goton/shared-types';
 import { getPublicClient } from '@/lib/viem-client';
 import {
   VESTING_DEFAULT_CLIFF_DAYS,
@@ -649,9 +650,7 @@ const minPrebuy = computed(
   () => Number(activeNetwork.value.launchConfigV2?.minPrebuyWei ?? 0n) / 1e18,
 );
 const currencySymbol = computed(() => activeNetwork.value.nativeCurrency.symbol);
-const quoteIcon = computed(() =>
-  currencySymbol.value === 'USDC' ? '/tokens/usdc.svg' : '/tokens/eth.svg',
-);
+const quoteIcon = computed(() => quoteIconOf(activeNetwork.value));
 const launchFeeFormatted = computed(() => {
   const feeWei = activeNetwork.value.launchConfig.launchFeeWei;
   // All EVM native msg.value (including Arc USDC gas) use 18 decimals per Circle Arc specs

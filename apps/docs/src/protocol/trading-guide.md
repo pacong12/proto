@@ -13,7 +13,7 @@ Buying and selling tokens on Goton is designed to be fast, responsive, and safe.
    - Review community metrics, top holders, and creator status badges.
 3. **Choose Buy Mode**: In the trade panel on the right, ensure the **Buy** tab is active.
 4. **Enter Amount**:
-   - Type the amount you want to spend (ETH on Robinhood Chain, USDC on Arc), or use the quick-select buttons. You can also enter the amount in USD.
+   - Type the amount you want to spend (ETH on Robinhood Chain, USDC on Arc, HYPE on Elysium), or use the quick-select buttons. You can also enter the amount in USD.
    - The panel automatically calculates your estimated tokens received.
 5. **Adjust Slippage (Optional)**:
    - Click the settings gear icon to configure your slippage tolerance (presets 0.5%, 1%, 2.5% and 5%, a custom value, or Auto).

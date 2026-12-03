@@ -5,6 +5,9 @@
  */
 export const UNDEPLOYED = '0x0000000000000000000000000000000000000000' as const;
 
+/** Currency address of a chain's native gas token in Uniswap v4 pool keys. */
+export const NATIVE_CURRENCY = '0x0000000000000000000000000000000000000000' as const;
+
 /** Whether an address is set: present and not UNDEPLOYED (address(0)). */
 export function isDeployed(address?: string | null): address is `0x${string}` {
   return Boolean(address) && address!.toLowerCase() !== UNDEPLOYED;
@@ -19,6 +22,8 @@ export interface NetworkConfig {
   /** Additional curve/pool addresses (legacy deployments) that identify a token as belonging to this chain. */
   knownAddresses?: readonly `0x${string}`[];
   name: string;
+  /** Name in running copy ("on Robinhood Chain, Arc & Elysium"). Defaults to `name`. */
+  shortName?: string;
   icon?: string;
   nativeCurrency: {
     name: string;
@@ -41,8 +46,27 @@ export interface NetworkConfig {
   blockExplorer: string;
   /** Display name of `blockExplorer` (wallet chain metadata). */
   blockExplorerName: string;
-  /** Decimals of `contracts.weth`, the ERC-20 quote of launch pools (6 for USDC on Arc). */
+  /** Decimals of the launch pools' quote currency (6 for USDC on Arc, 18 for a native quote). */
   quoteTokenDecimals: number;
+  /**
+   * Quote currency of Goton's v4 pools: `NATIVE_CURRENCY` for the native gas token (Robinhood ETH,
+   * Elysium HYPE), else an ERC-20. Defaults to `contracts.weth` (Arc USDC).
+   */
+  poolQuote?: `0x${string}`;
+  /** Icon of the quote currency. Defaults to the USDC icon for a stablecoin quote, else ETH. */
+  quoteIcon?: string;
+  /**
+   * Quick-buy amounts in the quote currency, smallest first. Defaults to 10-500 for a stablecoin
+   * quote and 0.01-0.5 for ETH; set it when the quote is worth much less than ETH (HYPE).
+   */
+  buyPresets?: readonly string[];
+  /** Live USD price source of a floating quote currency (unused for stablecoin quotes). */
+  quotePriceFeed?: {
+    /** CoinGecko `simple/price` id, e.g. 'ethereum'. */
+    coingeckoId: string;
+    /** Coinbase spot pair, e.g. 'ETH-USD', used when CoinGecko fails. */
+    coinbasePair: string;
+  };
   keeper: {
     /** Smallest accrued amount, in quote-token units, worth a keeper transaction. */
     minQuote: bigint;

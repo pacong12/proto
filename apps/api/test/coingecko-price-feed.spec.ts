@@ -58,4 +58,20 @@ describe('CoinGeckoPriceFeedAdapter', () => {
       'Failed to retrieve live ETH price from live feeds',
     );
   });
+
+  it('prices each network in its own quote currency', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockImplementation(async (url) => {
+      const body = String(url).includes('ids=hyperliquid')
+        ? { hyperliquid: { usd: 41.5 } }
+        : { ethereum: { usd: 2400 } };
+      return { ok: true, json: async () => body } as unknown as Response;
+    });
+
+    const adapter = new CoinGeckoPriceFeedAdapter();
+
+    expect(await adapter.getQuoteAssetPriceUsd(99901)).toBe(41.5); // Elysium HYPE
+    expect(await adapter.getQuoteAssetPriceUsd(4663)).toBe(2400); // Robinhood ETH
+    expect(await adapter.getQuoteAssetPriceUsd(5042)).toBe(1); // Arc USDC
+    expect(fetchSpy).toHaveBeenCalledTimes(2);
+  });
 });

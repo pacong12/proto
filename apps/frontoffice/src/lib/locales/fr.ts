@@ -109,14 +109,13 @@ const messages: Record<string, string> = {
   permanentlyLocked: '100% verrouillé définitivement',
   protocolFeesBurned: '80% des frais du protocole brûlés',
   volumeAndLiquidity: 'Volume 24h & Flux de Liquidité',
-  hourlyAggregatedVolume: 'Volume agrégé par heure sur Robinhood Chain & Arc',
+  hourlyAggregatedVolume: 'Volume agrégé par heure sur {networks}',
   deployedContracts: 'Contrats Système Déployés',
   hasSocials: 'Avec Réseaux',
   sortTokens: 'Trier les tokens',
   loadingTokens: 'Chargement des tokens...',
   noTokensFound: 'Aucun token trouvé',
-  noTokensDesc:
-    'Soyez le premier créateur à déployer un token à offre fixe sur Robinhood Chain & Arc.',
+  noTokensDesc: 'Soyez le premier créateur à déployer un token à offre fixe sur {networks}.',
   priceUsd: 'Prix (USD)',
   marketCap: 'Cap. Boursière',
   progress: 'Progression',
@@ -163,7 +162,7 @@ const messages: Record<string, string> = {
   connecting: 'Connexion...',
   protocolAnalytics: 'Analytiques du Protocole',
   analyticsSubtitle:
-    'Métriques on-chain en temps réel, suivi du volume 24h et déploiements de contrats sur Robinhood Chain & Arc.',
+    'Métriques on-chain en temps réel, suivi du volume 24h et déploiements de contrats sur {networks}.',
   totalTradingVolume: 'Volume Total des Échanges',
   totalTokensLaunched: 'Total des Tokens Lancés',
   protocolBuybackAndBurn: 'Rachat et Brûlage du Protocole',
@@ -213,7 +212,7 @@ const messages: Record<string, string> = {
   createToken: 'Créer un Token',
   privacyAgreementTitle: 'Accord de Conditions & Confidentialité',
   privacyAgreementDesc:
-    "Avant d'interagir avec le protocole de lancement Robinhood Chain & Arc, veuillez consulter nos conditions.",
+    "Avant d'interagir avec le protocole de lancement {networks}, veuillez consulter nos conditions.",
   termsOfService: "Conditions d'utilisation",
   privacyPolicy: 'Politique de Confidentialité',
   acceptAndContinue: 'Accepter et Continuer',
@@ -234,7 +233,7 @@ const messages: Record<string, string> = {
   footerDisclaimer:
     'Les transactions sont soumises via votre portefeuille et peuvent être irréversibles. Les tokens peuvent être volatils.',
   copyright:
-    '© 2026 Goton Labs, LLC. Protocole de lancement de tokens à offre fixe sur Robinhood Chain & Arc.',
+    '© 2026 Goton Labs, LLC. Protocole de lancement de tokens à offre fixe sur {networks}.',
   explorer: 'Explorateur de Blocs',
   v2Subtitle:
     'Lancez un token sur une courbe de liaison qui se transforme en liquidité verrouillée.',
@@ -263,7 +262,7 @@ const messages: Record<string, string> = {
   tradeToken: 'Accéder au Trading',
   closeModal: 'Fermer',
   exploreLaunches: 'Explorer les Lancements',
-  exploreSubtitle: 'Jetons à offre fixe progressant vers la graduation sur Robinhood Chain & Arc.',
+  exploreSubtitle: 'Jetons à offre fixe progressant vers la graduation sur {networks}.',
   livePreview: 'Aperçu en Direct',
   system: 'Système',
   privacyAgreementCheck:
@@ -508,7 +507,7 @@ const messages: Record<string, string> = {
     'Maintenance planifiée en cours. Certaines fonctionnalités peuvent être indisponibles pendant un moment.',
   maintenanceDismiss: "Fermer l'avis",
   v2SubtitleInPool:
-    'Lancez un token directement dans un pool Uniswap v4 verrouillé. Votre taxe est payée en USDC à chaque échange.',
+    'Lancez un token directement dans un pool Uniswap v4 verrouillé. Votre taxe est payée en {symbol} à chaque échange.',
   buySellPressure: 'Pression achat / vente',
   timeWindow: 'Période',
   noTradesInWindow: 'Aucune transaction sur cette période.',

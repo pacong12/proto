@@ -10,7 +10,7 @@ Some tokens turn on **Holder Fee Sharing** at launch. For those tokens, a share 
 
 On the Dividends tab you'll see:
 
-- **Total claimable** — your accrued rewards, listed per currency (ETH / WETH on Robinhood, USDC on Arc).
+- **Total claimable** — your accrued rewards, listed per currency (ETH / WETH on Robinhood, USDC on Arc, HYPE on Elysium).
 - **Per-token entries** — each token you hold that shares fees, with the amount waiting for you.
 - **Claim all** — collect every token's dividends in one go, or claim a single token from its row.
 

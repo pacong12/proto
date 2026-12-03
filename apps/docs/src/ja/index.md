@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: 'Goton ナレッジベース'
-  text: 'Robinhood Chain & Arc Network のフェアローンチパッド'
+  text: 'Robinhood Chain, Arc Network & Elysium のフェアローンチパッド'
   tagline: '永久ロックされた流動性を備えた固定供給トークンの作成、発見、取引のためのクリーンで分かりやすいユーザーガイド。'
   actions:
     - theme: brand

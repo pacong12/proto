@@ -14,7 +14,7 @@ A single interactive chart plots one metric over the **last 24 hours**, in bucke
 | **Launches** | Tokens launched over time         |
 | **Fees**     | Protocol fees generated over time |
 
-Toggle between a **smooth area** and a **bar** view. Everything is scoped to the **active network** (Robinhood or Arc) — switch networks from the header to see the other chain's figures.
+Toggle between a **smooth area** and a **bar** view. Everything is scoped to the **active network** (Robinhood, Arc or Elysium) — switch networks from the header to see the other chain's figures.
 
 ---
 
