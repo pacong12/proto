@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderSiteUrls, resolveSiteUrls } from '../../../packages/shared-types/src/constants/site';
+import { CHAINS } from '../../../packages/shared-types/src/chains/registry';
 
 // Same source as the frontoffice: VITE_APP_URL / VITE_DOCS_URL (repo .env or build env),
 // defaulting to goton.fun / docs.goton.fun. Markdown, frontmatter and the static files listed in
@@ -11,6 +12,11 @@ import { renderSiteUrls, resolveSiteUrls } from '../../../packages/shared-types/
 const env = loadEnv('production', path.resolve(__dirname, '../../..'), 'VITE_');
 const SITE = resolveSiteUrls({ appUrl: env.VITE_APP_URL, docsUrl: env.VITE_DOCS_URL });
 const SITE_URL_FILES = ['robots.txt', 'llms.txt', 'opengraph-docs.svg', '.well-known/security.txt'];
+
+/** The enabled networks that have a mark in public/chains, for the coins on the home hero. */
+const NETWORKS = CHAINS.filter((net) =>
+  fs.existsSync(path.resolve(__dirname, `../src/public/chains/${net.slug}.svg`)),
+).map((net) => ({ name: net.name, slug: net.slug, chainId: net.chainId }));
 
 const TRANSLATED_LOCALES = ['id', 'zh', 'ja', 'ko', 'es', 'ru', 'ar', 'fr', 'de', 'pt'];
 
@@ -347,6 +353,9 @@ export default defineConfig({
     ],
   ],
   vite: {
+    define: {
+      __GOTON_NETWORKS__: JSON.stringify(NETWORKS),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '../src'),
