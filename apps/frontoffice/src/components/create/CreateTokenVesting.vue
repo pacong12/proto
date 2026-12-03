@@ -5,7 +5,7 @@
         <Label for="vesting-enabled" class="text-xs font-semibold cursor-pointer">
           {{ t('vestingToggle') }}
         </Label>
-        <p class="text-xs text-muted-foreground">{{ t('vestingHint') }}</p>
+        <p class="text-sm text-muted-foreground">{{ t('vestingHint') }}</p>
       </div>
       <Switch id="vesting-enabled" v-model:checked="enabled" />
     </div>

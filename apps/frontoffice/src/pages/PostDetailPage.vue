@@ -123,7 +123,7 @@
               {{ formatRelativeTime(post.quotedCallout.createdAt) }}
             </span>
           </div>
-          <p class="text-xs text-muted-foreground font-sans">
+          <p class="text-sm text-muted-foreground font-sans">
             <CashtagText :text="post.quotedCallout.content" :tokens="allTokens" />
           </p>
         </div>
@@ -315,7 +315,7 @@
             rows="2"
             maxlength="500"
             :placeholder="t('postReplyPlaceholder')"
-            class="w-full text-xs sm:text-sm p-3 rounded-xl border border-border/80 bg-muted/20 text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none leading-relaxed"
+            class="w-full text-sm p-3 rounded-xl border border-border/80 bg-muted/20 text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none leading-relaxed"
           />
 
           <div class="flex items-center justify-between pt-1">
@@ -378,7 +378,7 @@
               </div>
 
               <p
-                class="text-xs sm:text-sm leading-relaxed text-foreground font-sans whitespace-pre-wrap break-words"
+                class="text-sm leading-relaxed text-foreground font-sans whitespace-pre-wrap break-words"
               >
                 <CashtagText :text="rep.content" :tokens="allTokens" />
               </p>

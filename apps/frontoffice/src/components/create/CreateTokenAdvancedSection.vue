@@ -79,7 +79,7 @@
           {{ t('addTeamWallet') }}
         </Button>
 
-        <p class="text-xs text-muted-foreground">
+        <p class="text-sm text-muted-foreground">
           <template v-if="feeRecipients.length > 1">
             {{ inPoolLaunch ? t('teamFeesInPool') : t('teamFeesCurve') }}
           </template>

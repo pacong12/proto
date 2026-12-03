@@ -8,7 +8,7 @@
           <Users class="w-5 h-5" />
           <DialogTitle>{{ t('communityTakeover') }}</DialogTitle>
         </div>
-        <DialogDescription class="text-xs text-muted-foreground">
+        <DialogDescription class="text-sm text-muted-foreground">
           {{ t('ctoModalDescription') }}
         </DialogDescription>
       </DialogHeader>

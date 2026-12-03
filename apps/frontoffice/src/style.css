@@ -94,7 +94,8 @@
    ========================================================================== */
 
 html {
-  font-size: 16px;
+  /* 100% of the browser setting (16px by default): every rem follows the reader's chosen size. */
+  font-size: 100%;
   -webkit-text-size-adjust: 100%;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
@@ -103,6 +104,18 @@ html {
     'kern' 1,
     'liga' 1,
     'calt' 1;
+}
+
+/* Form fields on phones: iOS Safari zooms the page into any field under 1rem (16px) on focus.
+   Unlayered, so it wins over text-xs/text-sm utilities; larger sizes (amount inputs) keep theirs. */
+@media (max-width: 639px) {
+  :is(
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file'], [type='hidden']),
+    textarea,
+    select
+  ):not(.text-lg, .text-xl, .text-2xl, .text-3xl, .text-4xl) {
+    font-size: 1rem;
+  }
 }
 
 /* Universal Typography: Enforces the text face across all elements, portals, modals, and dropdowns */
