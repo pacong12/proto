@@ -1192,7 +1192,6 @@ export default defineConfig({
     },
     socialLinks: [
       { icon: 'x', link: 'https://x.com/gotondotfun' },
-      { icon: 'github', link: 'https://github.com/pacong12/proto' },
     ],
     footer: {
       message: 'Released under the MIT License.',
