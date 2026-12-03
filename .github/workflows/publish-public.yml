@@ -1,0 +1,104 @@
+name: Publish Public Repository
+
+# Publishes the allowlisted contracts and integration packages to Goton-Labs/launchpad.
+# Runs after each release (dispatched by release.yml on the production branch) or by hand.
+# Only scripts/public/export.sh decides what leaves this repository; see its allowlist.
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Build and check the export without pushing it'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-public
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    name: Export, verify and publish
+    runs-on: ubuntu-latest
+    env:
+      HAS_KEY: ${{ secrets.PUBLIC_REPO_DEPLOY_KEY != '' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          # Tags name the release in the public commit message.
+          fetch-depth: 0
+
+      - name: Export allowlisted files
+        run: |
+          echo "OUT=$RUNNER_TEMP/public" >> "$GITHUB_ENV"
+          bash scripts/public/export.sh "$RUNNER_TEMP/public"
+
+      - name: Scan the export for secrets
+        run: |
+          curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz \
+            | tar -xz -C "$RUNNER_TEMP" gitleaks
+          "$RUNNER_TEMP/gitleaks" detect --no-git --source "$OUT" --redact --exit-code 1
+
+      - name: Setup Foundry
+        uses: foundry-rs/foundry-toolchain@v1
+        with:
+          version: v1.7.1
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      # The public repository must build and pass its tests on its own, without this monorepo.
+      - name: Test the export standalone
+        working-directory: ${{ runner.temp }}/public
+        run: |
+          git clone --depth 1 --branch v1.16.2 https://github.com/foundry-rs/forge-std.git contracts/lib/forge-std
+          (cd contracts && forge build && forge test --no-match-path '*fork*')
+          bun install
+          bun run typecheck
+          bun run test
+          rm -rf contracts/lib contracts/out contracts/cache node_modules bun.lock
+
+      - name: Skip publishing without a deploy key
+        if: env.HAS_KEY != 'true' && !inputs.dry_run
+        run: |
+          echo "::notice::PUBLIC_REPO_DEPLOY_KEY is not set; the export passed its checks but was not published."
+
+      - name: Publish to Goton-Labs/launchpad
+        if: env.HAS_KEY == 'true' && !inputs.dry_run
+        env:
+          DEPLOY_KEY: ${{ secrets.PUBLIC_REPO_DEPLOY_KEY }}
+          REF: ${{ github.ref_name }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$DEPLOY_KEY" > ~/.ssh/public_repo
+          chmod 600 ~/.ssh/public_repo
+          ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
+          export GIT_SSH_COMMAND="ssh -i ~/.ssh/public_repo -o IdentitiesOnly=yes"
+
+          DEST="$RUNNER_TEMP/launchpad"
+          if ! git clone --depth 1 git@github.com:Goton-Labs/launchpad.git "$DEST" 2>/dev/null; then
+            git init -q -b main "$DEST"
+            git -C "$DEST" remote add origin git@github.com:Goton-Labs/launchpad.git
+          fi
+          # Replace the whole tree, so files dropped from the allowlist disappear too.
+          find "$DEST" -mindepth 1 -maxdepth 1 ! -name .git -exec rm -rf {} +
+          cp -R "$OUT/." "$DEST/"
+
+          cd "$DEST"
+          git config user.name "Goton Labs"
+          git config user.email "noreply@goton.fun"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "::notice::The public repository is already up to date."
+            exit 0
+          fi
+          VERSION="$(git -C "$GITHUB_WORKSPACE" describe --tags --abbrev=0 2>/dev/null || echo "$REF")"
+          git commit -q -m "Release $VERSION"
+          git push origin HEAD:main
+          echo "Published $VERSION to Goton-Labs/launchpad" >> "$GITHUB_STEP_SUMMARY"
