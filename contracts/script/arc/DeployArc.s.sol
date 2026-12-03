@@ -96,7 +96,7 @@ contract DeployArc is Script {
         LaunchpadV2FactoryArc factory = LaunchpadV2FactoryArc(factoryAddress);
         console.log("Opening tick          :", uint256(int256(factory.initialTick())), "(~$2,480 FDV)");
         console.log("Bond tick             :", uint256(int256(factory.bondTick())), "(~$45,079 FDV)");
-        console.log("Min prebuy (USDC 6dp) :", factory.minPrebuyUsdc6());
+        console.log("Min prebuy (USDC 6dp) :", factory.minPrebuy());
         console.log("Protocol cut (bps)    :", factory.protocolFeeBps());
     }
 
@@ -138,6 +138,6 @@ contract DeployArc is Script {
     function _setProtocolFee(LaunchpadV2FactoryArc f) internal {
         uint16 protocolFeeBps = uint16(vm.envOr("ARC_PROTOCOL_FEE_BPS", uint256(2_000)));
         if (protocolFeeBps == f.protocolFeeBps()) return;
-        f.setLaunchParams(f.initialTick(), f.bondTick(), f.minPrebuyUsdc6(), f.maxDevBuyBps(), protocolFeeBps);
+        f.setLaunchParams(f.initialTick(), f.bondTick(), f.minPrebuy(), f.maxDevBuyBps(), protocolFeeBps);
     }
 }
