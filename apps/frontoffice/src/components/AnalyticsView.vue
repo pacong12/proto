@@ -1,21 +1,27 @@
 <template>
-  <div class="space-y-6 sm:space-y-7 max-w-7xl mx-auto font-sans">
-    <!-- Top Header Ribbon -->
-    <div
-      class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-2 border-b border-border/80"
+  <div class="space-y-6 sm:space-y-8 max-w-7xl mx-auto font-sans">
+    <!-- Header -->
+    <motion.div
+      class="flex flex-col md:flex-row md:items-end justify-between gap-4"
+      :initial="{ opacity: 0, y: 12 }"
+      :animate="{ opacity: 1, y: 0 }"
+      :transition="{ type: 'spring', stiffness: 160, damping: 22 }"
     >
       <div>
-        <div class="flex items-center gap-2.5">
+        <div class="flex items-center gap-2.5 flex-wrap">
           <h1 class="text-display font-extrabold tracking-tight text-foreground">
             {{ t('protocolAnalytics') }}
           </h1>
           <span
-            class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary/10 text-primary border border-primary/20"
+            class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-full text-xs font-semibold bg-card border border-border text-foreground"
           >
+            <span class="relative flex h-1.5 w-1.5" aria-hidden="true">
+              <span class="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+            </span>
             <img
               :src="getChainIcon(activeNetwork)"
               :alt="activeNetwork.name"
-              class="w-3.5 h-3.5 object-contain"
+              class="w-3.5 h-3.5 object-contain rounded-full"
             />
             {{ activeNetwork.name }}
           </span>
@@ -24,7 +30,7 @@
           {{ t('analyticsScopeNote', { network: activeNetwork.name }) }}
         </p>
       </div>
-    </div>
+    </motion.div>
 
     <!-- Error Banner -->
     <div
@@ -47,369 +53,388 @@
       </Button>
     </div>
 
-    <!-- 1. MAIN INTERACTIVE SHADCN CHART PANEL (Pons x Shadcn /charts/ Style) -->
-    <Card class="p-5 sm:p-7 rounded-3xl border border-border bg-card shadow-sm space-y-6">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <!-- Main Figure Callout -->
+    <!-- 1. KPI tiles: rise in a stagger, glow around the pointer -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <motion.div
+        v-for="(kpi, i) in kpis"
+        :key="kpi.key"
+        class="flex"
+        :initial="{ opacity: 0, y: 16 }"
+        :while-in-view="{
+          opacity: 1,
+          y: 0,
+          transition: { type: 'spring', stiffness: 260, damping: 24, delay: i * 0.06 },
+        }"
+        :in-view-options="{ once: true, amount: 0.2 }"
+        :while-hover="{ y: -3 }"
+      >
+        <SpotlightCard class="w-full">
+          <div class="p-4 sm:p-5 space-y-3 h-full flex flex-col">
+            <div class="flex items-center justify-between gap-2">
+              <p class="text-xs sm:text-sm font-medium text-muted-foreground leading-tight">
+                {{ kpi.label }}
+              </p>
+              <span
+                class="kpi-icon inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl"
+                :class="kpi.tint"
+              >
+                <component :is="kpi.icon" class="w-4 h-4" />
+              </span>
+            </div>
+            <motion.p
+              :key="kpi.value"
+              class="text-xl sm:text-2xl font-extrabold tracking-tight text-foreground tabular-nums"
+              :initial="{ opacity: 0, y: 6 }"
+              :animate="{ opacity: 1, y: 0 }"
+              :transition="{ duration: 0.3 }"
+            >
+              {{ kpi.value }}
+            </motion.p>
+            <p class="text-xs text-muted-foreground leading-snug mt-auto">{{ kpi.caption }}</p>
+            <p v-if="kpi.note" class="text-xs text-muted-foreground">{{ kpi.note }}</p>
+          </div>
+        </SpotlightCard>
+      </motion.div>
+    </div>
+
+    <!-- 2. Chart panel -->
+    <motion.section
+      class="chart-panel relative overflow-hidden p-5 sm:p-7 rounded-3xl border border-border bg-card space-y-6"
+      :initial="{ opacity: 0, y: 16 }"
+      :while-in-view="{ opacity: 1, y: 0 }"
+      :in-view-options="{ once: true, amount: 0.15 }"
+      :transition="{ type: 'spring', stiffness: 160, damping: 24 }"
+    >
+      <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div class="space-y-1">
-          <div class="flex items-baseline gap-2">
-            <span
-              class="text-2xl sm:text-4xl font-bold tracking-tight text-foreground tabular-nums"
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            {{ metricOptions.find((m) => m.value === activeMetric)?.label }} &middot;
+            {{ rangeLabel }}
+          </p>
+          <AnimatePresence mode="wait">
+            <motion.p
+              :key="`${activeMetric}-${range}-${currentFigureDisplay}`"
+              class="text-3xl sm:text-5xl font-extrabold tracking-[-0.03em] text-foreground tabular-nums"
+              :initial="{ opacity: 0, y: 10, filter: 'blur(4px)' }"
+              :animate="{ opacity: 1, y: 0, filter: 'blur(0px)' }"
+              :exit="{ opacity: 0, y: -8, filter: 'blur(4px)' }"
+              :transition="{ duration: 0.25 }"
             >
               {{ currentFigureDisplay }}
-            </span>
-            <span class="text-xs font-semibold text-muted-foreground">
-              {{ activeNetwork.name }} · {{ rangeLabel }}
-            </span>
-          </div>
+            </motion.p>
+          </AnimatePresence>
           <p v-if="range === '24h'" class="text-xs text-muted-foreground">
             {{ currentFigureSubtitle }}
           </p>
         </div>
 
-        <!-- Metric Switcher Pills & Mode Toggle (Pons / Shadcn Segmented Controls) -->
+        <!-- Segmented controls; each has one pill that slides to the active option -->
         <div class="flex flex-wrap items-center gap-2 text-sm">
-          <!-- Report window: last 24h, daily (30 days), monthly (12 months) -->
-          <div class="inline-flex p-1 rounded-xl bg-muted border border-border gap-0.5">
+          <div class="seg" role="group" aria-label="Range">
             <button
               v-for="r in rangeOptions"
               :key="r.value"
               type="button"
-              class="px-2.5 py-1 rounded-lg text-xs font-medium transition cursor-pointer select-none"
-              :class="
-                range === r.value
-                  ? 'bg-card text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              "
+              class="seg-btn"
+              :class="range === r.value ? 'text-primary-foreground' : ''"
               :aria-pressed="range === r.value"
               @click="range = r.value"
             >
-              {{ r.label }}
+              <motion.span
+                v-if="range === r.value"
+                layout-id="analytics-range-pill"
+                class="absolute inset-0 rounded-full bg-primary"
+                :transition="{ type: 'spring', stiffness: 500, damping: 38 }"
+              />
+              <span class="relative">{{ r.label }}</span>
             </button>
           </div>
 
-          <!-- Metric Selectors -->
-          <div class="inline-flex p-1 rounded-xl bg-muted border border-border gap-0.5">
+          <div class="seg" role="group" aria-label="Metric">
             <button
               v-for="m in metricOptions"
               :key="m.value"
               type="button"
-              class="px-3 py-1 rounded-lg text-xs font-medium transition cursor-pointer select-none"
-              :class="
-                activeMetric === m.value
-                  ? 'bg-card text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              "
+              class="seg-btn"
+              :class="activeMetric === m.value ? 'text-foreground' : ''"
+              :aria-pressed="activeMetric === m.value"
               @click="activeMetric = m.value"
             >
-              {{ m.label }}
+              <motion.span
+                v-if="activeMetric === m.value"
+                layout-id="analytics-metric-pill"
+                class="absolute inset-0 rounded-full bg-muted ring-1 ring-border"
+                :transition="{ type: 'spring', stiffness: 500, damping: 38 }"
+              />
+              <span class="relative">{{ m.label }}</span>
             </button>
           </div>
 
-          <!-- Chart Style Mode (Area vs Bar) -->
-          <div class="inline-flex p-1 rounded-xl bg-muted border border-border gap-0.5">
+          <div class="seg" role="group" aria-label="Chart style">
             <button
+              v-for="mode in chartModes"
+              :key="mode.value"
               type="button"
-              class="min-w-6 min-h-6 inline-flex items-center justify-center p-1 rounded-lg transition cursor-pointer text-xs"
-              :class="
-                chartMode === 'area'
-                  ? 'bg-card text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              "
-              title="Area chart"
-              aria-label="Area chart"
-              @click="chartMode = 'area'"
+              class="seg-btn !px-2"
+              :class="chartMode === mode.value ? 'text-foreground' : ''"
+              :title="mode.label"
+              :aria-label="mode.label"
+              :aria-pressed="chartMode === mode.value"
+              @click="chartMode = mode.value"
             >
-              <Activity class="w-3.5 h-3.5" />
-            </button>
-            <button
-              type="button"
-              class="min-w-6 min-h-6 inline-flex items-center justify-center p-1 rounded-lg transition cursor-pointer text-xs"
-              :class="
-                chartMode === 'bar'
-                  ? 'bg-card text-foreground shadow-2xs'
-                  : 'text-muted-foreground hover:text-foreground'
-              "
-              title="Bar chart"
-              aria-label="Bar chart"
-              @click="chartMode = 'bar'"
-            >
-              <BarChart2 class="w-3.5 h-3.5" />
+              <motion.span
+                v-if="chartMode === mode.value"
+                layout-id="analytics-mode-pill"
+                class="absolute inset-0 rounded-full bg-muted ring-1 ring-border"
+                :transition="{ type: 'spring', stiffness: 500, damping: 38 }"
+              />
+              <component :is="mode.icon" class="relative w-3.5 h-3.5" />
             </button>
           </div>
         </div>
       </div>
 
-      <!-- Official Shadcn Interactive Area / Bar Chart Component -->
-      <ShadcnAreaChart
-        :data="currentChartData"
-        :height="240"
-        :color="
-          activeMetric === 'volume'
-            ? 'var(--chart-2)'
-            : activeMetric === 'launches'
-              ? 'var(--chart-1)'
-              : 'var(--chart-3)'
-        "
-        :gradient-id="`shadcn-${activeMetric}-gradient`"
-        :is-currency="activeMetric !== 'launches'"
-        :unit="activeMetric === 'launches' ? t('analyticsUnitTokens') : ''"
-        :mode="chartMode"
-      />
-    </Card>
+      <!-- The chart fades across when the metric, range or style changes -->
+      <AnimatePresence mode="wait">
+        <motion.div
+          :key="`${activeMetric}-${range}-${chartMode}`"
+          :initial="{ opacity: 0, y: 8 }"
+          :animate="{ opacity: 1, y: 0 }"
+          :exit="{ opacity: 0 }"
+          :transition="{ duration: 0.25 }"
+        >
+          <ShadcnAreaChart
+            :data="currentChartData"
+            :height="260"
+            :color="
+              activeMetric === 'volume'
+                ? 'var(--chart-2)'
+                : activeMetric === 'launches'
+                  ? 'var(--chart-1)'
+                  : 'var(--chart-3)'
+            "
+            :gradient-id="`shadcn-${activeMetric}-gradient`"
+            :is-currency="activeMetric !== 'launches'"
+            :unit="activeMetric === 'launches' ? t('analyticsUnitTokens') : ''"
+            :mode="chartMode"
+          />
+        </motion.div>
+      </AnimatePresence>
+    </motion.section>
 
-    <!-- 2. PROTOCOL KPI STATS RIBBON (Pons x Shadcn Metric Cards) -->
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
-      <Card class="p-5 sm:p-6 bg-card border border-border rounded-2xl shadow-xs space-y-2">
-        <p class="text-sm font-medium flex items-center gap-1.5 text-muted-foreground">
-          <Activity class="w-4 h-4 text-emerald-500" />
-          {{ t('totalTradingVolume') }}
-        </p>
-        <p class="text-xl sm:text-2xl font-bold text-foreground mt-2">{{ formattedVolume }}</p>
-        <p class="text-xs text-muted-foreground mt-1">{{ t('analyticsVolumeCaption') }}</p>
-      </Card>
-
-      <Card class="p-5 sm:p-6 bg-card border border-border rounded-2xl shadow-xs space-y-2">
-        <p class="text-sm font-medium flex items-center gap-1.5 text-muted-foreground">
-          <Rocket class="w-4 h-4 text-sky-500" />
-          {{ t('totalTokensLaunched') }}
-        </p>
-        <p class="text-xl sm:text-2xl font-bold text-foreground mt-2">
-          {{ analytics ? analytics.totalTokens.toLocaleString() : NO_FIGURE }}
-        </p>
-        <p class="text-xs text-muted-foreground mt-1">
-          {{ t('analyticsTokensCaption', { network: activeNetwork.name }) }}
-        </p>
-      </Card>
-
-      <Card class="p-5 sm:p-6 bg-card border border-border rounded-2xl shadow-xs space-y-2">
-        <p class="text-sm font-medium flex items-center gap-1.5 text-muted-foreground">
-          <Flame class="w-4 h-4 text-rose-500" />
-          {{ t('protocolBuybackAndBurn') }}
-        </p>
-        <p class="text-xl sm:text-2xl font-bold text-foreground mt-2">{{ formattedBuyback }}</p>
-        <p class="text-xs text-muted-foreground mt-1">{{ buybackCaption }}</p>
-      </Card>
-
-      <Card class="p-5 sm:p-6 bg-card border border-border rounded-2xl shadow-xs space-y-2">
-        <p class="text-sm font-medium flex items-center gap-1.5 text-muted-foreground">
-          <Coins class="w-4 h-4 text-amber-500" />
-          {{ t('analyticsTaxEstimateTitle') }}
-        </p>
-        <p class="text-xl sm:text-2xl font-bold text-foreground mt-2">{{ formattedTaxQuote }}</p>
-        <p class="text-xs text-muted-foreground mt-1">{{ t('analyticsTaxEstimateCaption') }}</p>
-        <p v-if="analytics?.taxFees.tradesWithoutTaxData" class="text-xs text-muted-foreground">
-          {{
-            t('analyticsTaxMissing', {
-              count: analytics.taxFees.tradesWithoutTaxData.toLocaleString(),
-            })
-          }}
-        </p>
-      </Card>
-    </div>
-
-    <!-- 3. TOP COINS LEADERBOARD (Pons-Style: "Top Coins on Network") -->
-    <Card class="p-5 sm:p-7 rounded-3xl border border-border bg-card space-y-4 shadow-sm">
-      <div class="flex items-center justify-between">
+    <!-- 3. Top coins, in the launchpad table style -->
+    <motion.section
+      class="space-y-3"
+      :initial="{ opacity: 0, y: 16 }"
+      :while-in-view="{ opacity: 1, y: 0 }"
+      :in-view-options="{ once: true, amount: 0.1 }"
+      :transition="{ type: 'spring', stiffness: 160, damping: 24 }"
+    >
+      <div class="flex items-end justify-between gap-3">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-foreground flex items-center gap-2">
-            <span>Top Coins on {{ activeNetwork.name }}</span>
+          <h2 class="text-lg font-bold text-foreground tracking-tight">
+            Top coins on {{ activeNetwork.name }}
           </h2>
-          <p class="text-xs text-muted-foreground font-sans">
+          <p class="text-xs text-muted-foreground">
             Ranked by 24h trading volume and bonding curve progress.
           </p>
         </div>
-        <Button
-          as-child
-          variant="outline"
-          size="sm"
-          class="h-8 px-3 text-xs font-bold rounded-xl cursor-pointer"
+        <RouterLink
+          to="/launchpad"
+          class="inline-flex items-center gap-1 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
-          <RouterLink to="/launchpad"> View All Coins </RouterLink>
-        </Button>
+          See all
+          <ArrowRight class="w-3.5 h-3.5" />
+        </RouterLink>
       </div>
 
-      <div v-if="topCoins.length === 0" class="py-12 text-center text-muted-foreground text-xs">
-        No active tokens indexed on this network yet.
-      </div>
+      <Empty
+        v-if="topCoins.length === 0"
+        title="No coins yet"
+        description="No active tokens indexed on this network yet."
+      />
 
-      <div v-else class="rounded-2xl border border-border/80 overflow-hidden bg-black">
-        <Table class="text-xs bg-black">
-          <TableHeader>
-            <TableRow
-              class="border-b border-border/70 text-muted-foreground text-xs bg-black hover:bg-black [&_th]:whitespace-nowrap [&_th]:tracking-normal"
-            >
-              <TableHead
-                class="py-3 px-2 sm:px-3 font-semibold w-12 text-center text-muted-foreground bg-black"
-                >#</TableHead
+      <div v-else class="rounded-2xl border border-border bg-card overflow-hidden">
+        <div class="overflow-x-auto">
+          <Table bare class="text-sm min-w-[640px]">
+            <TableHeader>
+              <TableRow
+                class="border-b border-border hover:bg-transparent [&_th]:whitespace-nowrap [&_th]:h-auto [&_th]:py-3 [&_th]:text-[11px] [&_th]:font-semibold [&_th]:uppercase [&_th]:tracking-wider [&_th]:text-muted-foreground [&_th]:bg-transparent"
               >
-              <TableHead class="py-3 px-2 sm:px-4 font-semibold text-muted-foreground bg-black"
-                >TOKEN</TableHead
-              >
-              <TableHead
-                class="py-3 px-2 sm:px-4 font-semibold text-right text-muted-foreground bg-black"
-                >MARKET CAP</TableHead
-              >
-              <TableHead
-                class="hidden sm:table-cell py-3 px-2 sm:px-4 font-semibold text-right text-muted-foreground bg-black"
-                >24H VOLUME</TableHead
-              >
-              <TableHead
-                class="py-3 px-2 sm:px-4 font-semibold text-right text-muted-foreground bg-black"
-                >24H CHANGE</TableHead
-              >
-              <TableHead
-                class="hidden sm:table-cell py-3 px-2 sm:px-4 font-semibold text-right text-muted-foreground bg-black"
-                >ACTION</TableHead
-              >
-            </TableRow>
-          </TableHeader>
-          <TableBody>
-            <TableRow
-              v-for="(tItem, idx) in topCoins"
-              :key="tItem.token.address"
-              class="hover:bg-zinc-900/40 transition-colors cursor-pointer group bg-black"
-              @click="router.push(`/token/${tItem.token.address}`)"
-            >
-              <TableCell class="py-3.5 px-2 sm:px-3 text-center text-muted-foreground font-bold">
-                {{ idx + 1 }}
-              </TableCell>
-              <TableCell class="py-3.5 px-2 sm:px-4">
-                <div class="flex items-center gap-3">
-                  <OptimizedImage
-                    :src="tItem.token.logo"
-                    :alt="tItem.token.name"
-                    :fallback-text="tItem.token.symbol"
-                    :width="32"
-                    :height="32"
-                    class="rounded-lg border border-border/70 shrink-0"
-                  />
-                  <div>
-                    <span
-                      class="font-bold text-sm text-foreground group-hover:text-primary transition block"
-                    >
-                      ${{ tItem.token.symbol }}
-                    </span>
-                    <span class="text-xs text-muted-foreground truncate block">
-                      {{ tItem.token.name }}
-                    </span>
-                  </div>
-                </div>
-              </TableCell>
-              <TableCell class="py-3.5 px-2 sm:px-4 text-right font-bold text-foreground">
-                {{ formatMarketCap(tItem.marketData?.marketCapUsd) }}
-              </TableCell>
-              <TableCell
-                class="hidden sm:table-cell py-3.5 px-2 sm:px-4 text-right font-medium text-foreground"
-              >
-                {{
-                  (tItem.marketData?.volume24hUsd ?? 0) > 0
-                    ? formatCompactUsd(tItem.marketData?.volume24hUsd)
-                    : '$0'
-                }}
-              </TableCell>
-              <TableCell
-                class="py-3.5 px-2 sm:px-4 text-right font-bold"
-                :class="
-                  (tItem.marketData?.priceChange24h ?? 0) >= 0
-                    ? 'text-emerald-500'
-                    : 'text-rose-500'
-                "
-              >
-                {{ (tItem.marketData?.priceChange24h ?? 0) >= 0 ? '+' : ''
-                }}{{ (tItem.marketData?.priceChange24h ?? 0).toFixed(1) }}%
-              </TableCell>
-              <TableCell class="hidden sm:table-cell py-3.5 px-2 sm:px-4 text-right">
-                <Button
-                  size="sm"
-                  variant="outline"
-                  class="h-7 px-3 text-xs font-bold rounded-lg cursor-pointer hover:bg-primary hover:text-primary-foreground"
-                  @click.stop="router.push(`/token/${tItem.token.address}`)"
+                <TableHead class="pl-4 pr-1 w-10 text-left">#</TableHead>
+                <TableHead class="px-3 text-left">Token</TableHead>
+                <TableHead class="px-3 text-right">Market cap</TableHead>
+                <TableHead class="px-3 text-right hidden sm:table-cell">24h volume</TableHead>
+                <TableHead class="px-3 text-right">24h</TableHead>
+                <TableHead class="pr-4 pl-1 w-24 hidden md:table-cell"
+                  ><span class="sr-only">Trade</span></TableHead
                 >
-                  Trade
-                </Button>
-              </TableCell>
-            </TableRow>
-          </TableBody>
-        </Table>
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              <TableRow
+                v-for="(tItem, idx) in topCoins"
+                :key="tItem.token.address"
+                class="row group border-b border-border/50 last:border-0 bg-card hover:bg-muted/40 transition-colors cursor-pointer"
+                @click="router.push(`/token/${tItem.token.address}`)"
+              >
+                <TableCell class="pl-4 pr-1 py-3.5 tabular-nums text-xs font-bold">
+                  <span :class="rankTextClass(idx + 1)">{{ idx + 1 }}</span>
+                </TableCell>
+                <TableCell class="px-3 py-3.5">
+                  <div class="flex items-center gap-3 min-w-0">
+                    <OptimizedImage
+                      :src="tItem.token.logo"
+                      :alt="tItem.token.name"
+                      :fallback-text="tItem.token.symbol"
+                      :width="38"
+                      :height="38"
+                      class="rounded-2xl ring-1 ring-border shrink-0 transition-transform duration-300 group-hover:scale-105"
+                    />
+                    <div class="min-w-0">
+                      <span class="font-semibold text-[15px] text-foreground truncate block">
+                        {{ tItem.token.name }}
+                      </span>
+                      <span
+                        class="text-[11px] font-medium text-muted-foreground rounded-md bg-muted px-1.5 py-px"
+                        >{{ tItem.token.symbol }}</span
+                      >
+                    </div>
+                  </div>
+                </TableCell>
+                <TableCell class="px-3 py-3.5 text-right font-bold text-foreground tabular-nums">
+                  {{ formatMarketCap(tItem.marketData?.marketCapUsd) }}
+                </TableCell>
+                <TableCell
+                  class="px-3 py-3.5 text-right text-muted-foreground tabular-nums hidden sm:table-cell"
+                >
+                  {{
+                    (tItem.marketData?.volume24hUsd ?? 0) > 0
+                      ? formatCompactUsd(tItem.marketData?.volume24hUsd)
+                      : '—'
+                  }}
+                </TableCell>
+                <TableCell class="px-3 py-3.5 text-right">
+                  <span
+                    class="inline-flex min-w-[4.5rem] justify-center rounded-full px-2 py-0.5 text-xs font-semibold tabular-nums"
+                    :class="changePillClass(tItem.marketData?.priceChange24h ?? 0)"
+                  >
+                    {{ (tItem.marketData?.priceChange24h ?? 0) > 0 ? '+' : ''
+                    }}{{ (tItem.marketData?.priceChange24h ?? 0).toFixed(1) }}%
+                  </span>
+                </TableCell>
+                <TableCell class="pr-4 pl-1 py-3.5 text-right hidden md:table-cell">
+                  <span
+                    class="inline-flex items-center gap-1 rounded-full bg-primary text-primary-foreground px-3 py-1 text-xs font-semibold opacity-0 translate-x-2 transition-all duration-200 group-hover:opacity-100 group-hover:translate-x-0"
+                    aria-hidden="true"
+                  >
+                    Trade
+                    <ArrowUpRight class="w-3.5 h-3.5" />
+                  </span>
+                </TableCell>
+              </TableRow>
+            </TableBody>
+          </Table>
+        </div>
       </div>
-    </Card>
+    </motion.section>
 
-    <!-- 4. CONTRACTS REGISTRY TABLE -->
-    <Card class="p-5 sm:p-7 rounded-3xl border border-border bg-card space-y-4 shadow-sm">
-      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <!-- 4. Contracts registry -->
+    <motion.section
+      class="space-y-3"
+      :initial="{ opacity: 0, y: 16 }"
+      :while-in-view="{ opacity: 1, y: 0 }"
+      :in-view-options="{ once: true, amount: 0.1 }"
+      :transition="{ type: 'spring', stiffness: 160, damping: 24 }"
+    >
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
         <div>
-          <h2 class="text-base sm:text-lg font-bold text-foreground">
+          <h2 class="text-lg font-bold text-foreground tracking-tight">
             {{ t('deployedContracts') }}
           </h2>
-          <p class="text-xs text-muted-foreground font-sans">
+          <p class="text-xs text-muted-foreground">
             {{ t('deployedContractsDesc', { network: activeNetwork.name }) }}
           </p>
         </div>
-        <span class="text-xs text-muted-foreground self-start sm:self-auto">
-          Chain ID: {{ activeNetwork.chainId }}
+        <span
+          class="text-xs text-muted-foreground self-start sm:self-auto rounded-full border border-border px-2.5 py-0.5 tabular-nums"
+        >
+          Chain ID {{ activeNetwork.chainId }}
         </span>
       </div>
 
-      <div class="space-y-2.5 text-xs">
+      <div class="grid gap-2.5 sm:grid-cols-2 text-xs">
         <div
           v-for="c in contractEntries"
           :key="c.name"
-          class="flex flex-col sm:flex-row sm:items-center justify-between p-3.5 bg-black hover:bg-zinc-950 transition rounded-2xl border border-border gap-2"
+          class="contract group flex flex-col gap-2 p-4 bg-card rounded-2xl border border-border transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-[#e7239f]/40"
         >
-          <div class="flex items-center gap-2.5">
-            <span class="text-foreground font-bold">{{ c.name }}</span>
-            <Badge
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-sm text-foreground font-bold">{{ c.name }}</span>
+            <span
               v-if="isContractDeployed(c.address)"
-              variant="secondary"
-              class="text-xs py-0.5 px-2 font-bold bg-emerald-500/10 text-emerald-400 border-emerald-500/20"
+              class="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/10 px-2 py-0.5 text-[11px] font-semibold text-emerald-500"
             >
-              ACTIVE
-            </Badge>
-            <Badge v-else variant="outline" class="text-xs py-0.5 px-2 text-muted-foreground">
-              PENDING
-            </Badge>
+              <span class="h-1.5 w-1.5 rounded-full bg-emerald-500" />
+              Active
+            </span>
+            <span
+              v-else
+              class="inline-flex items-center rounded-full border border-border px-2 py-0.5 text-[11px] font-semibold text-muted-foreground"
+            >
+              Pending
+            </span>
           </div>
 
-          <div class="flex items-center gap-2">
-            <span class="text-foreground select-all break-all sm:break-normal text-xs">
-              {{ c.address }}
+          <div class="flex items-center gap-2 min-w-0">
+            <span
+              class="flex-1 min-w-0 truncate font-mono text-[11px] text-muted-foreground select-all"
+              :title="c.address"
+            >
+              {{ c.address || '—' }}
             </span>
 
-            <Button
-              v-if="isContractDeployed(c.address)"
-              as-child
-              variant="ghost"
-              size="sm"
-              class="h-7 w-7 min-w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer rounded-lg"
-              title="View on block explorer"
-            >
+            <template v-if="isContractDeployed(c.address)">
               <a
                 :href="`${activeNetwork.blockExplorer}/address/${c.address}`"
                 target="_blank"
                 rel="noopener noreferrer"
+                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition"
+                title="View on block explorer"
                 :aria-label="`View ${c.name} on block explorer`"
               >
                 <ExternalLink class="w-3.5 h-3.5" />
               </a>
-            </Button>
-
-            <Button
-              v-if="isContractDeployed(c.address)"
-              variant="ghost"
-              size="sm"
-              class="h-7 w-7 p-0 text-muted-foreground hover:text-foreground cursor-pointer rounded-lg"
-              :title="copiedAddress === c.address ? 'Copied!' : 'Copy contract address'"
-              :aria-label="`Copy ${c.name} contract address`"
-              @click="copyContractAddress(c.address)"
-            >
-              <Check v-if="copiedAddress === c.address" class="w-3.5 h-3.5 text-emerald-400" />
-              <Copy v-else class="w-3.5 h-3.5" />
-            </Button>
+              <motion.button
+                type="button"
+                class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:text-foreground hover:bg-muted transition cursor-pointer"
+                :title="copiedAddress === c.address ? 'Copied!' : 'Copy contract address'"
+                :aria-label="`Copy ${c.name} contract address`"
+                :while-press="{ scale: 0.85 }"
+                @click="copyContractAddress(c.address)"
+              >
+                <AnimatePresence mode="wait">
+                  <motion.span
+                    :key="copiedAddress === c.address ? 'ok' : 'copy'"
+                    class="inline-flex"
+                    :initial="{ scale: 0.5, opacity: 0 }"
+                    :animate="{ scale: 1, opacity: 1 }"
+                    :exit="{ scale: 0.5, opacity: 0 }"
+                    :transition="{ duration: 0.15 }"
+                  >
+                    <Check
+                      v-if="copiedAddress === c.address"
+                      class="w-3.5 h-3.5 text-emerald-500"
+                    />
+                    <Copy v-else class="w-3.5 h-3.5" />
+                  </motion.span>
+                </AnimatePresence>
+              </motion.button>
+            </template>
           </div>
         </div>
       </div>
-    </Card>
+    </motion.section>
   </div>
 </template>
 
@@ -418,12 +443,15 @@ import { ref, computed, watch, onMounted } from 'vue';
 import { useAutoRefresh } from '@/composables/useAutoRefresh';
 import { useRouter } from 'vue-router';
 import { apiFetch } from '@/lib/api-client';
+import { AnimatePresence, motion } from 'motion-v';
 import {
   ExternalLink,
   Copy,
   Check,
   AlertCircle,
   Activity,
+  ArrowRight,
+  ArrowUpRight,
   Rocket,
   Flame,
   Coins,
@@ -432,8 +460,8 @@ import {
 import { useI18n } from '@/lib/i18n';
 import { useWallet } from '@/composables/useWallet';
 import { useTokenStore } from '@/composables/useTokenStore';
-import { Card } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+import { Empty } from '@/components/ui/empty';
+import SpotlightCard from '@/components/fx/SpotlightCard.vue';
 import { Button } from '@/components/ui/button';
 import {
   Table,
@@ -621,6 +649,66 @@ const currentFigureSubtitle = computed(() => {
 });
 
 // Top coins on this network
+/** The four headline figures, as tiles. */
+const kpis = computed(() => [
+  {
+    key: 'volume',
+    label: t('totalTradingVolume'),
+    value: formattedVolume.value,
+    caption: t('analyticsVolumeCaption'),
+    icon: Activity,
+    tint: 'bg-emerald-500/12 text-emerald-500',
+    note: '',
+  },
+  {
+    key: 'tokens',
+    label: t('totalTokensLaunched'),
+    value: analytics.value ? analytics.value.totalTokens.toLocaleString() : NO_FIGURE,
+    caption: t('analyticsTokensCaption', { network: activeNetwork.value.name }),
+    icon: Rocket,
+    tint: 'bg-sky-500/12 text-sky-500',
+    note: '',
+  },
+  {
+    key: 'buyback',
+    label: t('protocolBuybackAndBurn'),
+    value: formattedBuyback.value,
+    caption: buybackCaption.value,
+    icon: Flame,
+    tint: 'bg-rose-500/12 text-rose-500',
+    note: '',
+  },
+  {
+    key: 'tax',
+    label: t('analyticsTaxEstimateTitle'),
+    value: formattedTaxQuote.value,
+    caption: t('analyticsTaxEstimateCaption'),
+    icon: Coins,
+    tint: 'bg-amber-500/12 text-amber-500',
+    note: analytics.value?.taxFees.tradesWithoutTaxData
+      ? t('analyticsTaxMissing', {
+          count: analytics.value.taxFees.tradesWithoutTaxData.toLocaleString(),
+        })
+      : '',
+  },
+]);
+
+const chartModes = [
+  { value: 'area' as const, label: 'Area chart', icon: Activity },
+  { value: 'bar' as const, label: 'Bar chart', icon: BarChart2 },
+];
+
+function rankTextClass(rank: number): string {
+  if (rank === 1) return 'text-amber-500';
+  if (rank === 2) return 'text-slate-400';
+  if (rank === 3) return 'text-orange-500';
+  return 'text-muted-foreground';
+}
+function changePillClass(pct: number): string {
+  if (pct === 0) return 'bg-muted text-muted-foreground';
+  return pct > 0 ? 'bg-emerald-500/12 text-emerald-500' : 'bg-rose-500/12 text-rose-500';
+}
+
 const topCoins = computed(() => {
   return [...networkTokens.value]
     .sort(
@@ -734,3 +822,69 @@ onMounted(() => {
 // Live: volume, launches and top coins move with every trade.
 useAutoRefresh(() => Promise.all([fetchAnalytics(), fetchTokens()]), 30_000);
 </script>
+
+<style scoped>
+.seg {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.125rem;
+  padding: 0.2rem;
+  border-radius: 9999px;
+  border: 1px solid var(--border);
+  background: var(--card);
+}
+.seg-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 1.85rem;
+  padding: 0 0.75rem;
+  border-radius: 9999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--muted-foreground);
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.2s ease;
+}
+.seg-btn:hover {
+  color: var(--foreground);
+}
+.chart-panel::before {
+  content: '';
+  position: absolute;
+  top: -40%;
+  right: -10%;
+  width: 55%;
+  height: 90%;
+  border-radius: 9999px;
+  background: radial-gradient(closest-side, rgba(231, 35, 159, 0.1), transparent);
+  pointer-events: none;
+}
+.kpi-icon {
+  transition: transform 0.3s ease;
+}
+.spotlight:hover .kpi-icon {
+  transform: rotate(-8deg) scale(1.1);
+}
+/* A brand accent slides in on the left edge of the hovered row */
+.row > td:first-child {
+  position: relative;
+}
+.row > td:first-child::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 22%;
+  bottom: 22%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: #e7239f;
+  transform: scaleY(0);
+  transition: transform 0.2s ease;
+}
+.row:hover > td:first-child::before {
+  transform: scaleY(1);
+}
+</style>
