@@ -7,6 +7,7 @@ import {
   ELYSIUM_NETWORK,
   NATIVE_CURRENCY,
   UNDEPLOYED,
+  rpcUrlsFor,
   isChainEnabled,
   poolQuoteOf,
   quoteIconOf,
@@ -92,6 +93,14 @@ describe('enabling networks', () => {
 });
 
 describe('elysium in-pool v4 network', () => {
+  it('falls back to a second keyless mainnet RPC that serves full log ranges', () => {
+    const urls = rpcUrlsFor(ELYSIUM_NETWORK);
+    expect(urls[0]).toBe(ELYSIUM_NETWORK.rpcUrl);
+    expect(urls).toContain('https://elysium-rpc.publicnode.com');
+    // dRPC's free plan caps eth_getLogs at 100 blocks, below maxLogBlockRange.
+    expect(urls.some((url) => url.includes('drpc'))).toBe(false);
+  });
+
   it('quotes pools in native HYPE through the in-pool factory', () => {
     expect(getChainMathConfig(ELYSIUM_NETWORK.chainId)?.model).toBe('v4-in-pool');
     expect(poolQuoteOf(ELYSIUM_NETWORK)).toBe(NATIVE_CURRENCY);
