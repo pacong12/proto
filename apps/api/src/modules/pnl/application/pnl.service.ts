@@ -87,9 +87,10 @@ export class PnlService {
   /** The PNG card of the position; `pageUrl` is where the card links to. */
   async card(wallet: string, tokenAddress: string, pageUrl: string): Promise<Uint8Array> {
     const { share, trades, supply, quotePriceUsd } = await this.position(wallet, tokenAddress);
-    const [chart, logo] = await Promise.all([
+    const [chart, logo, avatar] = await Promise.all([
       this.chart(share, supply),
       share.token.logo ? this.deps.images.pngDataUrl(share.token.logo) : null,
+      this.avatar(share.wallet),
     ]);
     const card: PnlCard = {
       share,
@@ -100,6 +101,7 @@ export class PnlService {
         isBuy: t.isBuy,
       })),
       logo,
+      avatar,
       pageUrl,
     };
     return this.deps.renderer.render(card);
@@ -123,6 +125,12 @@ export class PnlService {
     const { priceUsd, priceInWeth } = detail.marketData;
     const quotePriceUsd = priceInWeth > 0 ? priceUsd / priceInWeth : undefined;
     return { share, trades: trades as readonly TradeEventEntity[], supply, quotePriceUsd };
+  }
+
+  /** The wallet's profile photo as a PNG data URL; null without one (the card draws a jazzicon). */
+  private async avatar(wallet: string): Promise<string | null> {
+    const profile = await this.deps.profiles.getProfile?.(wallet).catch(() => null);
+    return profile?.avatarUrl ? this.deps.images.pngDataUrl(profile.avatarUrl) : null;
   }
 
   private async trader(wallet: string): Promise<PnlTrader> {

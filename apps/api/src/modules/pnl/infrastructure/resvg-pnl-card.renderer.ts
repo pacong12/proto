@@ -17,6 +17,11 @@ export const BRAND_LOGO = `data:image/svg+xml;base64,${readFileSync(
   new URL('./assets/goton-logo.svg', import.meta.url),
 ).toString('base64')}`;
 
+/** The pink Goton mark, for the coin drawn on the cards. */
+export const BRAND_LOGO_PINK = `data:image/svg+xml;base64,${readFileSync(
+  new URL('./assets/goton-logo-pink.svg', import.meta.url),
+).toString('base64')}`;
+
 /** Renders a card SVG to a PNG `width` pixels wide, with the cards' own fonts (Inter) only. */
 export function renderCardPng(svg: string, width = CARD_WIDTH): Uint8Array {
   const resvg = new Resvg(svg, {
@@ -32,6 +37,6 @@ export class ResvgPnlCardRenderer implements PnlCardRendererPort {
   constructor(private readonly siteHost: string) {}
 
   async render(card: PnlCard): Promise<Uint8Array> {
-    return renderCardPng(pnlCardSvg(card, BRAND_LOGO, this.siteHost));
+    return renderCardPng(pnlCardSvg(card, BRAND_LOGO, this.siteHost, BRAND_LOGO_PINK));
   }
 }

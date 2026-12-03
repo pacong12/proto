@@ -1,4 +1,6 @@
 import qrcode from 'qrcode-generator';
+import { jazziconSvg } from '@goton/shared-types';
+import { gotonCoin, liquid, seedOf } from './card-art.svg';
 import type { ChartPoint, PnlCard } from '../application/pnl-card';
 
 /** The card is a link preview: 1200×630, the Open Graph size. */
@@ -6,19 +8,20 @@ export const CARD_WIDTH = 1200;
 export const CARD_HEIGHT = 630;
 
 const C = {
-  background: '#09090b',
-  border: '#27272a',
+  background: '#07060a',
+  border: '#2a2730',
   text: '#ffffff',
   muted: '#a1a1aa',
-  grid: '#18181b',
+  grid: '#17151c',
   brand: '#E7239F',
+  violet: '#8B5CF6',
   gain: '#22c55e',
   loss: '#ef4444',
   entry: '#f59e0b',
 };
 
 /** The chart's box on the card. */
-const CHART = { left: 560, right: 1150, top: 180, bottom: 586 };
+const CHART = { left: 604, right: 1120, top: 150, bottom: 420 };
 
 /** Text safe inside an XML element, without the control characters XML does not allow. */
 export const escapeXml = (text: string) =>
@@ -64,66 +67,91 @@ export function formatPercent(value: number): string {
 
 const marketCap = (value: number | null) => (value === null ? '—' : `$${compact(value)}`);
 
-/** The token logo in a rounded square, or the token's initial when it has none. */
-function tokenLogo(card: PnlCard): string {
-  const box = `x="56" y="48" width="72" height="72"`;
+/** The token logo in a rounded square at (x, y), or the token's initial when it has none. */
+function tokenLogo(card: PnlCard, x: number, y: number, size: number): string {
+  const box = `x="${x}" y="${y}" width="${size}" height="${size}"`;
+  const rx = Math.round(size / 4);
   if (card.logo) {
-    return `<clipPath id="logo"><rect ${box} rx="16"/></clipPath>
+    return `<clipPath id="logo"><rect ${box} rx="${rx}"/></clipPath>
       <image href="${card.logo}" ${box} clip-path="url(#logo)" preserveAspectRatio="xMidYMid slice"/>
-      <rect ${box} rx="16" fill="none" stroke="${C.border}" stroke-width="2"/>`;
+      <rect ${box} rx="${rx}" fill="none" stroke="url(#edge)" stroke-width="3"/>`;
   }
   const initial = escapeXml((card.share.token.symbol || card.share.token.name || '?').slice(0, 1));
-  return `<rect ${box} rx="16" fill="${C.grid}" stroke="${C.border}" stroke-width="2"/>
-    <text x="92" y="97" text-anchor="middle" font-size="34" font-weight="700" fill="${C.text}">${initial.toUpperCase()}</text>`;
+  return `<rect ${box} rx="${rx}" fill="url(#tile)" stroke="url(#edge)" stroke-width="3"/>
+    <text x="${x + size / 2}" y="${y + size / 2 + 13}" text-anchor="middle" font-size="38" font-weight="700" fill="${C.text}">${initial.toUpperCase()}</text>`;
 }
 
-/** The left column: token, trader, PnL and the entry/exit figures. */
+/** Inter Bold is about 0.6em wide per character: enough to size pills and fit headline text. */
+const textWidth = (text: string, size: number) => text.length * size * 0.6;
+
+/** The left column: token, the PnL headline and three stat tiles. */
 function summary(card: PnlCard): string {
-  const { token, traderName, pnl } = card.share;
+  const { token, pnl } = card.share;
   const color = pnl.totalUsd >= 0 ? C.gain : C.loss;
   const total = `${pnl.totalUsd >= 0 ? '+' : '−'}${formatUsd(pnl.totalUsd)}`;
-  // Inter Bold figures are about 0.63em wide; the column is 460px.
-  const totalSize = Math.min(88, Math.floor(460 / (total.length * 0.63)));
-  const percent =
-    pnl.percent === null
-      ? ''
-      : `<path d="${pnl.percent >= 0 ? 'M56 364 L66 350 L76 364 Z' : 'M56 350 L66 364 L76 350 Z'}" fill="${color}"/>
-    <text x="86" y="366" font-size="30" font-weight="700" fill="${color}">${formatPercent(pnl.percent)}</text>`;
+  // The headline fills the 450px column, up to 96px tall.
+  const totalSize = Math.min(96, Math.floor(450 / (total.length * 0.6)));
+  const symbol = `$${clip(token.symbol, 14)}`;
+  const symbolWidth = textWidth(symbol, 18) + 32;
+
+  let percent = '';
+  if (pnl.percent !== null) {
+    const label = formatPercent(pnl.percent);
+    const width = textWidth(label, 26) * 1.08 + 76;
+    const up = pnl.percent >= 0;
+    percent = `<rect x="56" y="398" width="${width}" height="46" rx="23" fill="${color}" fill-opacity="0.16" stroke="${color}" stroke-opacity="0.5"/>
+    <path d="${up ? 'M78 428 L88 412 L98 428 Z' : 'M78 412 L88 428 L98 412 Z'}" fill="${color}"/>
+    <text x="108" y="430" font-size="26" font-weight="700" fill="${color}">${label}</text>`;
+  }
+
   const holding = pnl.status === 'holding';
-  const badge = holding ? 'Holding' : 'Sold';
-  const rows: Array<[string, string]> = [
+  const tiles: Array<[string, string]> = [
     ['Invested', formatUsd(pnl.investedUsd)],
-    ['Average entry', marketCap(pnl.avgEntryMarketCapUsd)],
+    ['Avg entry', marketCap(pnl.avgEntryMarketCapUsd)],
     holding
       ? ['Market cap', marketCap(pnl.marketCapUsd)]
       : ['Exit', marketCap(pnl.avgExitMarketCapUsd)],
   ];
-  return `${tokenLogo(card)}
-    <text x="148" y="80" font-size="32" font-weight="700" fill="${C.text}">${escapeXml(clip(token.name, 18))}</text>
-    <text x="148" y="112" font-size="22" fill="${C.muted}">$${escapeXml(clip(token.symbol, 16))}</text>
-    <circle cx="70" cy="214" r="14" fill="${C.brand}"/>
-    <text x="70" y="220" text-anchor="middle" font-size="16" font-weight="700" fill="${C.text}">${escapeXml(
-      traderName.slice(0, 1).toUpperCase(),
-    )}</text>
-    <text x="96" y="222" font-size="24" font-weight="600" fill="${C.text}">${escapeXml(clip(traderName, 20))}</text>
-    <rect x="${496 - badge.length * 11 - 20}" y="198" width="${badge.length * 11 + 20}" height="32" rx="8" fill="${
-      holding ? C.gain : C.border
-    }"/>
-    <text x="${486}" y="221" text-anchor="end" font-size="18" font-weight="600" fill="${
-      holding ? C.background : C.text
-    }">${badge}</text>
-    <text x="52" y="318" font-size="${totalSize}" font-weight="700" fill="${color}">${total}</text>
+  const tileWidth = 146;
+  const tileSvg = tiles
+    .map(([label, value], i) => {
+      const x = 56 + i * (tileWidth + 12);
+      return `<rect x="${x}" y="470" width="${tileWidth}" height="104" rx="18" fill="#ffffff" fill-opacity="0.04" stroke="${C.border}" stroke-width="1.5"/>
+    <text x="${x + 18}" y="506" font-size="15" font-weight="600" letter-spacing="1" fill="${C.muted}">${label.toUpperCase()}</text>
+    <text x="${x + 18}" y="548" font-size="${value.length > 7 ? 20 : 24}" font-weight="700" fill="${C.text}">${value}</text>`;
+    })
+    .join('\n');
+
+  return `${tokenLogo(card, 56, 130, 84)}
+    <text x="160" y="168" font-size="34" font-weight="700" fill="${C.text}">${escapeXml(clip(token.name, 16))}</text>
+    <rect x="160" y="184" width="${symbolWidth}" height="32" rx="16" fill="#ffffff" fill-opacity="0.07"/>
+    <text x="174" y="206" font-size="18" font-weight="600" fill="${C.muted}">${escapeXml(symbol)}</text>
+    <text x="56" y="282" font-size="16" font-weight="600" letter-spacing="3" fill="${C.muted}">TOTAL PNL</text>
+    <text x="50" y="${282 + totalSize * 0.92}" font-size="${totalSize}" font-weight="700" fill="${color}">${total}</text>
     ${percent}
-    ${rows
-      .map(
-        (
-          [label, value],
-          i,
-        ) => `<line x1="56" x2="496" y1="${436 + i * 52}" y2="${436 + i * 52}" stroke="${C.border}"/>
-    <text x="56" y="${472 + i * 52}" font-size="22" fill="${C.muted}">${label}</text>
-    <text x="496" y="${472 + i * 52}" text-anchor="end" font-size="24" font-weight="700" fill="${C.text}">${value}</text>`,
-      )
-      .join('\n')}`;
+    ${tileSvg}`;
+}
+
+/** The footer of the right column: who shared it, whether they still hold, and the QR code. */
+function footer(card: PnlCard): string {
+  const { traderName, pnl } = card.share;
+  const holding = pnl.status === 'holding';
+  const badge = holding ? 'Holding' : 'Sold';
+  const badgeWidth = textWidth(badge, 16) + 30;
+  // The trader's own photo, or the jazzicon the app shows for them, in a brand ring.
+  const cx = CHART.left + 22;
+  const photo = card.avatar
+    ? `<clipPath id="avatar"><circle cx="${cx}" cy="510" r="22"/></clipPath>
+    <image href="${card.avatar}" x="${cx - 22}" y="488" width="44" height="44" clip-path="url(#avatar)" preserveAspectRatio="xMidYMid slice"/>`
+    : jazziconSvg(card.share.wallet, cx, 510, 22, 'avatar');
+  return `<circle cx="${cx}" cy="510" r="25" fill="url(#edge)"/>
+    ${photo}
+    <text x="${CHART.left + 58}" y="500" font-size="15" font-weight="600" letter-spacing="1" fill="${C.muted}">SHARED BY</text>
+    <text x="${CHART.left + 58}" y="528" font-size="24" font-weight="700" fill="${C.text}">${escapeXml(clip(traderName, 18))}</text>
+    <rect x="${CHART.left + 58}" y="544" width="${badgeWidth}" height="28" rx="14" fill="${holding ? C.gain : C.border}" fill-opacity="${holding ? 0.18 : 1}"/>
+    <circle cx="${CHART.left + 72}" cy="558" r="4" fill="${holding ? C.gain : C.muted}"/>
+    <text x="${CHART.left + 82}" y="564" font-size="16" font-weight="600" fill="${holding ? C.gain : C.text}">${badge}</text>
+    ${qr(card.pageUrl, 1040, 470, 104)}`;
 }
 
 /** A QR code of the page as one path of dark modules, in a white rounded box at (x, y). */
@@ -232,29 +260,54 @@ function chart(card: PnlCard): string {
     <circle cx="${x(last.t)}" cy="${y(last.marketCapUsd)}" r="7" fill="${color}"/>`;
 }
 
-/** The PnL card as an SVG document; `brandLogo` is the Goton mark as an image href. */
-export function pnlCardSvg(card: PnlCard, brandLogo: string, siteHost: string): string {
+/**
+ * The PnL card as an SVG document; `brandLogo` is the white Goton mark and `coinLogo` the pink
+ * one on the coin, both as image hrefs.
+ */
+export function pnlCardSvg(
+  card: PnlCard,
+  brandLogo: string,
+  siteHost: string,
+  coinLogo = brandLogo,
+): string {
   const glow = card.share.pnl.totalUsd >= 0 ? C.gain : C.loss;
+  const dots = Array.from({ length: 12 }, (_, r) =>
+    Array.from(
+      { length: 20 },
+      (_, c) =>
+        `<circle cx="${24 + c * 60}" cy="${24 + r * 54}" r="1.4" fill="#ffffff" fill-opacity="0.05"/>`,
+    ).join(''),
+  ).join('');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${CARD_WIDTH}" height="${CARD_HEIGHT}" viewBox="0 0 ${CARD_WIDTH} ${CARD_HEIGHT}" font-family="Inter">
   <defs>
     <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="${glow}" stop-opacity="0.16"/>
+      <stop offset="0" stop-color="${glow}" stop-opacity="0.26"/>
       <stop offset="1" stop-color="${glow}" stop-opacity="0"/>
     </radialGradient>
-    <radialGradient id="brand" cx="0.5" cy="0.5" r="0.5">
-      <stop offset="0" stop-color="${C.brand}" stop-opacity="0.18"/>
-      <stop offset="1" stop-color="${C.brand}" stop-opacity="0"/>
-    </radialGradient>
+    <linearGradient id="edge" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="${C.brand}"/>
+      <stop offset="1" stop-color="${C.violet}"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#1c1622"/>
+      <stop offset="1" stop-color="#110e15"/>
+    </linearGradient>
   </defs>
   <rect width="${CARD_WIDTH}" height="${CARD_HEIGHT}" fill="${C.background}"/>
-  <circle cx="230" cy="300" r="320" fill="url(#glow)"/>
-  <circle cx="1080" cy="40" r="360" fill="url(#brand)"/>
-  <line x1="528" x2="528" y1="0" y2="${CARD_HEIGHT}" stroke="${C.border}" stroke-width="2"/>
+  ${liquid(CARD_WIDTH, CARD_HEIGHT, seedOf(card.share.token.address))}
+  <g opacity="0.6">${gotonCoin(1000, 270, 165, coinLogo)}</g>
+  ${dots}
+  <circle cx="200" cy="360" r="360" fill="url(#glow)"/>
+  <rect x="10" y="10" width="${CARD_WIDTH - 20}" height="${CARD_HEIGHT - 20}" rx="28" fill="none" stroke="url(#edge)" stroke-opacity="0.55" stroke-width="2"/>
+  <image href="${brandLogo}" x="56" y="44" width="32" height="36"/>
+  <text x="98" y="70" font-size="26" font-weight="700" fill="${C.text}">Goton</text>
+  <text x="188" y="70" font-size="18" font-weight="600" fill="${C.muted}">${escapeXml(siteHost)}</text>
+  <rect x="${CHART.left - 24}" y="${CHART.top - 30}" width="${CHART.right - CHART.left + 48}" height="${
+    CHART.bottom - CHART.top + 54
+  }" rx="24" fill="${C.background}" fill-opacity="0.6" stroke="${C.border}" stroke-width="1.5"/>
+  <text x="${CHART.left}" y="${CHART.top - 4}" font-size="15" font-weight="600" letter-spacing="1" fill="${C.muted}">MARKET CAP SINCE ENTRY</text>
   ${summary(card)}
-  <image href="${brandLogo}" x="852" y="56" width="40" height="44"/>
-  <text x="904" y="78" font-size="28" font-weight="700" fill="${C.text}">Goton</text>
-  <text x="904" y="102" font-size="16" fill="${C.muted}">${escapeXml(siteHost)}</text>
-  ${qr(card.pageUrl, 1036, 28, 120)}
   ${chart(card)}
+  ${footer(card)}
 </svg>`;
 }
