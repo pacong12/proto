@@ -7,7 +7,7 @@ const CREATOR = '0x00000000000000000000000000000000000000c1';
 const TOKEN = '0x00000000000000000000000000000000000000aa';
 
 /** A graduated Robinhood token: 0.02 ETH in the splitter for the creator, fees still uncollected. */
-function client(lpFees: bigint | Error, tax: bigint | Error) {
+function client(lpFees: bigint | Error, tax: bigint | Error, claimed?: bigint) {
   const reads: Record<string, unknown> = {
     graduations: [SPLITTER],
     quoteAsset: '0x0000000000000000000000000000000000000000',
@@ -19,6 +19,11 @@ function client(lpFees: bigint | Error, tax: bigint | Error) {
   };
   return {
     readContract: async ({ functionName }: { functionName: string }) => {
+      if (functionName === 'creatorClaimed') {
+        // A splitter from before the counter has no such getter and reverts.
+        if (claimed === undefined) throw new Error('execution reverted');
+        return claimed;
+      }
       if (functionName === 'pendingTax') {
         if (tax instanceof Error) throw tax;
         return tax;
@@ -49,5 +54,13 @@ describe('readCreatorFees', () => {
     );
     expect(fees?.pending).toBe(0n);
     expect(fees?.accrued).toBe(2n * 10n ** 16n);
+  });
+
+  it('reads what the creator has claimed so far, or null on a splitter without the counter', async () => {
+    const counted = await readCreatorFees(client(0n, 0n, 5n * 10n ** 16n), ROBINHOOD_CHAIN, TOKEN);
+    expect(counted?.claimed).toBe(5n * 10n ** 16n);
+    const legacy = await readCreatorFees(client(0n, 0n), ROBINHOOD_CHAIN, TOKEN);
+    expect(legacy?.claimed).toBeNull();
+    expect(legacy?.accrued).toBe(2n * 10n ** 16n);
   });
 });

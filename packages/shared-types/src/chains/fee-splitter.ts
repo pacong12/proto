@@ -99,6 +99,11 @@ export interface CreatorFees extends FeeSplitterInfo {
   /** Where the creator share is paid, and the creator (both may claim). */
   recipient: `0x${string}`;
   creator: `0x${string}`;
+  /**
+   * Creator fees paid out so far. Null on a splitter deployed before `creatorClaimed` existed:
+   * its total is only in CreatorFeesClaimed events, too far back to sum from a browser.
+   */
+  claimed: bigint | null;
 }
 
 /**
@@ -119,16 +124,25 @@ export async function readCreatorFees(
       abi: gotonFeeSplitterAbi,
       functionName: functionName as never,
     }) as Promise<T>;
-  const [accrued, protocolBps, creatorBps, recipient, creator, uncollectedLpFees, uncollectedTax] =
-    await Promise.all([
-      read<bigint>('creatorAccrued'),
-      read<number>('protocolBps'),
-      read<number>('creatorBps'),
-      read<`0x${string}`>('creatorRecipient'),
-      read<`0x${string}`>('creator'),
-      uncollectedPoolFees(client, network, token),
-      uncollectedHookTax(client, network, token),
-    ]);
+  const [
+    accrued,
+    protocolBps,
+    creatorBps,
+    recipient,
+    creator,
+    uncollectedLpFees,
+    uncollectedTax,
+    claimed,
+  ] = await Promise.all([
+    read<bigint>('creatorAccrued'),
+    read<number>('protocolBps'),
+    read<number>('creatorBps'),
+    read<`0x${string}`>('creatorRecipient'),
+    read<`0x${string}`>('creator'),
+    uncollectedPoolFees(client, network, token),
+    uncollectedHookTax(client, network, token),
+    read<bigint>('creatorClaimed').catch(() => null),
+  ]);
   const uncollected = uncollectedLpFees + uncollectedTax;
   const rest = uncollected - (uncollected * BigInt(protocolBps)) / SPLIT_BPS;
   return {
@@ -139,6 +153,7 @@ export async function readCreatorFees(
     uncollectedTax,
     recipient,
     creator,
+    claimed,
   };
 }
 
