@@ -48,6 +48,9 @@ const messages: Record<string, string> = {
   alertPushEnabled: 'Notificações do navegador ativadas',
   alertPushDisabled: 'Notificações do navegador desativadas',
   alertPushFailed: 'Não foi possível ativar as notificações',
+  alertPushDenied:
+    'As notificações estão bloqueadas para este site. Permita-as nas configurações do navegador e tente novamente.',
+  alertPushUnavailable: 'As notificações do navegador não estão disponíveis no momento.',
   alertPriceWord: 'preço',
   alertMcapWord: 'mcap',
   alertTriggeredDesc: 'Seu alerta foi acionado',

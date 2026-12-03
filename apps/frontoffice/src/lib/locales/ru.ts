@@ -48,6 +48,9 @@ const messages: Record<string, string> = {
   alertPushEnabled: 'Уведомления браузера включены',
   alertPushDisabled: 'Уведомления браузера отключены',
   alertPushFailed: 'Не удалось включить уведомления',
+  alertPushDenied:
+    'Уведомления для этого сайта заблокированы. Разрешите их в настройках браузера и попробуйте снова.',
+  alertPushUnavailable: 'Уведомления браузера сейчас недоступны.',
   alertPriceWord: 'цена',
   alertMcapWord: 'капит.',
   alertTriggeredDesc: 'Ваш алерт сработал',

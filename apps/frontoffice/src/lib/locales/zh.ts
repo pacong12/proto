@@ -48,6 +48,8 @@ const messages: Record<string, string> = {
   alertPushEnabled: '已启用浏览器通知',
   alertPushDisabled: '已关闭浏览器通知',
   alertPushFailed: '无法启用通知',
+  alertPushDenied: '此网站的通知已被阻止。请在浏览器设置中允许后重试。',
+  alertPushUnavailable: '浏览器通知暂不可用。',
   alertPriceWord: '价格',
   alertMcapWord: '市值',
   alertTriggeredDesc: '您的提醒已触发',

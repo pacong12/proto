@@ -47,7 +47,10 @@ const messages: Record<string, string> = {
   alertPushOn: 'Aktif',
   alertPushEnabled: 'Notifikasi browser diaktifkan',
   alertPushDisabled: 'Notifikasi browser dimatikan',
-  alertPushFailed: 'Gagal mengaktifkan notifikasi',
+  alertPushFailed: 'Gagal mengaktifkan notifikasi. Coba lagi sebentar lagi.',
+  alertPushDenied:
+    'Notifikasi diblokir untuk situs ini. Izinkan di pengaturan browser, lalu coba lagi.',
+  alertPushUnavailable: 'Notifikasi browser belum tersedia saat ini.',
   alertPriceWord: 'harga',
   alertMcapWord: 'mcap',
   alertTriggeredDesc: 'Alert kamu terpicu',

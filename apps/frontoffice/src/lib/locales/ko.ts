@@ -48,6 +48,9 @@ const messages: Record<string, string> = {
   alertPushEnabled: '브라우저 알림이 활성화되었습니다',
   alertPushDisabled: '브라우저 알림이 비활성화되었습니다',
   alertPushFailed: '알림을 활성화할 수 없습니다',
+  alertPushDenied:
+    '이 사이트의 알림이 차단되어 있습니다. 브라우저 설정에서 허용한 후 다시 시도하세요.',
+  alertPushUnavailable: '지금은 브라우저 알림을 사용할 수 없습니다.',
   alertPriceWord: '가격',
   alertMcapWord: '시총',
   alertTriggeredDesc: '알림이 발동되었습니다',

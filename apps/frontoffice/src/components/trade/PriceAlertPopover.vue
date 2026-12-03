@@ -94,7 +94,7 @@
 
         <!-- Browser push notifications -->
         <div
-          v-if="pushSupported"
+          v-if="pushSupported && pushAvailable"
           class="flex items-center justify-between gap-2 pt-2 border-t border-border/60"
         >
           <span class="text-xs text-muted-foreground">{{ t('alertPush') }}</span>
@@ -124,7 +124,13 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import { useI18n } from '@/lib/i18n';
 import { formatCompactUsd } from '@/lib/utils';
 import { usePriceAlerts } from '@/composables/usePriceAlerts';
-import { isPushSupported, isPushEnabled, enablePush, disablePush } from '@/lib/push';
+import {
+  isPushSupported,
+  isPushEnabled,
+  isPushAvailable,
+  enablePush,
+  disablePush,
+} from '@/lib/push';
 import { toast } from '@/components/ui/sonner';
 
 const props = defineProps<{
@@ -158,6 +164,8 @@ function setKind(k: PriceAlert['kind']) {
 
 const pushSupported = isPushSupported();
 const pushOn = ref(false);
+/** The API can send pushes; without VAPID keys the toggle is hidden instead of failing. */
+const pushAvailable = ref(false);
 const pushBusy = ref(false);
 
 watch(
@@ -166,7 +174,10 @@ watch(
     if (isOpen && account) {
       void load(account);
       if (!thresholdInput.value) setKind(kind.value);
-      if (pushSupported) void isPushEnabled().then((on) => (pushOn.value = on));
+      if (pushSupported) {
+        void isPushEnabled().then((on) => (pushOn.value = on));
+        void isPushAvailable().then((ok) => (pushAvailable.value = ok));
+      }
     }
   },
 );
@@ -180,10 +191,14 @@ async function togglePush() {
       pushOn.value = false;
       toast.success(t('alertPushDisabled'));
     } else {
-      const ok = await enablePush(props.account);
-      pushOn.value = ok;
-      if (ok) toast.success(t('alertPushEnabled'));
-      else toast.error(t('alertPushFailed'));
+      const result = await enablePush(props.account);
+      pushOn.value = result === 'ok';
+      if (result === 'ok') toast.success(t('alertPushEnabled'));
+      else if (result === 'denied') toast.error(t('alertPushDenied'));
+      else if (result === 'unavailable') {
+        pushAvailable.value = false;
+        toast.error(t('alertPushUnavailable'));
+      } else toast.error(t('alertPushFailed'));
     }
   } finally {
     pushBusy.value = false;
