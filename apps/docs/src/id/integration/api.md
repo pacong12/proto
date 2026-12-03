@@ -52,5 +52,3 @@ Goton mengimplementasikan [Adapter DEX Screener](https://dexscreener.notion.site
 | `GET /dex/{chain}/events?fromBlock=&toBlock=` | Event swap dalam rentang blok (inklusif), dari yang paling lama  |
 
 Sebuah token diperdagangkan di dua pair selama hidupnya. Sebelum graduate, id pair-nya adalah **alamat bonding curve** (`0x` + 40 hex); pool Uniswap v4-nya, setelah graduate di Robinhood Chain atau sejak peluncuran di Arc, dikenali dengan **poolId v4** (`0x` + 64 hex), karena pool v4 berada di dalam PoolManager. Jumlah sudah dalam satuan desimal, `priceNative` adalah harga token dalam aset quote, dan `blockTimestamp` dalam detik.
-
-Lihat [Listing DEX & Agregator](/id/integration/listing-submission) untuk event on-chain di balik endpoint ini.

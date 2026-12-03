@@ -15,6 +15,8 @@ export interface PnlCard {
   trades: Array<ChartPoint & { isBuy: boolean }>;
   /** The token logo as a PNG data URL, or null to draw its initial. */
   logo: string | null;
+  /** The trader's profile photo as a PNG data URL, or null to draw their jazzicon. */
+  avatar?: string | null;
   /** The shared page, for the QR code. */
   pageUrl: string;
 }

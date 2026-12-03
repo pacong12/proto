@@ -57,6 +57,32 @@ paths:
         '405':
           description: Method Not Allowed.
 
+  /api/tokens/stream:
+    get:
+      summary: Live token list changes (Server-Sent Events)
+      description: >-
+        Pushes one `data:` frame per launch or graduation the indexer records, as JSON
+        `{ "type": "launch" | "graduation", "address": "0x...", "chainId": 4663 }`. Frames carry
+        only what changed; refetch `/api/tokens` for the full entry. A `: ping` comment is sent
+        every 5 seconds to keep the connection open. Shares the per-client cap with the token
+        price streams.
+      parameters:
+        - name: chainId
+          in: query
+          required: false
+          schema:
+            type: integer
+          description: Only relay events for this chain (Robinhood 4663, Arc 5042, Elysium 99901).
+      responses:
+        '200':
+          description: An open `text/event-stream`.
+          content:
+            text/event-stream:
+              schema:
+                type: string
+        '429':
+          description: Too many open streams from this client.
+
   /api/tokens/{address}:
     get:
       summary: Token detail by address

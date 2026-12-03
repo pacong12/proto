@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import sharp from 'sharp';
-import type { TradeEventEntity } from '@goton/shared-types';
+import { generateJazzicon, type TradeEventEntity } from '@goton/shared-types';
 import { PnlService, positionPnl, type PnlCard } from '../src/modules/pnl';
 import { NotFoundError } from '../src/core/errors/app-error';
 import {
@@ -264,6 +264,19 @@ describe('PnL card', () => {
     const svg = pnlCardSvg(card('<script>&"'), 'data:', 'goton.fun');
     expect(svg).not.toContain('<script>');
     expect(svg).toContain('&#60;script&#62;&#38;&#34;');
+  });
+
+  it("draws the trader's photo, or the jazzicon the app shows when they have none", () => {
+    const withPhoto = pnlCardSvg(
+      { ...card('Cat'), avatar: 'data:image/png;base64,AAAA' },
+      'data:',
+      'goton.fun',
+    );
+    expect(withPhoto).toContain('href="data:image/png;base64,AAAA"');
+    const without = pnlCardSvg(card('Cat'), 'data:', 'goton.fun');
+    const { backgroundColor } = generateJazzicon(WALLET);
+    expect(without).toContain(`fill="${backgroundColor}"`);
+    expect(without).toContain('clip-path="url(#avatar)"');
   });
 
   it('renders a 1200×630 PNG', async () => {

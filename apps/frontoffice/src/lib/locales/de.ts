@@ -48,6 +48,9 @@ const messages: Record<string, string> = {
   alertPushEnabled: 'Browser-Benachrichtigungen aktiviert',
   alertPushDisabled: 'Browser-Benachrichtigungen deaktiviert',
   alertPushFailed: 'Benachrichtigungen konnten nicht aktiviert werden',
+  alertPushDenied:
+    'Benachrichtigungen sind für diese Seite blockiert. Erlaube sie in den Browser-Einstellungen und versuche es erneut.',
+  alertPushUnavailable: 'Browser-Benachrichtigungen sind gerade nicht verfügbar.',
   alertPriceWord: 'Preis',
   alertMcapWord: 'Mcap',
   alertTriggeredDesc: 'Dein Alarm wurde ausgelöst',

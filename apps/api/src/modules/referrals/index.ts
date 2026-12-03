@@ -1,6 +1,6 @@
 import type { SiteUrls } from '@goton/shared-types';
 import type { IpfsService } from '../ipfs';
-import { BRAND_LOGO, IpfsImageLoader, renderCardPng } from '../pnl';
+import { BRAND_LOGO, BRAND_LOGO_PINK, IpfsImageLoader, renderCardPng } from '../pnl';
 import { InviteCardService, type InviteCardDeps } from './application/invite-card.service';
 import { inviteCardSvg } from './infrastructure/invite-card.svg';
 
@@ -17,7 +17,7 @@ export function createInviteCardService(
   return new InviteCardService({
     ...deps,
     images: new IpfsImageLoader(ipfs),
-    render: (card) => renderCardPng(inviteCardSvg(card, BRAND_LOGO, site.appHost)),
+    render: (card) => renderCardPng(inviteCardSvg(card, BRAND_LOGO, site.appHost, BRAND_LOGO_PINK)),
     site,
   });
 }

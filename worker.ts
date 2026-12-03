@@ -300,7 +300,7 @@ export default {
       if (sitemap) return sitemap;
     }
 
-    // The router sends / and /trade to /launchpad in the browser; redirect on the server too, so
+    // The router sends /trade to /launchpad in the browser; redirect on the server too, so
     // crawlers see a redirect instead of a page that changes its URL after rendering.
     const route = appRoute(url.pathname);
     if (route.kind === 'redirect' && (request.method === 'GET' || request.method === 'HEAD')) {

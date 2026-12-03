@@ -414,6 +414,7 @@
 </template>
 
 <script setup lang="ts">
+import { openXIntent } from '@/lib/share-x';
 import { resolveSafeUrl } from '@/lib/safe-url';
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from '@/lib/i18n';
@@ -563,10 +564,10 @@ function copyTokenLink() {
 function shareToX() {
   if (typeof window !== 'undefined') {
     const shareUrl = withReferral(window.location.href, account.value);
-    const text = encodeURIComponent(
-      `Trading $${currentToken.value.symbol} on @gotondotfun on ${tokenNetwork.value.name}!\n${shareUrl}`,
+    openXIntent(
+      `Trading $${currentToken.value.symbol} on ${tokenNetwork.value.name} via @gotondotfun`,
+      shareUrl,
     );
-    window.open(`https://twitter.com/intent/tweet?text=${text}`, '_blank', 'noopener,noreferrer');
   }
 }
 

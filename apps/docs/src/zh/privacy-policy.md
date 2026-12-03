@@ -51,5 +51,5 @@ Goton Labs 与 Goton 协议在所支持的网络上运营非托管代币发行�
 所有协议后端服务均执行失败即关闭（fail-closed）的安全策略（`INV-BE-3`），并拒绝直接签名（`INV-BE-1`）。智能合约头寸永久锁定在非托管锁仓合约中（`INV-SC-2`）。
 
 <Card>
-如有法律咨询、协议披露或技术支持需求，请访问 [GitHub 仓库](https://github.com/pacong12/proto) 或关注官方社区渠道。
+如有法律咨询、协议披露或技术支持需求，请访问 [GitHub 仓库](https://github.com/Goton-Labs/launchpad) 或关注官方社区渠道。
 </Card>

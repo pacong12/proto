@@ -1,5 +1,5 @@
 <template>
-  <div class="max-w-4xl mx-auto space-y-8 py-2 sm:py-4">
+  <div class="max-w-6xl mx-auto space-y-8 py-2 sm:py-4">
     <div>
       <h1 class="text-display font-extrabold tracking-tight text-foreground">
         {{ t('launchToken') }}
@@ -9,416 +9,442 @@
       </p>
     </div>
 
-    <!-- Form container using Shadcn Card -->
-    <Card class="p-4 sm:p-8 lg:p-10 border border-border bg-card shadow-sm rounded-3xl">
-      <form class="space-y-7" @submit.prevent="handleLaunch">
-        <!-- Top Info Section: Image on the side + Name, Ticker, Description -->
-        <div class="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
-          <!-- Token Image Dropzone (Side Column) -->
-          <div class="space-y-2 w-full sm:w-48 shrink-0">
-            <Label>{{ t('tokenImage') }}</Label>
-            <div
-              :class="[
-                'relative border-2 border-dashed rounded-2xl transition-all flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden p-3 aspect-square w-full sm:w-48 h-48 group',
-                dragOver
-                  ? 'border-primary bg-primary/10'
-                  : 'border-border hover:border-primary/60 bg-muted/30',
-              ]"
-              @dragover.prevent="dragOver = true"
-              @dragleave.prevent="dragOver = false"
-              @drop.prevent="handleDrop"
-              @click="triggerFileInput"
-            >
-              <input
-                ref="fileInputRef"
-                type="file"
-                accept="image/png,image/jpeg,image/webp,image/gif"
-                class="hidden"
-                @change="handleFileChange"
-              />
-
-              <!-- Preview with Trash Icon Button on top right -->
-              <template v-if="imagePreview">
-                <img
-                  :src="imagePreview"
-                  alt="Preview"
-                  class="w-full h-full object-cover rounded-xl"
-                />
-
-                <!-- Trash button on top-right of image using Shadcn Button -->
-                <Button
-                  type="button"
-                  size="icon"
-                  variant="destructive"
-                  class="absolute top-2 right-2 z-10 w-7 h-7 rounded-full shadow-md cursor-pointer border border-white/20"
-                  title="Remove image"
-                  @click.stop="clearImage"
-                >
-                  <Trash2 class="w-3.5 h-3.5" />
-                </Button>
-              </template>
-
-              <!-- Empty Upload Prompt -->
+    <div class="grid gap-6 lg:grid-cols-[minmax(0,1fr)_340px] items-start">
+      <!-- Form container using Shadcn Card -->
+      <Card class="p-4 sm:p-8 lg:p-10 border border-border bg-card shadow-sm rounded-3xl">
+        <form class="space-y-7" @submit.prevent="handleLaunch">
+          <!-- Top Info Section: Image on the side + Name, Ticker, Description -->
+          <div class="flex flex-col sm:flex-row gap-6 sm:gap-8 items-start">
+            <!-- Token Image Dropzone (Side Column) -->
+            <div class="space-y-2 w-full sm:w-48 shrink-0">
+              <Label>{{ t('tokenImage') }}</Label>
               <div
-                v-else
-                class="flex flex-col items-center justify-center p-2 text-muted-foreground space-y-1.5"
+                :class="[
+                  'relative border-2 border-dashed rounded-2xl transition-all flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden p-3 aspect-square w-full sm:w-48 h-48 group',
+                  dragOver
+                    ? 'border-primary bg-primary/10'
+                    : 'border-border hover:border-primary/60 bg-muted/30',
+                ]"
+                @dragover.prevent="dragOver = true"
+                @dragleave.prevent="dragOver = false"
+                @drop.prevent="handleDrop"
+                @click="triggerFileInput"
               >
-                <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                  <UploadCloud class="w-5 h-5 text-muted-foreground" />
-                </div>
-                <span class="text-xs font-semibold text-foreground">Upload Logo</span>
-                <span class="text-xs text-muted-foreground leading-tight"
-                  >PNG, JPG, WEBP (Max 5MB)</span
+                <input
+                  ref="fileInputRef"
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,image/gif"
+                  class="hidden"
+                  @change="handleFileChange"
+                />
+
+                <!-- Preview with Trash Icon Button on top right -->
+                <template v-if="imagePreview">
+                  <img
+                    :src="imagePreview"
+                    alt="Preview"
+                    class="w-full h-full object-cover rounded-xl"
+                  />
+
+                  <!-- Trash button on top-right of image using Shadcn Button -->
+                  <Button
+                    type="button"
+                    size="icon"
+                    variant="destructive"
+                    class="absolute top-2 right-2 z-10 w-7 h-7 rounded-full shadow-md cursor-pointer border border-white/20"
+                    title="Remove image"
+                    @click.stop="clearImage"
+                  >
+                    <Trash2 class="w-3.5 h-3.5" />
+                  </Button>
+                </template>
+
+                <!-- Empty Upload Prompt -->
+                <div
+                  v-else
+                  class="flex flex-col items-center justify-center p-2 text-muted-foreground space-y-1.5"
                 >
+                  <div class="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                    <UploadCloud class="w-5 h-5 text-muted-foreground" />
+                  </div>
+                  <span class="text-xs font-semibold text-foreground">Upload Logo</span>
+                  <span class="text-xs text-muted-foreground leading-tight"
+                    >PNG, JPG, WEBP (Max 5MB)</span
+                  >
+                </div>
+              </div>
+
+              <!-- Minimal Uploading Spinner Indicator -->
+              <div
+                v-if="isUploadingIpfs"
+                class="flex items-center gap-1.5 text-xs text-amber-500 pt-0.5"
+              >
+                <Loader2 class="w-3 h-3 animate-spin shrink-0" />
+                <span>{{ t('pinningIpfs') }}</span>
+              </div>
+
+              <!-- IPFS Ready Indicator -->
+              <div
+                v-else-if="form.logo"
+                class="flex items-center gap-1.5 text-xs text-emerald-500 pt-0.5"
+              >
+                <Check class="w-3 h-3 shrink-0" />
+                <span>{{ t('ipfsReady') }}</span>
+              </div>
+
+              <!-- Image Error -->
+              <div
+                v-if="imageError"
+                class="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg p-2"
+              >
+                {{ imageError }}
               </div>
             </div>
 
-            <!-- Minimal Uploading Spinner Indicator -->
-            <div
-              v-if="isUploadingIpfs"
-              class="flex items-center gap-1.5 text-xs text-amber-500 pt-0.5"
-            >
-              <Loader2 class="w-3 h-3 animate-spin shrink-0" />
-              <span>{{ t('pinningIpfs') }}</span>
-            </div>
+            <!-- Name, Ticker, and Description (Main Columns) -->
+            <div class="flex-1 w-full space-y-5">
+              <!-- Name & Ticker Row -->
+              <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="space-y-2 sm:col-span-2">
+                  <Label for="token-name">{{ t('tokenName') }}</Label>
+                  <Input
+                    id="token-name"
+                    v-model="form.name"
+                    type="text"
+                    :placeholder="t('namePlaceholder')"
+                    maxlength="60"
+                    required
+                  />
+                </div>
 
-            <!-- IPFS Ready Indicator -->
-            <div
-              v-else-if="form.logo"
-              class="flex items-center gap-1.5 text-xs text-emerald-500 pt-0.5"
-            >
-              <Check class="w-3 h-3 shrink-0" />
-              <span>{{ t('ipfsReady') }}</span>
-            </div>
-
-            <!-- Image Error -->
-            <div
-              v-if="imageError"
-              class="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg p-2"
-            >
-              {{ imageError }}
-            </div>
-          </div>
-
-          <!-- Name, Ticker, and Description (Main Columns) -->
-          <div class="flex-1 w-full space-y-5">
-            <!-- Name & Ticker Row -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              <div class="space-y-2 sm:col-span-2">
-                <Label for="token-name">{{ t('tokenName') }}</Label>
-                <Input
-                  id="token-name"
-                  v-model="form.name"
-                  type="text"
-                  :placeholder="t('namePlaceholder')"
-                  maxlength="60"
-                  required
-                />
+                <div class="space-y-2">
+                  <Label for="token-symbol">{{ t('ticker') }}</Label>
+                  <Input
+                    id="token-symbol"
+                    v-model="form.symbol"
+                    type="text"
+                    :placeholder="t('symbolPlaceholder')"
+                    maxlength="10"
+                    required
+                    class="uppercase"
+                  />
+                </div>
               </div>
 
+              <!-- Description -->
               <div class="space-y-2">
-                <Label for="token-symbol">{{ t('ticker') }}</Label>
-                <Input
-                  id="token-symbol"
-                  v-model="form.symbol"
-                  type="text"
-                  :placeholder="t('symbolPlaceholder')"
-                  maxlength="10"
-                  required
-                  class="uppercase"
+                <Label for="token-description">{{ t('description') }}</Label>
+                <Textarea
+                  id="token-description"
+                  v-model="form.description"
+                  :placeholder="t('descriptionPlaceholder')"
+                  class="min-h-[92px] resize-none"
+                  :rows="3"
                 />
               </div>
             </div>
+          </div>
 
-            <!-- Description -->
+          <!-- Social Links (X, Telegram, Website) -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 pt-1">
             <div class="space-y-2">
-              <Label for="token-description">{{ t('description') }}</Label>
-              <Textarea
-                id="token-description"
-                v-model="form.description"
-                :placeholder="t('descriptionPlaceholder')"
-                class="min-h-[92px] resize-none"
-                :rows="3"
+              <Input
+                id="token-x"
+                v-model="form.twitter"
+                type="text"
+                placeholder="https://x.com/yourproject"
+                class="text-xs"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <Input
+                id="token-tg"
+                v-model="form.telegram"
+                type="text"
+                placeholder="https://t.me/yourproject"
+                class="text-xs"
+              />
+            </div>
+
+            <div class="space-y-2">
+              <Input
+                id="token-web"
+                v-model="form.website"
+                type="text"
+                placeholder="https://yourproject.com"
+                class="text-xs"
               />
             </div>
           </div>
-        </div>
 
-        <!-- Social Links (X, Telegram, Website) -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5 pt-1">
-          <div class="space-y-2">
-            <Input
-              id="token-x"
-              v-model="form.twitter"
-              type="text"
-              placeholder="https://x.com/yourproject"
-              class="text-xs"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <Input
-              id="token-tg"
-              v-model="form.telegram"
-              type="text"
-              placeholder="https://t.me/yourproject"
-              class="text-xs"
-            />
-          </div>
-
-          <div class="space-y-2">
-            <Input
-              id="token-web"
-              v-model="form.website"
-              type="text"
-              placeholder="https://yourproject.com"
-              class="text-xs"
-            />
-          </div>
-        </div>
-
-        <!-- Paired Asset (Tied to active network selected in navigation) -->
-        <div class="space-y-2 pt-1">
-          <div class="flex items-center justify-between">
-            <span class="text-xs text-muted-foreground">
-              {{ activeNetwork.name }}
-            </span>
-          </div>
-
-          <div
-            id="paired-asset"
-            class="w-full flex items-center justify-between px-4 py-3 h-12 rounded-xl border border-border bg-card text-foreground"
-          >
-            <div class="flex items-center gap-2.5">
-              <img
-                :src="currencySymbol === 'USDC' ? '/tokens/usdc.svg' : '/tokens/eth.svg'"
-                alt=""
-                aria-hidden="true"
-                width="22"
-                height="22"
-                class="w-5.5 h-5.5 rounded-full object-contain shrink-0"
-              />
-              <span class="font-bold text-sm text-foreground">{{ currencySymbol }}</span>
+          <!-- Paired Asset (Tied to active network selected in navigation) -->
+          <div class="space-y-2 pt-1">
+            <div class="flex items-center justify-between">
+              <span class="text-xs text-muted-foreground">
+                {{ activeNetwork.name }}
+              </span>
             </div>
-            <span class="text-xs text-muted-foreground"> Locked on {{ activeNetwork.name }} </span>
-          </div>
 
-          <p class="text-xs text-muted-foreground">
-            {{
-              isInPoolLaunch
-                ? t('inPoolLiveHint')
-                : `Graduates once the curve raises ${graduationTargetFormatted} ${currencySymbol} into Uniswap liquidity.`
-            }}
-          </p>
-        </div>
-
-        <!-- Developer buy -->
-        <div class="space-y-2 pt-1">
-          <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 text-xs">
-            <span class="text-muted-foreground">
-              {{ t('boughtInLaunchNotice') }}
-            </span>
-            <div class="flex items-center gap-1.5 text-muted-foreground whitespace-nowrap">
-              <span>Balance:</span>
-              <strong class="text-foreground font-semibold">
-                {{ isConnected ? formattedBalance : '—' }}
-              </strong>
-            </div>
-          </div>
-          <div class="relative">
-            <Input
-              id="developer-buy"
-              v-model="form.initialBuyEth"
-              type="number"
-              step="any"
-              :min="minPrebuy"
-              placeholder="0.00"
-              class="text-sm pr-20"
-            />
             <div
-              class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none select-none"
+              id="paired-asset"
+              class="w-full flex items-center justify-between px-4 py-3 h-12 rounded-xl border border-border bg-card text-foreground"
             >
-              <img
-                :src="currencySymbol === 'USDC' ? '/tokens/usdc.svg' : '/tokens/eth.svg'"
-                alt=""
-                aria-hidden="true"
-                width="16"
-                height="16"
-                class="w-4 h-4 rounded-full object-contain shrink-0"
+              <div class="flex items-center gap-2.5">
+                <img
+                  :src="quoteIcon"
+                  alt=""
+                  aria-hidden="true"
+                  width="22"
+                  height="22"
+                  class="w-5.5 h-5.5 rounded-full object-contain shrink-0"
+                />
+                <span class="font-bold text-sm text-foreground">{{ currencySymbol }}</span>
+              </div>
+              <span class="text-xs text-muted-foreground">
+                Locked on {{ activeNetwork.name }}
+              </span>
+            </div>
+
+            <p class="text-xs text-muted-foreground">
+              {{
+                isInPoolLaunch
+                  ? t('inPoolLiveHint')
+                  : `Graduates once the curve raises ${graduationTargetFormatted} ${currencySymbol} into Uniswap liquidity.`
+              }}
+            </p>
+          </div>
+
+          <!-- Developer buy -->
+          <div class="space-y-2 pt-1">
+            <div class="flex flex-wrap justify-between items-center gap-x-3 gap-y-1 text-xs">
+              <span class="text-muted-foreground">
+                {{ t('boughtInLaunchNotice') }}
+              </span>
+              <div class="flex items-center gap-1.5 text-muted-foreground whitespace-nowrap">
+                <span>Balance:</span>
+                <strong class="text-foreground font-semibold">
+                  {{ isConnected ? formattedBalance : '—' }}
+                </strong>
+              </div>
+            </div>
+            <div class="relative">
+              <Input
+                id="developer-buy"
+                v-model="form.initialBuyEth"
+                type="number"
+                step="any"
+                :min="minPrebuy"
+                placeholder="0.00"
+                class="text-sm pr-20"
               />
-              <span class="text-xs font-semibold text-muted-foreground">
-                {{ currencySymbol }}
+              <div
+                class="absolute right-3 top-1/2 -translate-y-1/2 flex items-center gap-1.5 pointer-events-none select-none"
+              >
+                <img
+                  :src="quoteIcon"
+                  alt=""
+                  aria-hidden="true"
+                  width="16"
+                  height="16"
+                  class="w-4 h-4 rounded-full object-contain shrink-0"
+                />
+                <span class="text-xs font-semibold text-muted-foreground">
+                  {{ currencySymbol }}
+                </span>
+              </div>
+            </div>
+            <p v-if="requirements.prebuyTooLow" class="text-xs text-destructive font-medium">
+              {{ t('launchPrebuyTooLow', { min: minPrebuyLabel, symbol: currencySymbol }) }}
+            </p>
+            <p v-else-if="minPrebuy > 0" class="text-xs text-muted-foreground">
+              {{
+                t('launchPrebuyRequired', {
+                  network: activeNetwork.name,
+                  min: minPrebuyLabel,
+                  symbol: currencySymbol,
+                })
+              }}
+            </p>
+
+            <CreateTokenVesting
+              v-if="vestingVault && initialBuy > 0"
+              v-model:enabled="vestingEnabled"
+              v-model:cliff-days="vestingCliffDays"
+              v-model:duration-days="vestingDurationDays"
+            />
+
+            <!-- Quick percentage selectors for initial buy -->
+            <div v-if="isConnected && balanceAmount > 0" class="flex items-center gap-1.5 pt-0.5">
+              <button
+                v-for="pct in [10, 25, 50, 75]"
+                :key="pct"
+                type="button"
+                class="px-2 py-0.5 text-xs rounded-md border border-border bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer"
+                @click="setInitialBuyPercentage(pct)"
+              >
+                {{ pct }}%
+              </button>
+              <button
+                type="button"
+                class="px-2 py-0.5 text-xs rounded-md border border-border bg-muted/40 hover:bg-muted text-primary font-bold transition cursor-pointer"
+                @click="setInitialBuyMax"
+              >
+                MAX
+              </button>
+            </div>
+
+            <!-- Insufficient Balance Warning -->
+            <div
+              v-if="isConnected && isInsufficientBalance"
+              class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 text-xs flex items-center gap-2"
+            >
+              <AlertCircle class="w-4 h-4 shrink-0" />
+              <span>
+                Insufficient balance for launch fee + initial buy (Need ~{{ totalDueDisplay }}
+                {{ currencySymbol }}, Have {{ formattedBalance }}).
               </span>
             </div>
           </div>
-          <p v-if="requirements.prebuyTooLow" class="text-xs text-destructive font-medium">
-            {{ t('launchPrebuyTooLow', { min: minPrebuyLabel, symbol: currencySymbol }) }}
-          </p>
-          <p v-else-if="minPrebuy > 0" class="text-xs text-muted-foreground">
-            {{
-              t('launchPrebuyRequired', {
-                network: activeNetwork.name,
-                min: minPrebuyLabel,
-                symbol: currencySymbol,
-              })
-            }}
-          </p>
 
-          <CreateTokenVesting
-            v-if="vestingVault && initialBuy > 0"
-            v-model:enabled="vestingEnabled"
-            v-model:cliff-days="vestingCliffDays"
-            v-model:duration-days="vestingDurationDays"
+          <!-- Advanced Accordion Component -->
+          <CreateTokenAdvancedSection
+            v-model:open="advancedOpen"
+            v-model:fee-recipients="feeRecipients"
+            v-model:buy-tax="form.buyTax"
+            v-model:sell-tax="form.sellTax"
+            v-model:revenue-split="revenueSplit"
+            :team-available="teamFactoryAddress(activeNetwork) !== null"
+            :in-pool-launch="isInPoolLaunch"
+            :tax-missing="requirements.taxMissing"
+            :account="account"
           />
 
-          <!-- Quick percentage selectors for initial buy -->
-          <div v-if="isConnected && balanceAmount > 0" class="flex items-center gap-1.5 pt-0.5">
-            <button
-              v-for="pct in [10, 25, 50, 75]"
-              :key="pct"
-              type="button"
-              class="px-2 py-0.5 text-xs rounded-md border border-border bg-muted/40 hover:bg-muted text-muted-foreground hover:text-foreground transition cursor-pointer"
-              @click="setInitialBuyPercentage(pct)"
-            >
-              {{ pct }}%
-            </button>
-            <button
-              type="button"
-              class="px-2 py-0.5 text-xs rounded-md border border-border bg-muted/40 hover:bg-muted text-primary font-bold transition cursor-pointer"
-              @click="setInitialBuyMax"
-            >
-              MAX
-            </button>
-          </div>
+          <!-- Form Footer Rate & Submit Button -->
+          <div class="pt-6 border-t border-border space-y-4">
+            <!-- Launch Cost Summary Breakdown -->
+            <div class="rounded-2xl border border-border bg-black p-4 space-y-3 text-xs">
+              <div class="flex items-center justify-between text-muted-foreground">
+                <span>{{ t('platformCreationFee') }}</span>
+                <span class="font-bold text-foreground flex items-center gap-1.5">
+                  <img
+                    :src="quoteIcon"
+                    alt=""
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    class="w-4 h-4 rounded-full object-contain shrink-0"
+                  />
+                  {{
+                    isInPoolLaunch && Number(launchFeeFormatted) === 0
+                      ? 'Free (0 USDC)'
+                      : `${launchFeeFormatted} ${currencySymbol}`
+                  }}
+                </span>
+              </div>
 
-          <!-- Insufficient Balance Warning -->
-          <div
-            v-if="isConnected && isInsufficientBalance"
-            class="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 text-amber-500 text-xs flex items-center gap-2"
-          >
-            <AlertCircle class="w-4 h-4 shrink-0" />
-            <span>
-              Insufficient balance for launch fee + initial buy (Need ~{{ totalDueDisplay }}
-              {{ currencySymbol }}, Have {{ formattedBalance }}).
-            </span>
-          </div>
-        </div>
+              <div class="flex items-center justify-between text-muted-foreground">
+                <span>{{ t('developerBuy') }}</span>
+                <span class="font-semibold text-foreground flex items-center gap-1.5">
+                  <img
+                    :src="quoteIcon"
+                    alt=""
+                    aria-hidden="true"
+                    width="16"
+                    height="16"
+                    class="w-4 h-4 rounded-full object-contain shrink-0"
+                  />
+                  {{ requirements.effectiveBuy.toFixed(currencySymbol === 'USDC' ? 2 : 4) }}
+                  {{ currencySymbol }}
+                </span>
+              </div>
 
-        <!-- Advanced Accordion Component -->
-        <CreateTokenAdvancedSection
-          v-model:open="advancedOpen"
-          v-model:fee-recipients="feeRecipients"
-          v-model:buy-tax="form.buyTax"
-          v-model:sell-tax="form.sellTax"
-          v-model:revenue-split="revenueSplit"
-          :team-available="teamFactoryAddress(activeNetwork) !== null"
-          :in-pool-launch="isInPoolLaunch"
-          :tax-missing="requirements.taxMissing"
-          :account="account"
+              <div class="pt-3 border-t border-border flex items-center justify-between">
+                <span class="font-bold text-foreground uppercase tracking-wider text-xs">
+                  {{ t('totalDue') }}
+                </span>
+                <span class="text-sm font-bold text-foreground flex items-center gap-1.5">
+                  <img
+                    :src="quoteIcon"
+                    alt=""
+                    aria-hidden="true"
+                    width="18"
+                    height="18"
+                    class="w-4.5 h-4.5 rounded-full object-contain shrink-0"
+                  />
+                  {{ totalPairDue }}
+                </span>
+              </div>
+            </div>
+
+            <Button
+              type="submit"
+              :disabled="
+                loading ||
+                isUploadingIpfs ||
+                (isConnected &&
+                  isCorrectNetwork &&
+                  (!form.name.trim() ||
+                    !form.symbol.trim() ||
+                    requirements.blocked ||
+                    (hasTax && totalSplit !== 100)))
+              "
+              class="w-full font-bold py-3.5 text-base h-12 rounded-xl shadow-md cursor-pointer transition active:scale-[0.99]"
+              size="lg"
+            >
+              <Loader2 v-if="loading || isUploadingIpfs" class="w-4 h-4 mr-2 animate-spin" />
+              {{
+                isUploadingIpfs
+                  ? t('pinningIpfs')
+                  : loading
+                    ? t('launchTokenBtn') + '...'
+                    : !isConnected
+                      ? t('connectWallet')
+                      : !isCorrectNetwork
+                        ? `Switch to ${activeNetwork.name}`
+                        : requirements.prebuyTooLow
+                          ? t('launchPrebuyTooLow', { min: minPrebuyLabel, symbol: currencySymbol })
+                          : requirements.taxMissing
+                            ? t('launchTaxRequired')
+                            : hasTax && totalSplit !== 100
+                              ? `Allocation must total 100% (${totalSplit}%)`
+                              : `${t('launchTokenBtn')} (${totalPairDue})`
+              }}
+            </Button>
+
+            <div
+              v-if="error"
+              class="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg p-3 flex items-start gap-2"
+            >
+              <AlertCircle class="w-4 h-4 shrink-0 mt-0.5" />
+              <span>{{ error }}</span>
+            </div>
+          </div>
+        </form>
+      </Card>
+
+      <!-- Live preview: beside the form on desktop (sticky), below it on mobile -->
+      <aside class="lg:sticky lg:top-24">
+        <CreateTokenPreview
+          :name="form.name"
+          :symbol="form.symbol"
+          :description="form.description"
+          :image="imagePreview"
+          :website="form.website"
+          :twitter="form.twitter"
+          :telegram="form.telegram"
+          :network="activeNetwork"
+          :in-pool="isInPoolLaunch"
+          :buy-tax="String(form.buyTax)"
+          :sell-tax="String(form.sellTax)"
+          :revenue-split="revenueSplit"
+          :initial-buy="initialBuy"
+          :currency-symbol="currencySymbol"
+          :quote-icon="quoteIcon"
+          :vesting="vestingActive"
         />
-
-        <!-- Form Footer Rate & Submit Button -->
-        <div class="pt-6 border-t border-border space-y-4">
-          <!-- Launch Cost Summary Breakdown -->
-          <div class="rounded-2xl border border-border bg-black p-4 space-y-3 text-xs">
-            <div class="flex items-center justify-between text-muted-foreground">
-              <span>{{ t('platformCreationFee') }}</span>
-              <span class="font-bold text-foreground flex items-center gap-1.5">
-                <img
-                  :src="currencySymbol === 'USDC' ? '/tokens/usdc.svg' : '/tokens/eth.svg'"
-                  alt=""
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  class="w-4 h-4 rounded-full object-contain shrink-0"
-                />
-                {{
-                  isInPoolLaunch && Number(launchFeeFormatted) === 0
-                    ? 'Free (0 USDC)'
-                    : `${launchFeeFormatted} ${currencySymbol}`
-                }}
-              </span>
-            </div>
-
-            <div class="flex items-center justify-between text-muted-foreground">
-              <span>{{ t('developerBuy') }}</span>
-              <span class="font-semibold text-foreground flex items-center gap-1.5">
-                <img
-                  :src="currencySymbol === 'USDC' ? '/tokens/usdc.svg' : '/tokens/eth.svg'"
-                  alt=""
-                  aria-hidden="true"
-                  width="16"
-                  height="16"
-                  class="w-4 h-4 rounded-full object-contain shrink-0"
-                />
-                {{ requirements.effectiveBuy.toFixed(currencySymbol === 'USDC' ? 2 : 4) }}
-                {{ currencySymbol }}
-              </span>
-            </div>
-
-            <div class="pt-3 border-t border-border flex items-center justify-between">
-              <span class="font-bold text-foreground uppercase tracking-wider text-xs">
-                {{ t('totalDue') }}
-              </span>
-              <span class="text-sm font-bold text-foreground flex items-center gap-1.5">
-                <img
-                  :src="currencySymbol === 'USDC' ? '/tokens/usdc.svg' : '/tokens/eth.svg'"
-                  alt=""
-                  aria-hidden="true"
-                  width="18"
-                  height="18"
-                  class="w-4.5 h-4.5 rounded-full object-contain shrink-0"
-                />
-                {{ totalPairDue }}
-              </span>
-            </div>
-          </div>
-
-          <Button
-            type="submit"
-            :disabled="
-              loading ||
-              isUploadingIpfs ||
-              (isConnected &&
-                isCorrectNetwork &&
-                (!form.name.trim() ||
-                  !form.symbol.trim() ||
-                  requirements.blocked ||
-                  (hasTax && totalSplit !== 100)))
-            "
-            class="w-full font-bold py-3.5 text-base h-12 rounded-xl shadow-md cursor-pointer transition active:scale-[0.99]"
-            size="lg"
-          >
-            <Loader2 v-if="loading || isUploadingIpfs" class="w-4 h-4 mr-2 animate-spin" />
-            {{
-              isUploadingIpfs
-                ? t('pinningIpfs')
-                : loading
-                  ? t('launchTokenBtn') + '...'
-                  : !isConnected
-                    ? t('connectWallet')
-                    : !isCorrectNetwork
-                      ? `Switch to ${activeNetwork.name}`
-                      : requirements.prebuyTooLow
-                        ? t('launchPrebuyTooLow', { min: minPrebuyLabel, symbol: currencySymbol })
-                        : requirements.taxMissing
-                          ? t('launchTaxRequired')
-                          : hasTax && totalSplit !== 100
-                            ? `Allocation must total 100% (${totalSplit}%)`
-                            : `${t('launchTokenBtn')} (${totalPairDue})`
-            }}
-          </Button>
-
-          <div
-            v-if="error"
-            class="text-xs text-destructive bg-destructive/10 border border-destructive/20 rounded-lg p-3 flex items-start gap-2"
-          >
-            <AlertCircle class="w-4 h-4 shrink-0 mt-0.5" />
-            <span>{{ error }}</span>
-          </div>
-        </div>
-      </form>
-    </Card>
+      </aside>
+    </div>
 
     <!-- Step-by-Step Launch Progress Modal Component -->
     <LaunchProgressModal
@@ -469,7 +495,12 @@ import {
   validateVesting,
   vestingDaysToSeconds,
 } from '@/lib/vesting';
-import { CreateTokenAdvancedSection, CreateTokenVesting, LaunchProgressModal } from './create';
+import {
+  CreateTokenAdvancedSection,
+  CreateTokenPreview,
+  CreateTokenVesting,
+  LaunchProgressModal,
+} from './create';
 
 const { t } = useI18n();
 const emit = defineEmits<{
@@ -618,6 +649,9 @@ const minPrebuy = computed(
   () => Number(activeNetwork.value.launchConfigV2?.minPrebuyWei ?? 0n) / 1e18,
 );
 const currencySymbol = computed(() => activeNetwork.value.nativeCurrency.symbol);
+const quoteIcon = computed(() =>
+  currencySymbol.value === 'USDC' ? '/tokens/usdc.svg' : '/tokens/eth.svg',
+);
 const launchFeeFormatted = computed(() => {
   const feeWei = activeNetwork.value.launchConfig.launchFeeWei;
   // All EVM native msg.value (including Arc USDC gas) use 18 decimals per Circle Arc specs

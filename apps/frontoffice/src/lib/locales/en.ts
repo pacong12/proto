@@ -47,7 +47,10 @@ const messages: Record<string, string> = {
   alertPushOn: 'On',
   alertPushEnabled: 'Browser notifications enabled',
   alertPushDisabled: 'Browser notifications disabled',
-  alertPushFailed: 'Could not enable notifications',
+  alertPushFailed: 'Could not enable notifications. Try again in a moment.',
+  alertPushDenied:
+    'Notifications are blocked for this site. Allow them in your browser settings, then try again.',
+  alertPushUnavailable: 'Browser notifications are not available right now.',
   alertPriceWord: 'price',
   alertMcapWord: 'mcap',
   alertTriggeredDesc: 'Your alert was triggered',

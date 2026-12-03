@@ -23,8 +23,11 @@
     </Empty>
 
     <!-- The handle in the URL is still being looked up -->
-    <div v-else-if="!targetAccount && resolvingUser" class="py-24 text-center">
-      <Loader2 class="w-7 h-7 animate-spin mx-auto text-muted-foreground" />
+    <div v-else-if="!targetAccount && resolvingUser" class="space-y-4" aria-hidden="true">
+      <Skeleton class="h-64 rounded-3xl" />
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <Skeleton v-for="n in 4" :key="n" class="h-32 rounded-2xl" />
+      </div>
     </div>
 
     <!-- User Profile Not Found State -->
@@ -61,10 +64,10 @@
       <!-- Notifications -->
       <div
         v-if="successTx"
-        class="text-xs text-foreground bg-black border border-border rounded-xl p-4 flex items-start justify-between gap-2 break-all"
+        class="text-xs text-foreground bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-4 flex items-start justify-between gap-2 break-all"
       >
         <div class="flex items-start gap-2">
-          <Check class="w-4 h-4 shrink-0 mt-0.5 text-foreground" />
+          <Check class="w-4 h-4 shrink-0 mt-0.5 text-emerald-500" />
           <span>Transaction Successful! Tx Hash: {{ successTx }}</span>
         </div>
         <Button
@@ -98,31 +101,78 @@
       <!-- 3. Main Profile Tabs: Posts & Calls, Created, Portfolio, Activity, Dividends -->
       <div class="space-y-6">
         <Tabs v-model="activeTab" class="w-full">
+          <!-- Pill tabs pinned under the navbar; one pill slides to the active tab -->
           <div
-            class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-border pb-1"
+            class="sticky top-16 z-30 -mx-4 px-4 py-2.5 bg-background/80 backdrop-blur-xl border-b border-border/60"
           >
             <TabsList
-              variant="line"
-              class="flex sm:inline-flex w-full sm:w-auto overflow-x-auto no-scrollbar gap-4 sm:gap-6 border-b-0 text-sm"
+              class="flex w-full overflow-x-auto no-scrollbar gap-1 justify-start border-0 rounded-none bg-transparent p-0 h-auto text-sm"
             >
-              <TabsTrigger value="posts"> Posts & Calls ({{ userPosts.length }}) </TabsTrigger>
-              <TabsTrigger value="created">
-                {{ t('createdTokens') }} ({{ myLaunches.length }})
+              <TabsTrigger
+                value="posts"
+                class="relative shrink-0 rounded-full px-3.5 py-1.5 text-muted-foreground hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary-foreground"
+              >
+                <motion.span
+                  v-if="activeTab === 'posts'"
+                  layout-id="profile-tab-pill"
+                  class="absolute inset-0 rounded-full bg-primary"
+                  :transition="{ type: 'spring', stiffness: 500, damping: 38 }"
+                />
+                <span class="relative">Posts & Calls ({{ userPosts.length }})</span>
               </TabsTrigger>
-              <TabsTrigger value="portfolio">
-                {{ t('portfolio') }} ({{ portfolioPositions.length }})
+              <TabsTrigger
+                value="created"
+                class="relative shrink-0 rounded-full px-3.5 py-1.5 text-muted-foreground hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary-foreground"
+              >
+                <motion.span
+                  v-if="activeTab === 'created'"
+                  layout-id="profile-tab-pill"
+                  class="absolute inset-0 rounded-full bg-primary"
+                  :transition="{ type: 'spring', stiffness: 500, damping: 38 }"
+                />
+                <span class="relative">{{ t('createdTokens') }} ({{ myLaunches.length }})</span>
               </TabsTrigger>
-              <TabsTrigger value="dividends">
-                {{ t('dividendsAndVesting') }}
+              <TabsTrigger
+                value="portfolio"
+                class="relative shrink-0 rounded-full px-3.5 py-1.5 text-muted-foreground hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary-foreground"
+              >
+                <motion.span
+                  v-if="activeTab === 'portfolio'"
+                  layout-id="profile-tab-pill"
+                  class="absolute inset-0 rounded-full bg-primary"
+                  :transition="{ type: 'spring', stiffness: 500, damping: 38 }"
+                />
+                <span class="relative">{{ t('portfolio') }} ({{ portfolioPositions.length }})</span>
               </TabsTrigger>
-              <TabsTrigger value="activity">
-                {{ t('activity') }} ({{ userActivities.length }})
+              <TabsTrigger
+                value="dividends"
+                class="relative shrink-0 rounded-full px-3.5 py-1.5 text-muted-foreground hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary-foreground"
+              >
+                <motion.span
+                  v-if="activeTab === 'dividends'"
+                  layout-id="profile-tab-pill"
+                  class="absolute inset-0 rounded-full bg-primary"
+                  :transition="{ type: 'spring', stiffness: 500, damping: 38 }"
+                />
+                <span class="relative">{{ t('dividendsAndVesting') }}</span>
+              </TabsTrigger>
+              <TabsTrigger
+                value="activity"
+                class="relative shrink-0 rounded-full px-3.5 py-1.5 text-muted-foreground hover:text-foreground data-[state=active]:bg-transparent data-[state=active]:shadow-none data-[state=active]:text-primary-foreground"
+              >
+                <motion.span
+                  v-if="activeTab === 'activity'"
+                  layout-id="profile-tab-pill"
+                  class="absolute inset-0 rounded-full bg-primary"
+                  :transition="{ type: 'spring', stiffness: 500, damping: 38 }"
+                />
+                <span class="relative">{{ t('activity') }} ({{ userActivities.length }})</span>
               </TabsTrigger>
             </TabsList>
           </div>
 
           <!-- TAB 0: CONNECTED USER POSTS & CALLS -->
-          <TabsContent value="posts" class="mt-4">
+          <TabsContent value="posts" class="tab-in mt-4">
             <ProfilePostsTab
               :posts="userPosts"
               :loading="loadingPosts"
@@ -138,7 +188,7 @@
           </TabsContent>
 
           <!-- TAB 1: CREATED TOKENS -->
-          <TabsContent value="created" class="mt-4 space-y-4">
+          <TabsContent value="created" class="tab-in mt-4 space-y-4">
             <ProfileCreatedTab
               :reputation="creatorReputation"
               :my-launches="myLaunches"
@@ -152,7 +202,7 @@
           </TabsContent>
 
           <!-- TAB 2: PORTFOLIO POSITIONS -->
-          <TabsContent value="portfolio" class="mt-4">
+          <TabsContent value="portfolio" class="tab-in mt-4">
             <ProfilePortfolioTab
               :portfolio-positions="portfolioPositions"
               :wallet="targetAccount || undefined"
@@ -160,12 +210,12 @@
           </TabsContent>
 
           <!-- TAB 3: TRADING ACTIVITY -->
-          <TabsContent value="activity" class="mt-4">
+          <TabsContent value="activity" class="tab-in mt-4">
             <ProfileActivityTab :user-activities="userActivities" />
           </TabsContent>
 
           <!-- TAB 4: DIVIDENDS & VESTING -->
-          <TabsContent value="dividends" class="mt-4 space-y-4">
+          <TabsContent value="dividends" class="tab-in mt-4 space-y-4">
             <ProfileVestingCard
               v-if="isOwnProfile && account"
               ref="vestingCard"
@@ -243,7 +293,9 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue';
 import { useRouter, useRoute } from 'vue-router';
-import { Check, AlertCircle, Loader2, X, Wallet } from 'lucide-vue-next';
+import { motion } from 'motion-v';
+import { Check, AlertCircle, X, Wallet } from 'lucide-vue-next';
+import { Skeleton } from '@/components/ui/skeleton';
 import { useAutoRefresh } from '@/composables/useAutoRefresh';
 import { useI18n } from '@/lib/i18n';
 import { toast } from '@/components/ui/sonner';
@@ -854,3 +906,21 @@ async function handleClaim(tokenAddress: string) {
   }
 }
 </script>
+
+<style scoped>
+/* A tab's panel rises in when it opens */
+.tab-in[data-state='active'] {
+  animation: tab-in 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+@keyframes tab-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tab-in[data-state='active'] {
+    animation: none;
+  }
+}
+</style>

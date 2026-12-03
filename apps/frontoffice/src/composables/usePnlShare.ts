@@ -1,4 +1,5 @@
 import { computed, ref, watch, type Ref } from 'vue';
+import { openXIntent } from '@/lib/share-x';
 import type { ApiEnvelope, PnlPosition, PnlShare, WalletPnl } from '@goton/shared-types';
 import { API_BASE_URL, ApiError, apiFetch } from '@/lib/api-client';
 import { t } from '@/lib/i18n';
@@ -103,12 +104,12 @@ export function usePnlShare(wallet: Ref<string | undefined>, token: Ref<string |
     if (!share.value) return;
     const { pnl, token: tk } = share.value;
     const percent = formatSignedPercent(pnl.percent);
-    const text = `${formatSignedUsd(pnl.totalUsd)}${percent ? ` (${percent})` : ''} on $${tk.symbol} on @gotondotfun\n${pageUrl.value}`;
-    window.open(
-      `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,
-      '_blank',
-      'noopener,noreferrer',
-    );
+    const amount = formatSignedUsd(pnl.totalUsd);
+    const verb = amount.startsWith('-') ? 'Down' : amount.startsWith('+') ? 'Up' : 'Flat';
+    const status = pnl.status === 'sold' ? 'Closed' : 'Still holding';
+    // The card image comes from the link's preview, so the text stays short.
+    const text = `${verb} ${amount}${percent ? ` (${percent})` : ''} on $${tk.symbol}\n${status}. Traded on @gotondotfun`;
+    openXIntent(text, pageUrl.value);
   }
 
   return {

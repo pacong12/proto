@@ -1,6 +1,6 @@
 <template>
   <div
-    class="token-panel rounded-xl border border-border bg-muted/30 hover:border-foreground/25 transition cursor-pointer"
+    class="token-panel group/tp rounded-xl border border-border bg-muted/30 hover:border-[#e7239f]/40 hover:bg-muted/50 transition cursor-pointer"
     @click.stop="emit('navigateToToken', call.tokenAddress)"
   >
     <div class="flex items-center gap-3 p-3">
@@ -11,7 +11,7 @@
           :fallback-text="call.tokenSymbol || 'TOK'"
           :width="40"
           :height="40"
-          class="rounded-lg border border-border/70"
+          class="rounded-xl ring-1 ring-border transition-transform duration-300 group-hover/tp:scale-105"
         />
         <img
           :src="chain.icon"

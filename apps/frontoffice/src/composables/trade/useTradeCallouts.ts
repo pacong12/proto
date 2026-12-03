@@ -1,4 +1,5 @@
 import { getSessionHeaders } from '@/lib/session';
+import { clipWords, openXIntent } from '@/lib/share-x';
 import { ref, computed, watch } from 'vue';
 import { apiFetch } from '@/lib/api-client';
 import { withReferral } from '@/lib/referral';
@@ -119,13 +120,10 @@ export function useTradeCallouts(
 
         if (callShareToX.value && typeof window !== 'undefined') {
           const shareUrl = withReferral(window.location.href, account.value);
-          const tweetText = encodeURIComponent(
-            `I just called $${currentToken.value.symbol} at ${formatMarketCap(currentMarketData.value.marketCapUsd)} MC (Target: ${callTargetMcap.value}) on @gotondotfun!\n\n"${content.slice(0, 100)}"\n\n${shareUrl}`,
-          );
-          window.open(
-            `https://twitter.com/intent/tweet?text=${tweetText}`,
-            '_blank',
-            'noopener,noreferrer',
+          const target = callTargetMcap.value ? `, target ${callTargetMcap.value}` : '';
+          openXIntent(
+            `Calling $${currentToken.value.symbol} at ${formatMarketCap(currentMarketData.value.marketCapUsd)} market cap${target}.\n\n"${clipWords(content, 160)}"\n\nvia @gotondotfun`,
+            shareUrl,
           );
         }
 

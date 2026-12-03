@@ -2,9 +2,9 @@
 @import 'tailwindcss';
 
 :root {
-  --vp-c-brand-1: #E7239F;
-  --vp-c-brand-2: #D11B8D;
-  --vp-c-brand-3: #B8147A;
+  --vp-c-brand-1: #e7239f;
+  --vp-c-brand-2: #d11b8d;
+  --vp-c-brand-3: #b8147a;
   --vp-c-brand-soft: rgba(231, 35, 159, 0.14);
   --vp-font-family-base:
     'Poppins', ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
@@ -15,9 +15,9 @@
   --vp-c-bg: #09090b;
   --vp-c-bg-soft: #18181b;
   --vp-c-bg-alt: #121215;
-  --vp-c-brand-1: #E7239F;
-  --vp-c-brand-2: #F048B0;
-  --vp-c-brand-3: #F468BF;
+  --vp-c-brand-1: #e7239f;
+  --vp-c-brand-2: #f048b0;
+  --vp-c-brand-3: #f468bf;
   --vp-c-brand-soft: rgba(231, 35, 159, 0.16);
 }
 
@@ -42,4 +42,225 @@ body {
   display: flex;
   align-items: center;
   min-height: 24px;
+}
+
+/* Brand marks cannot be dragged, selected or long-pressed to save (Layout.vue also blocks the
+   context menu on them). */
+.VPNavBarTitle .logo,
+.VPImage {
+  -webkit-user-drag: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   MOTION
+   Page content rises in on every navigation, doc blocks reveal on scroll, cards carry a pointer
+   spotlight (Layout.vue sets --sx / --sy), and the home hero copy and features stagger in.
+   Everything stops under prefers-reduced-motion.
+   ========================================================================== */
+
+:root {
+  --goton-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Glass navbar */
+.VPNavBar:not(.home.top) .content-body,
+.VPNavBar:not(.home.top) .title {
+  backdrop-filter: saturate(160%) blur(12px);
+}
+
+/* Page enter */
+.VPContent.page-enter .VPDoc .content-container,
+.VPContent.page-enter .VPHome {
+  animation: goton-rise 0.6s var(--goton-ease) both;
+}
+
+/* Scroll reveal for doc blocks below the fold */
+.vp-doc .reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.7s var(--goton-ease),
+    transform 0.7s var(--goton-ease);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+.vp-doc .reveal.revealed {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero copy staggers in */
+.VPHero .name,
+.VPHero .text,
+.VPHero .tagline,
+.VPHero .actions {
+  animation: goton-rise 0.8s var(--goton-ease) both;
+}
+.VPHero .text {
+  animation-delay: 80ms;
+}
+.VPHero .tagline {
+  animation-delay: 160ms;
+}
+.VPHero .actions {
+  animation-delay: 240ms;
+}
+.VPHero .name .clip {
+  background: linear-gradient(100deg, #e7239f, #c084fc, #e7239f);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  animation: goton-shimmer 6s linear infinite;
+}
+.VPHero .VPButton {
+  transition:
+    transform 0.2s var(--goton-ease),
+    box-shadow 0.25s,
+    background-color 0.25s,
+    border-color 0.25s;
+}
+.VPHero .VPButton:hover {
+  transform: translateY(-2px);
+}
+.VPHero .VPButton.brand:hover {
+  box-shadow: 0 10px 30px -10px rgba(231, 35, 159, 0.7);
+}
+.VPHero .VPButton:active {
+  transform: scale(0.97);
+}
+
+/* Feature cards: stagger in, lift, and a spotlight under the pointer */
+.VPFeatures .item {
+  animation: goton-rise 0.7s var(--goton-ease) both;
+}
+.VPFeatures .item:nth-child(1) {
+  animation-delay: 320ms;
+}
+.VPFeatures .item:nth-child(2) {
+  animation-delay: 380ms;
+}
+.VPFeatures .item:nth-child(3) {
+  animation-delay: 440ms;
+}
+.VPFeatures .item:nth-child(4) {
+  animation-delay: 500ms;
+}
+.VPFeatures .item:nth-child(5) {
+  animation-delay: 560ms;
+}
+.VPFeatures .item:nth-child(6) {
+  animation-delay: 620ms;
+}
+.VPFeature {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.3s var(--goton-ease),
+    border-color 0.25s,
+    box-shadow 0.3s;
+}
+.VPFeature::before,
+.vp-doc .custom-block::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s;
+  background: radial-gradient(
+    360px circle at var(--sx, 50%) var(--sy, 50%),
+    rgba(231, 35, 159, 0.14),
+    transparent 60%
+  );
+}
+.VPFeature:hover::before,
+.vp-doc .custom-block:hover::before {
+  opacity: 1;
+}
+.VPFeature:hover {
+  transform: translateY(-4px);
+  border-color: rgba(231, 35, 159, 0.45);
+  box-shadow: 0 18px 40px -24px rgba(231, 35, 159, 0.55);
+}
+.VPFeature .icon {
+  transition:
+    transform 0.4s var(--goton-ease),
+    background-color 0.25s;
+}
+.VPFeature:hover .icon {
+  transform: rotate(-8deg) scale(1.08);
+  background-color: var(--vp-c-brand-soft);
+}
+.vp-doc .custom-block {
+  position: relative;
+  overflow: hidden;
+}
+
+/* Sidebar and outline: links slide a little, the active one is marked by a bar */
+.VPSidebarItem .link,
+.VPDocOutlineItem .outline-link {
+  transition:
+    color 0.2s,
+    transform 0.25s var(--goton-ease);
+}
+.VPSidebarItem .link:hover,
+.VPDocOutlineItem .outline-link:hover {
+  transform: translateX(3px);
+}
+.VPSidebarItem.is-active > .item > .indicator {
+  background-color: var(--vp-c-brand-1);
+  transition: background-color 0.3s;
+}
+
+/* Doc links get an underline that draws in */
+.vp-doc a:not(.header-anchor) {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  transition: background-size 0.3s var(--goton-ease);
+}
+.vp-doc a:not(.header-anchor):hover {
+  background-size: 100% 1px;
+}
+
+/* Tables: rows highlight under the pointer */
+.vp-doc tr {
+  transition: background-color 0.2s;
+}
+.vp-doc tbody tr:hover {
+  background-color: var(--vp-c-brand-soft);
+}
+
+@keyframes goton-rise {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes goton-shimmer {
+  to {
+    background-position: 200% center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+  .vp-doc .reveal {
+    opacity: 1;
+    transform: none;
+  }
 }

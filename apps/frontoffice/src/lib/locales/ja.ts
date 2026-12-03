@@ -48,6 +48,9 @@ const messages: Record<string, string> = {
   alertPushEnabled: 'ブラウザ通知を有効にしました',
   alertPushDisabled: 'ブラウザ通知を無効にしました',
   alertPushFailed: '通知を有効にできませんでした',
+  alertPushDenied:
+    'このサイトの通知はブロックされています。ブラウザの設定で許可してから、もう一度お試しください。',
+  alertPushUnavailable: '現在、ブラウザ通知は利用できません。',
   alertPriceWord: '価格',
   alertMcapWord: '時価総額',
   alertTriggeredDesc: 'アラートが発動しました',

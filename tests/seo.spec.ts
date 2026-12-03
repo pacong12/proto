@@ -147,7 +147,7 @@ describe('seo applyMeta', () => {
 
 describe('seo appRoute', () => {
   it('mirrors the app router: redirects, token pages, pages and 404s', () => {
-    expect(appRoute('/')).toEqual({ kind: 'redirect', to: '/launchpad' });
+    expect(appRoute('/')).toEqual({ kind: 'page' });
     expect(appRoute('/trade/')).toEqual({ kind: 'redirect', to: '/launchpad' });
     expect(appRoute(`/launchpad/${TOKEN}`)).toEqual({ kind: 'token', address: TOKEN });
     expect(appRoute('/token/not-an-address').kind).toBe('not-found');
@@ -193,7 +193,7 @@ describe('seo appRoute', () => {
     const started = performance.now();
     expect(appRoute(`/memestock${'/'.repeat(100_000)}`).kind).toBe('page');
     expect(pageMeta(ORIGIN, `/feed${'/'.repeat(100_000)}`).canonical).toBe(`${ORIGIN}/feed`);
-    expect(appRoute('/'.repeat(100_000))).toEqual({ kind: 'redirect', to: '/launchpad' });
+    expect(appRoute('/'.repeat(100_000))).toEqual({ kind: 'page' });
     expect(performance.now() - started).toBeLessThan(200);
   });
 });
@@ -312,7 +312,7 @@ describe('seo buildSitemap', () => {
       ],
       new Date('2026-10-23T00:00:00Z'),
     );
-    expect(xml).not.toContain(`<loc>${ORIGIN}/</loc>`);
+    expect(xml).toContain(`<loc>${ORIGIN}/</loc>`);
     expect(xml).toContain(`<loc>${ORIGIN}/launchpad</loc>`);
     expect(xml).toContain(`<loc>${ORIGIN}/memestock</loc>`);
     expect(xml.match(/\/token\//g)).toHaveLength(1);
@@ -504,13 +504,21 @@ describe('edge worker SEO', () => {
     expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it('redirects / and /trade to /launchpad like the app router', async () => {
-    for (const path of ['/', '/trade', '/?ref=x']) {
+  it('redirects /trade to /launchpad like the app router', async () => {
+    for (const path of ['/trade', '/trade?ref=x']) {
       const res = await worker.fetch(new Request(`${ORIGIN}${path}`), env());
       expect(res.status, path).toBe(301);
       expect(res.headers.get('location'), path).toBe(
         `${ORIGIN}/launchpad${path.includes('?') ? '?ref=x' : ''}`,
       );
+    }
+  });
+
+  it('serves / as the landing page instead of redirecting it', async () => {
+    for (const path of ['/', '/?ref=x']) {
+      const res = await worker.fetch(new Request(`${ORIGIN}${path}`), env());
+      expect(res.status, path).toBe(200);
+      expect(res.headers.get('location'), path).toBeNull();
     }
   });
 

@@ -3,11 +3,11 @@
     class="min-h-screen bg-background text-foreground flex flex-col font-sans selection:bg-foreground selection:text-background"
   >
     <MaintenanceBanner />
-    <AppNavbar @open-search="searchOpen = true" />
+    <AppNavbar v-if="!isLandingRoute" @open-search="searchOpen = true" />
 
     <main
       :class="
-        isTradeRoute
+        isTradeRoute || isLandingRoute
           ? 'flex-1 w-full min-h-[100dvh]'
           : 'flex-1 max-w-7xl w-full mx-auto px-4 py-6 sm:py-8 min-h-[100dvh]'
       "
@@ -161,6 +161,7 @@
           </a>
         </div>
       </div>
+      <FooterWordmark class="max-w-7xl mx-auto mt-10 -mb-10 sm:-mb-12" />
     </footer>
 
     <!-- Global Overlays -->
@@ -184,6 +185,7 @@ import { ExternalLink, BookOpen } from 'lucide-vue-next';
 import { useI18n } from '@/lib/i18n';
 import { legalUrl, resolveDocsUrl } from '@/lib/site';
 import AppNavbar from './components/AppNavbar.vue';
+import FooterWordmark from './components/fx/FooterWordmark.vue';
 import MaintenanceBanner from './components/MaintenanceBanner.vue';
 import { Toaster } from '@/components/ui/sonner';
 import { ConfettiOverlay, ParticleShape } from '@/components/motion';
@@ -219,6 +221,9 @@ const userProfileUrl = computed(() => {
 });
 
 // Trade page uses full-width terminal layout — no outer max-width / padding
+// The landing page has its own header and full-bleed sections.
+const isLandingRoute = computed(() => route.name === 'landing');
+
 const isTradeRoute = computed(
   () => route.name === 'trade' || route.path.startsWith('/launchpad/0x'),
 );

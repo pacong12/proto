@@ -4,6 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import fs from 'node:fs';
 import path from 'node:path';
 import { renderSiteUrls, resolveSiteUrls } from '../../../packages/shared-types/src/constants/site';
+import { CHAINS } from '../../../packages/shared-types/src/chains/registry';
 
 // Same source as the frontoffice: VITE_APP_URL / VITE_DOCS_URL (repo .env or build env),
 // defaulting to goton.fun / docs.goton.fun. Markdown, frontmatter and the static files listed in
@@ -11,6 +12,11 @@ import { renderSiteUrls, resolveSiteUrls } from '../../../packages/shared-types/
 const env = loadEnv('production', path.resolve(__dirname, '../../..'), 'VITE_');
 const SITE = resolveSiteUrls({ appUrl: env.VITE_APP_URL, docsUrl: env.VITE_DOCS_URL });
 const SITE_URL_FILES = ['robots.txt', 'llms.txt', 'opengraph-docs.svg', '.well-known/security.txt'];
+
+/** The enabled networks that have a mark in public/chains, for the coins on the home hero. */
+const NETWORKS = CHAINS.filter((net) =>
+  fs.existsSync(path.resolve(__dirname, `../src/public/chains/${net.slug}.svg`)),
+).map((net) => ({ name: net.name, slug: net.slug, chainId: net.chainId }));
 
 const TRANSLATED_LOCALES = ['id', 'zh', 'ja', 'ko', 'es', 'ru', 'ar', 'fr', 'de', 'pt'];
 
@@ -347,6 +353,9 @@ export default defineConfig({
     ],
   ],
   vite: {
+    define: {
+      __GOTON_NETWORKS__: JSON.stringify(NETWORKS),
+    },
     resolve: {
       alias: {
         '@': path.resolve(__dirname, '../src'),
@@ -417,7 +426,6 @@ export default defineConfig({
               { text: 'Verified Smart Contracts', link: '/integration/contracts' },
               { text: 'Public API', link: '/integration/api' },
               { text: 'For AI Agents', link: '/integration/agents' },
-              { text: 'DEX & Aggregator Listing', link: '/integration/listing-submission' },
             ],
           },
           {
@@ -496,7 +504,6 @@ export default defineConfig({
               { text: 'Kontrak Pintar Terverifikasi', link: '/id/integration/contracts' },
               { text: 'Public API', link: '/id/integration/api' },
               { text: 'Untuk AI Agent', link: '/id/integration/agents' },
-              { text: 'Listing DEX & Agregator', link: '/id/integration/listing-submission' },
             ],
           },
           {
@@ -575,7 +582,6 @@ export default defineConfig({
               { text: '已验证智能合约', link: '/zh/integration/contracts' },
               { text: '公开 API', link: '/zh/integration/api' },
               { text: 'AI 代理', link: '/zh/integration/agents' },
-              { text: 'DEX 与聚合器上架', link: '/zh/integration/listing-submission' },
             ],
           },
           {
@@ -657,7 +663,6 @@ export default defineConfig({
               { text: 'Contratos Verificados', link: '/integration/contracts' },
               { text: 'API Pública', link: '/integration/api' },
               { text: 'Para Agentes IA', link: '/integration/agents' },
-              { text: 'Listado en DEX', link: '/integration/listing-submission' },
             ],
           },
         ],
@@ -730,7 +735,6 @@ export default defineConfig({
               { text: '検証済みスマートコントラクト', link: '/integration/contracts' },
               { text: '公開 API', link: '/integration/api' },
               { text: 'AI エージェント向け', link: '/integration/agents' },
-              { text: 'DEX 掲載', link: '/integration/listing-submission' },
             ],
           },
         ],
@@ -800,7 +804,6 @@ export default defineConfig({
               { text: '검증된 스마트 컨트랙트', link: '/integration/contracts' },
               { text: '공개 API', link: '/integration/api' },
               { text: 'AI 에이전트용', link: '/integration/agents' },
-              { text: 'DEX 상장', link: '/integration/listing-submission' },
             ],
           },
         ],
@@ -870,7 +873,6 @@ export default defineConfig({
               { text: 'Проверенные контракты', link: '/integration/contracts' },
               { text: 'Публичный API', link: '/integration/api' },
               { text: 'Для ИИ-агентов', link: '/integration/agents' },
-              { text: 'Листинг на DEX', link: '/integration/listing-submission' },
             ],
           },
         ],
@@ -941,7 +943,6 @@ export default defineConfig({
               { text: 'العقود الذكية المُتحقَّق منها', link: '/integration/contracts' },
               { text: 'واجهة برمجة التطبيقات العامة', link: '/integration/api' },
               { text: 'لوكلاء الذكاء الاصطناعي', link: '/integration/agents' },
-              { text: 'الإدراج على منصات DEX', link: '/integration/listing-submission' },
             ],
           },
         ],
@@ -1014,7 +1015,6 @@ export default defineConfig({
               { text: 'Contrats Vérifiés', link: '/integration/contracts' },
               { text: 'API Publique', link: '/integration/api' },
               { text: 'Pour les Agents IA', link: '/integration/agents' },
-              { text: 'Référencement DEX', link: '/integration/listing-submission' },
             ],
           },
         ],
@@ -1087,7 +1087,6 @@ export default defineConfig({
               { text: 'Verifizierte Verträge', link: '/integration/contracts' },
               { text: 'Public API', link: '/integration/api' },
               { text: 'Für KI-Agenten', link: '/integration/agents' },
-              { text: 'DEX-Listing', link: '/integration/listing-submission' },
             ],
           },
         ],
@@ -1160,7 +1159,6 @@ export default defineConfig({
               { text: 'Contratos Verificados', link: '/integration/contracts' },
               { text: 'API Pública', link: '/integration/api' },
               { text: 'Para Agentes de IA', link: '/integration/agents' },
-              { text: 'Listagem em DEX', link: '/integration/listing-submission' },
             ],
           },
         ],
@@ -1192,10 +1190,7 @@ export default defineConfig({
       level: [2, 3],
       label: 'On this page',
     },
-    socialLinks: [
-      { icon: 'x', link: 'https://x.com/gotondotfun' },
-      { icon: 'github', link: 'https://github.com/pacong12/proto' },
-    ],
+    socialLinks: [{ icon: 'x', link: 'https://x.com/gotondotfun' }],
     footer: {
       message: 'Released under the MIT License.',
       copyright:

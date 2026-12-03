@@ -48,6 +48,8 @@ const messages: Record<string, string> = {
   alertPushEnabled: 'تم تفعيل إشعارات المتصفح',
   alertPushDisabled: 'تم إيقاف إشعارات المتصفح',
   alertPushFailed: 'تعذّر تفعيل الإشعارات',
+  alertPushDenied: 'الإشعارات محظورة لهذا الموقع. اسمح بها في إعدادات المتصفح ثم حاول مرة أخرى.',
+  alertPushUnavailable: 'إشعارات المتصفح غير متاحة حاليًا.',
   alertPriceWord: 'السعر',
   alertMcapWord: 'القيمة السوقية',
   alertTriggeredDesc: 'تم تفعيل تنبيهك',

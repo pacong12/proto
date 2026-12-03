@@ -2,7 +2,7 @@
   <Card>
     <CardHeader class="flex-row items-center justify-between space-y-0 p-4 pb-2">
       <CardTitle class="text-sm flex items-center gap-1.5">
-        <Trophy class="w-4 h-4 text-muted-foreground" />
+        <Trophy class="w-4 h-4 text-amber-500" />
         {{ t('topCallers') }}
       </CardTitle>
       <span class="text-xs text-muted-foreground">{{ t('profitSinceCall') }}</span>
@@ -18,7 +18,7 @@
           class="flex items-center gap-2.5 p-2 rounded-xl hover:bg-muted/50 transition cursor-pointer"
           @click="emit('selectCaller', caller.address)"
         >
-          <span class="rank" :class="idx < 3 ? 'rank-top' : ''">{{ idx + 1 }}</span>
+          <span class="rank" :class="idx < 3 ? `rank-${idx + 1}` : ''">{{ idx + 1 }}</span>
           <Jazzicon :address="caller.address" :size="26" class="rounded-full shrink-0" />
           <div class="min-w-0 flex-1 leading-tight">
             <span class="block text-xs font-bold text-foreground truncate">
@@ -72,7 +72,13 @@ const { t } = useI18n();
   flex-shrink: 0;
 }
 
-.rank-top {
-  color: var(--foreground);
+.rank-1 {
+  color: #f59e0b;
+}
+.rank-2 {
+  color: #94a3b8;
+}
+.rank-3 {
+  color: #f97316;
 }
 </style>

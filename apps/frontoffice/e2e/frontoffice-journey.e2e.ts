@@ -10,8 +10,8 @@ test.describe('Goton Frontoffice User Journeys', () => {
   });
 
   test('User can navigate between Explore, Create Token, and Analytics', async ({ page }) => {
-    // 1. Visit Explore / Landing Page
-    await page.goto('/');
+    // 1. Visit Explore (the app shell; / is the landing page, without the app header)
+    await page.goto('/launchpad');
     await expect(page).toHaveTitle(/goton/i);
 
     // Verify brand logo and navigation
@@ -33,8 +33,18 @@ test.describe('Goton Frontoffice User Journeys', () => {
     }
   });
 
-  test('Wallet Modal opens, displays connection options, and closes with ESC', async ({ page }) => {
+  test('The landing page at / leads into the launchpad', async ({ page }) => {
     await page.goto('/');
+    await expect(page).toHaveURL(/\/$/);
+    await expect(page).toHaveTitle(/goton/i);
+
+    await page.locator('a[href="/launchpad"]').first().click();
+    await expect(page).toHaveURL(/\/launchpad$/);
+    await expect(page.locator('header').getByText('goton', { exact: true })).toBeVisible();
+  });
+
+  test('Wallet Modal opens, displays connection options, and closes with ESC', async ({ page }) => {
+    await page.goto('/launchpad');
 
     // Locate Connect Wallet trigger button
     const connectButton = page.getByRole('button', { name: /connect wallet/i });
@@ -51,7 +61,7 @@ test.describe('Goton Frontoffice User Journeys', () => {
   });
 
   test('Search Dialog triggers with shortcut and filters tokens', async ({ page }) => {
-    await page.goto('/');
+    await page.goto('/launchpad');
 
     // Press Cmd+K or Ctrl+K
     await page.keyboard.press('Control+K');
@@ -70,7 +80,7 @@ test.describe('Goton Frontoffice User Journeys', () => {
   }) => {
     // Set viewport to standard mobile width (iPhone SE 375x667)
     await page.setViewportSize({ width: 375, height: 667 });
-    await page.goto('/');
+    await page.goto('/launchpad');
 
     // Verify brand logo
     const brand = page.locator('header').getByText('goton', { exact: true });

@@ -1,8 +1,11 @@
 <template>
-  <div class="max-w-6xl mx-auto space-y-4 font-sans">
+  <div class="max-w-6xl mx-auto space-y-6 font-sans">
     <header class="space-y-1">
       <h1 class="text-display font-extrabold tracking-tight text-foreground">Feed</h1>
-      <p class="text-sm text-muted-foreground">
+      <p class="text-sm text-muted-foreground flex items-center gap-2">
+        <span class="relative flex h-2 w-2" aria-hidden="true">
+          <span class="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+        </span>
         Calls from holders, each checked on-chain when it was posted.
       </p>
     </header>
@@ -23,12 +26,24 @@
         <FeedComposer @posted="onCalloutPosted" @navigate-to-token="navigateToToken" />
 
         <!-- 3. Hybrid Timeline Cards (Card-based with X / Twitter conversation mechanics) -->
-        <div
-          v-if="loading && callouts.length === 0"
-          class="py-20 text-center text-muted-foreground"
-        >
-          <Loader2 class="w-7 h-7 animate-spin mx-auto mb-3 text-muted-foreground" />
-          <p class="text-sm">Loading community alpha...</p>
+        <!-- Loading: post-shaped placeholders, so the list does not jump when calls arrive -->
+        <div v-if="loading && callouts.length === 0" class="space-y-3.5" aria-hidden="true">
+          <div
+            v-for="n in 3"
+            :key="n"
+            class="rounded-2xl border border-border bg-card p-4 space-y-3"
+          >
+            <div class="flex items-center gap-3">
+              <Skeleton class="h-10 w-10 rounded-full" />
+              <div class="space-y-1.5 flex-1">
+                <Skeleton class="h-3.5 w-32" />
+                <Skeleton class="h-3 w-48" />
+              </div>
+            </div>
+            <Skeleton class="h-4 w-full" />
+            <Skeleton class="h-4 w-2/3" />
+            <Skeleton class="h-16 w-full rounded-xl" />
+          </div>
         </div>
 
         <Empty
@@ -42,25 +57,43 @@
           </template>
         </Empty>
 
-        <div v-else class="space-y-3.5">
-          <!-- The Hybrid Post Card Component -->
-          <FeedCalloutCard
-            v-for="call in paginatedCallouts"
+        <!-- Posts rise in as they scroll into view; a new call slides in on top and pushes the rest down. -->
+        <AnimatePresence v-else as="div" class="space-y-3.5" mode="popLayout">
+          <motion.div
+            v-for="(call, index) in paginatedCallouts"
             :key="call.id"
-            :call="call"
-            :all-tokens="allTokens"
-            :is-pinned="isPinned"
-            @navigate-to-caller="navigateToCaller"
-            @navigate-to-token="navigateToToken"
-            @open-thread="openThreadModal"
-            @open-quote="openQuoteModal"
-            @open-share="openShareModal"
-            @toggle-like="handleLike"
-            @toggle-repost="handleRepost"
-            @toggle-pin="togglePin"
-            @open-image="openImage"
-          />
-        </div>
+            layout
+            :initial="{ opacity: 0, y: 16 }"
+            :while-in-view="{
+              opacity: 1,
+              y: 0,
+              transition: {
+                type: 'spring',
+                stiffness: 300,
+                damping: 28,
+                delay: Math.min(index, 5) * 0.04,
+              },
+            }"
+            :in-view-options="{ once: true, amount: 0.05, margin: '0px 0px -40px 0px' }"
+            :exit="{ opacity: 0, scale: 0.98 }"
+            :transition="{ type: 'spring', stiffness: 380, damping: 32 }"
+          >
+            <FeedCalloutCard
+              :call="call"
+              :all-tokens="allTokens"
+              :is-pinned="isPinned"
+              @navigate-to-caller="navigateToCaller"
+              @navigate-to-token="navigateToToken"
+              @open-thread="openThreadModal"
+              @open-quote="openQuoteModal"
+              @open-share="openShareModal"
+              @toggle-like="handleLike"
+              @toggle-repost="handleRepost"
+              @toggle-pin="togglePin"
+              @open-image="openImage"
+            />
+          </motion.div>
+        </AnimatePresence>
 
         <!-- Pagination -->
         <div v-if="networkCallouts.length > pageSize" class="flex justify-center p-3">
@@ -74,7 +107,7 @@
       </div>
 
       <!-- RIGHT: Hybrid Alpha Radar & Trending Movers Component -->
-      <div class="space-y-4 lg:sticky lg:top-20">
+      <div class="space-y-4 lg:sticky lg:top-24">
         <FeedSidebar
           v-model:search-query="searchQuery"
           :hot-tokens="hotTokens"
@@ -123,7 +156,9 @@ import { useTokenStore } from '@/composables/useTokenStore';
 import { usePinnedTokens } from '@/composables/usePinnedTokens';
 import { calloutNetwork, useFeed, type FeedFilterType } from '@/composables/useFeed';
 import { useFollows } from '@/composables/useFollows';
-import { Loader2, Megaphone } from 'lucide-vue-next';
+import { AnimatePresence, motion } from 'motion-v';
+import { Megaphone } from 'lucide-vue-next';
+import { Skeleton } from '@/components/ui/skeleton';
 import { Empty } from '@/components/ui/empty';
 import { Pagination } from '@/components/ui/pagination';
 import ShareModal from './ShareModal.vue';
