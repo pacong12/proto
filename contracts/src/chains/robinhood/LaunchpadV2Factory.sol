@@ -242,7 +242,7 @@ contract LaunchpadV2Factory is EmergencyPause {
      *         and reverts without an initial buy to lock. A separate function, so launchTokenV2 and
      *         launchTokenV2WithConfig keep their selectors and existing callers never reach the vault.
      */
-    // slither-disable-next-line unused-return (the schedule id is not needed; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (the schedule id is not needed)
     function launchTokenV2WithVesting(
         string memory name,
         string memory symbol,
@@ -379,7 +379,7 @@ contract LaunchpadV2Factory is EmergencyPause {
      * @dev Not pausable: a graduated curve no longer accepts sells, so graduating is its holders'
      *      only exit, and a pause must never trap them until emergencyWithdrawFromCurve opens.
      */
-    // slither-disable-next-line reentrancy-no-eth (guarded by nonReentrant / onlyPoolManager / trusted caller; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line reentrancy-no-eth (guarded by nonReentrant / onlyPoolManager / trusted caller)
     function graduate(address tokenAddress) external nonReentrant returns (bytes32 poolId, address splitter) {
         V2Launch storage launch = launches[tokenAddress];
         if (launch.curve == address(0)) revert UnknownToken();

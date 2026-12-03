@@ -77,7 +77,7 @@ contract GotonTeamSplitter {
     }
 
     /// @notice Pays `payee` its due share of `asset` (address(0) for native). Callable by anyone.
-    // slither-disable-next-line incorrect-equality (nothing due is exactly zero; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line incorrect-equality (nothing due is exactly zero)
     function release(address asset, address payee) public nonReentrant returns (uint256 amount) {
         if (shareBps[payee] == 0) revert NotPayee();
         amount = releasable(asset, payee);
@@ -100,7 +100,7 @@ contract GotonTeamSplitter {
         return asset == NATIVE ? address(this).balance : IERC20TS(asset).balanceOf(address(this));
     }
 
-    // slither-disable-next-line arbitrary-send-eth (`to` is always a payee fixed at construction; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line arbitrary-send-eth (`to` is always a payee fixed at construction)
     function _send(address asset, address to, uint256 amount) private {
         if (asset == NATIVE) {
             (bool ok,) = to.call{value: amount}("");

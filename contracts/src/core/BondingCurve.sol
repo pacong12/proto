@@ -185,7 +185,7 @@ contract BondingCurve {
     /**
      * @notice ETH out and platform fee for a given token input.
      */
-    // slither-disable-next-line unused-return (unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (unused tuple fields)
     function getAmountOutSell(uint256 tokenIn) public view returns (uint256 ethOut, uint256 feeEth) {
         (, uint16 sellTaxBps,) = token.taxConfig();
         uint256 netTokenIn = sellTaxBps > 0 ? (tokenIn * (BPS - sellTaxBps)) / BPS : tokenIn;
@@ -210,7 +210,7 @@ contract BondingCurve {
      * @dev A trade writes the oracle before it moves the price, so a price pushed in this block has
      *      no weight yet. Reverts until the curve has a full ORACLE_PERIOD of history.
      */
-    // slither-disable-next-line incorrect-equality (exact zero checks; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line incorrect-equality (exact zero checks)
     function consultPriceX36() external view returns (uint256 twapX36, uint32 window) {
         Oracle memory o = oracle;
         if (o.olderTimestamp == 0) revert OracleNotReady();
@@ -221,7 +221,7 @@ contract BondingCurve {
     }
 
     /// @dev Accumulates the spot price that prevailed since the last trade (read before this trade moves it).
-    // slither-disable-next-line incorrect-equality (same-block check; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line incorrect-equality (same-block check)
     function _writeOracle() private {
         Oracle storage o = oracle;
         uint32 nowTs = uint32(block.timestamp);
@@ -250,7 +250,7 @@ contract BondingCurve {
     /**
      * @notice Buy tokens from the bonding curve for a specified recipient.
      */
-    // slither-disable-next-line incorrect-equality (exact zero / same-block / sold-out checks; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line incorrect-equality (exact zero / same-block / sold-out checks)
     function buyFor(address recipient, uint256 minTokensOut) public payable nonReentrant returns (uint256 tokensOut) {
         if (graduated) revert AlreadyGraduated();
         // DR-01: the factory's circuit breaker stops new buys; sells are never paused.
@@ -337,7 +337,7 @@ contract BondingCurve {
      *      transferFrom, violating CEI. The nonReentrant guard provides a defence-
      *      in-depth layer but CEI is the primary protection.
      */
-    // slither-disable-next-line unused-return (unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (unused tuple fields)
     function sell(uint256 tokenIn, uint256 minEthOut) external nonReentrant returns (uint256 ethOut) {
         if (graduated) revert AlreadyGraduated();
         if (tokenIn == 0) revert InvalidAmount();

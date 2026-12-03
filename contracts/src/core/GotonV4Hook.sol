@@ -241,7 +241,7 @@ contract GotonV4Hook is IUnlockCallback {
     }
 
     /// @dev Taxes the quote leg when it is the unspecified side (exact-in sell, exact-out buy), then checks graduation.
-    // slither-disable-next-line reentrancy-no-eth,unused-return (guarded by nonReentrant / onlyPoolManager / trusted caller; unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line reentrancy-no-eth,unused-return (guarded by nonReentrant / onlyPoolManager / trusted caller; unused tuple fields)
     function afterSwap(address sender, PoolKey calldata key, SwapParams calldata params, int256 delta, bytes calldata)
         external
         onlyPoolManager
@@ -280,7 +280,7 @@ contract GotonV4Hook is IUnlockCallback {
      *         burn, creator, liquidity). Callable by anyone; keepers call it with collectFees.
      * @return amount Quote paid out.
      */
-    // slither-disable-next-line incorrect-equality,unused-return (exact zero check; unlock returns nothing used; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line incorrect-equality,unused-return (exact zero check; unlock returns nothing used)
     function flushTaxes(bytes32 poolId) external returns (uint256 amount) {
         PoolConfig storage cfg = pools[poolId];
         amount = pendingTax[poolId];
@@ -311,7 +311,7 @@ contract GotonV4Hook is IUnlockCallback {
      *         longer. With no swap in the period it is the current tick: the price has not moved.
      * @dev Reverts until the pool's first swap is ORACLE_PERIOD old.
      */
-    // slither-disable-next-line incorrect-equality,unused-return (exact zero checks; unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line incorrect-equality,unused-return (exact zero checks; unused tuple fields)
     function consultTick(bytes32 poolId) external view returns (int24 twapTick, uint32 window) {
         Oracle memory o = oracles[poolId];
         uint32 nowTs = uint32(block.timestamp);
@@ -334,7 +334,7 @@ contract GotonV4Hook is IUnlockCallback {
      * @dev The accumulator at `target`, or at the latest point before it that is known exactly (at
      *      most SNAPSHOT_SPACING earlier). Snapshots are in time order in the ring; binary search.
      */
-    // slither-disable-next-line weak-prng (ring buffer index, not randomness; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line weak-prng (ring buffer index, not randomness)
     function _cumulativeAt(bytes32 poolId, Oracle memory o, uint32 target)
         private
         view
@@ -371,8 +371,8 @@ contract GotonV4Hook is IUnlockCallback {
 
     /// @dev Accumulates the tick that prevailed since the last swap (read before this swap moves
     ///      it) and, at most once per SNAPSHOT_SPACING, records a snapshot.
-    // slither-disable-next-line incorrect-equality,unused-return (exact zero / same-block checks; unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
-    // slither-disable-next-line weak-prng,incorrect-equality,unused-return (ring index; one write per block; tuple field; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line incorrect-equality,unused-return (exact zero / same-block checks; unused tuple fields)
+    // slither-disable-next-line weak-prng,incorrect-equality,unused-return (ring index; one write per block; tuple field)
     function _writeOracle(bytes32 id) private {
         Oracle storage o = oracles[id];
         uint32 nowTs = uint32(block.timestamp);
