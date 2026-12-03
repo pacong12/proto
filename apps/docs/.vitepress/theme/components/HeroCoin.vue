@@ -221,6 +221,8 @@ onUnmounted(() => window.removeEventListener('pointermove', onMove));
   position: absolute;
   left: 50%;
   top: 0;
+  /* Float the coin above the orbit plane so the ring passes under it, not through it. */
+  --lift: 42px;
   width: 72px;
   height: 72px;
   margin-left: -36px;
@@ -282,10 +284,10 @@ onUnmounted(() => window.removeEventListener('pointermove', onMove));
 }
 @keyframes upright {
   from {
-    transform: rotateZ(0deg) rotateX(-58deg) rotateZ(10deg);
+    transform: translateZ(var(--lift)) rotateZ(0deg) rotateX(-58deg) rotateZ(10deg);
   }
   to {
-    transform: rotateZ(-360deg) rotateX(-58deg) rotateZ(10deg);
+    transform: translateZ(var(--lift)) rotateZ(-360deg) rotateX(-58deg) rotateZ(10deg);
   }
 }
 @keyframes wobble {
@@ -350,6 +352,7 @@ onUnmounted(() => window.removeEventListener('pointermove', onMove));
     width: 110px;
   }
   .mini-coin {
+    --lift: 28px;
     width: 48px;
     height: 48px;
     margin-left: -24px;
