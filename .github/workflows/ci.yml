@@ -46,6 +46,9 @@ jobs:
         run: bun run test
 
       - name: Smart Contract Tests (Foundry)
+        # Elysium's fork tests (fresh and live deployment) skip without an RPC; the public one is enough.
+        env:
+          ELYSIUM_RPC_URL: https://rpc.elysium.kinetiq.xyz
         run: bun run test:contracts
 
       - name: Production Builds
