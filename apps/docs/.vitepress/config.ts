@@ -1190,9 +1190,7 @@ export default defineConfig({
       level: [2, 3],
       label: 'On this page',
     },
-    socialLinks: [
-      { icon: 'x', link: 'https://x.com/gotondotfun' },
-    ],
+    socialLinks: [{ icon: 'x', link: 'https://x.com/gotondotfun' }],
     footer: {
       message: 'Released under the MIT License.',
       copyright:
