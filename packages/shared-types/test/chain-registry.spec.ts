@@ -6,6 +6,7 @@ import {
   CHAINS,
   ELYSIUM_NETWORK,
   NATIVE_CURRENCY,
+  UNDEPLOYED,
   isChainEnabled,
   poolQuoteOf,
   quoteIconOf,
@@ -77,9 +78,9 @@ describe('chain registry', () => {
 
 describe('enabling networks', () => {
   it('serves only networks whose launch factory is deployed by default', () => {
-    // No Elysium factory is configured in tests: it stays out of CHAINS.
-    expect(isChainEnabled(ELYSIUM_NETWORK, '')).toBe(false);
-    expect(CHAINS).not.toContain(ELYSIUM_NETWORK);
+    // Elysium mainnet ships with its deployed factory, so it is served like Arc.
+    expect(isChainEnabled(ELYSIUM_NETWORK, '')).toBe(true);
+    expect(CHAINS).toContain(ELYSIUM_NETWORK);
     expect(isChainEnabled(ARC_NETWORK, '')).toBe(true);
     expect(CHAINS).toEqual(ALL_CHAINS.filter((net) => isChainEnabled(net)));
   });
@@ -100,14 +101,16 @@ describe('elysium in-pool v4 network', () => {
   });
 
   it('builds a pool key with native HYPE as currency0 once the hook is set', () => {
-    const hook = '0x00000000000000000000000000000000000020cc' as const;
     const token = '0x1111111111111111111111111111111111111111' as const;
-    const net = { ...ELYSIUM_NETWORK, contracts: { ...ELYSIUM_NETWORK.contracts, memeHook: hook } };
-    expect(protoV4PoolKeyFor(ELYSIUM_NETWORK, token)).toBeNull();
-    expect(protoV4PoolKeyFor(net, token)).toMatchObject({
+    const unset = {
+      ...ELYSIUM_NETWORK,
+      contracts: { ...ELYSIUM_NETWORK.contracts, memeHook: UNDEPLOYED },
+    };
+    expect(protoV4PoolKeyFor(unset, token)).toBeNull();
+    expect(protoV4PoolKeyFor(ELYSIUM_NETWORK, token)).toMatchObject({
       currency0: NATIVE_CURRENCY,
       currency1: token,
-      hooks: hook,
+      hooks: ELYSIUM_NETWORK.contracts.memeHook,
     });
   });
 });

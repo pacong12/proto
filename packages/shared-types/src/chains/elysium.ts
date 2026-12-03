@@ -19,8 +19,22 @@ const ELYSIUM_INITIAL_SQRT_PRICE_X96 = 456753369703717676765742555242947n;
 const ELYSIUM_BOND_SQRT_PRICE_X96 = 107148536988744448651341054798595n;
 const ELYSIUM_GRADUATION_TARGET_WEI = 98_171_817_024_662_821_595n;
 
-/** Optional contract address from the environment; UNDEPLOYED until it is set. */
-const envAddress = (key: string) => getEnv(key, UNDEPLOYED) as `0x${string}`;
+/**
+ * Goton's mainnet deployment (contracts/script/elysium/DeployElysium.s.sol). Testnet has no
+ * defaults: its addresses come from the environment, and the network stays disabled without them.
+ */
+const ELYSIUM_MAINNET = {
+  ELYSIUM_V4_FACTORY_ADDRESS: '0x7BCCA0023A0CD3D4fb0631d2139FC82A5F950ef9',
+  ELYSIUM_MEME_HOOK: '0xc4aeD6C265b6D9Eb85d7DcEb58ACC3d173b320Cc',
+  ELYSIUM_V4_ROUTER: '0x8dDFe833111424123De48bC14F572368f8Ebc0C1',
+  ELYSIUM_V4_BUYBACK: '0x2a38e9c66549CeEf90a49Ff92Eb90f2f972c18Ca',
+  ELYSIUM_LIMIT_ORDERS: '0xdDF10ebBC052362e97BfAF4d2EF4339659dD12A3',
+  ELYSIUM_TEAM_SPLITTER_FACTORY: '0x3DCBD19a541c5c6e346C4255B717d55d85c8dC2D',
+} as const;
+
+/** A contract address: the environment first, then the mainnet deployment, else UNDEPLOYED. */
+const envAddress = (key: keyof typeof ELYSIUM_MAINNET) =>
+  getEnv(key, ELYSIUM_TESTNET ? UNDEPLOYED : ELYSIUM_MAINNET[key]) as `0x${string}`;
 
 /**
  * Elysium (Chain ID: 99901), Kinetiq's Arbitrum Orbit L2 settling to HyperEVM. Native gas is HYPE
@@ -29,10 +43,9 @@ const envAddress = (key: string) => getEnv(key, UNDEPLOYED) as `0x${string}`;
  * Launch model: in-pool Uniswap v4 quoted in native HYPE (LaunchpadV2FactoryElysium, the Arc model).
  * Values below mirror `ELYSIUM_MATH_CONFIG` in @goton/math-sdk (kept in sync by chain-registry.spec.ts).
  *
- * Goton's contracts are set from the environment after running
- * contracts/script/elysium/DeployElysium.s.sol: ELYSIUM_V4_FACTORY_ADDRESS, ELYSIUM_MEME_HOOK,
- * ELYSIUM_V4_ROUTER, ELYSIUM_V4_BUYBACK. Until the factory is set the network stays disabled
- * (see `isChainEnabled`).
+ * Goton's contracts default to the mainnet deployment above; ELYSIUM_V4_FACTORY_ADDRESS,
+ * ELYSIUM_MEME_HOOK, ELYSIUM_V4_ROUTER and ELYSIUM_V4_BUYBACK override them. On testnet the
+ * network stays disabled until the factory is set (see `isChainEnabled`).
  */
 export const ELYSIUM_NETWORK: NetworkConfig = {
   chainId: ELYSIUM_CHAIN_ID,

@@ -70,7 +70,7 @@ services:
       - ARC_V4_BUYBACK=${ARC_V4_BUYBACK:-}
       - ARC_LIMIT_ORDERS=${ARC_LIMIT_ORDERS:-}
       - ARC_LIMIT_ORDERS_PREVIOUS=${ARC_LIMIT_ORDERS_PREVIOUS:-}
-      # Elysium Mainnet (Chain ID 99901): stays disabled until ELYSIUM_V4_FACTORY_ADDRESS is set.
+      # Elysium Mainnet (Chain ID 99901): unset addresses fall back to the defaults in shared-types.
       - ELYSIUM_RPC_URL=${ELYSIUM_RPC_URL:-https://rpc.elysium.kinetiq.xyz}
       - ELYSIUM_V4_FACTORY_ADDRESS=${ELYSIUM_V4_FACTORY_ADDRESS:-}
       - ELYSIUM_MEME_HOOK=${ELYSIUM_MEME_HOOK:-}
