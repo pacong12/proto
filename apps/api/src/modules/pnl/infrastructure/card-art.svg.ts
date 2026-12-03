@@ -30,12 +30,12 @@ export function liquid(
   const w = width;
   const h = height;
   return `<defs>
-      <filter id="liquid-wash" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <filter id="liquid-wash" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency="0.003 0.005" numOctaves="2" seed="${seed}" result="noise"/>
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="300" xChannelSelector="R" yChannelSelector="G" result="warped"/>
         <feGaussianBlur in="warped" stdDeviation="40"/>
       </filter>
-      <filter id="liquid-gloss" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB">
+      <filter id="liquid-gloss" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">
         <feTurbulence type="fractalNoise" baseFrequency="0.0045 0.0065" numOctaves="2" seed="${seed + 11}" result="noise"/>
         <feDisplacementMap in="SourceGraphic" in2="noise" scale="220" xChannelSelector="R" yChannelSelector="G" result="warped"/>
         <feGaussianBlur in="warped" stdDeviation="16" result="soft"/>
