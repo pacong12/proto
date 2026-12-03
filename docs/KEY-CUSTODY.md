@@ -34,8 +34,13 @@ grows with the first graduation (4.2 ETH per curve).
 | ------------------------------------------------------------- | ---------------------------------------- | --------------------------------------------------------------- |
 | Owner of factories, graduator, buyback, locker; fee recipient | Safe, 2-of-3, owners on hardware wallets | Yes, with 2 signatures                                          |
 | Emergency guardian (`EMERGENCY_GUARDIAN`)                     | Hot key                                  | No: it can only pause; unpause is owner-only                    |
-| Keeper (`KEEPER_PRIVATE_KEY`)                                 | Hot key on the VPS                       | No: gas only, every call is permissionless                      |
+| Keeper (`KEEPER_PRIVATE_KEY`)                                 | Hot key on the VPS, as a Docker secret   | No: gas only, every call is permissionless                      |
 | Deployer                                                      | Throwaway key per deployment             | No: hands ownership to the Safe in the deploy transaction batch |
+
+The keeper key reaches the API as a Docker secret file (`/run/secrets/keeper_private_key`), so it
+never appears in the container environment, `docker inspect` or the VPS `.env`. On the VPS it
+lives in `/home/deploy/secrets/keeper_private_key` (mode 0400, owner deploy, uid 1000) and `.env`
+holds only `KEEPER_PRIVATE_KEY_FILE_HOST` pointing at it.
 
 Safe v1.4.1 (SafeL2, proxy factory, fallback handler) is deployed at the canonical addresses on both
 Robinhood Chain (4663) and Arc (5042). The scripts below use them through `cast`, so they work

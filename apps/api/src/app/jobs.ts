@@ -13,6 +13,7 @@ import { PushSender } from '../modules/push';
 import { createWalletClient, type Hex } from 'viem';
 import { nativeWeiPerQuoteUnit } from '@goton/shared-types';
 import { rpcTransport } from '../core';
+import { readSecret } from '../core/secrets';
 import { nextPollDelay } from './poll-delay';
 import { repository, getTokenByAddressUseCase, chainRegistry, pollers } from './container';
 
@@ -84,7 +85,7 @@ export function startBackgroundJobs(): void {
   });
 
   // ---------------------------------------------------------------------------
-  // TWAP-guarded buyback keeper (AUD-HIGH-05 / TKT-06). Enabled with KEEPER_PRIVATE_KEY; the
+  // TWAP-guarded buyback keeper (AUD-HIGH-05 / TKT-06). Enabled with KEEPER_PRIVATE_KEY(_FILE); the
   // contract enforces the price guard, so the key only pays gas and can never pick a bad price.
   // The same keeper first collects each pool's LP fees into its splitter (holder dividends,
   // creator, burn and protocol shares), then pays the accrued protocol and liquidity shares.
@@ -101,8 +102,18 @@ export function startBackgroundJobs(): void {
   );
 
   function startBuybackKeepers(): void {
-    const key = process.env.KEEPER_PRIVATE_KEY?.trim();
-    if (!key || process.env.NODE_ENV === 'test') return;
+    if (process.env.NODE_ENV === 'test') return;
+    // A Docker secret (KEEPER_PRIVATE_KEY_FILE) keeps the key out of the container environment.
+    let key: string | undefined;
+    try {
+      key = readSecret('KEEPER_PRIVATE_KEY');
+    } catch (err) {
+      logger.error('[Keeper] key not loaded; keepers stay off', {
+        error: { name: 'KeeperKeyError', message: (err as Error).message },
+      });
+      return;
+    }
+    if (!key) return;
     const account = privateKeyToAccount((key.startsWith('0x') ? key : `0x${key}`) as Hex);
     for (const { network, client } of chainRegistry.getAllChains()) {
       const walletClient = createWalletClient({
