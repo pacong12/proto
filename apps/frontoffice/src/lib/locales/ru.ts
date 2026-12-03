@@ -83,7 +83,12 @@ const messages: Record<string, string> = {
   noCalloutsYet: 'Пока нет callout',
   viewReplies: 'Посмотреть ответы',
   creatorFeesLabel: 'Комиссии создателя',
-  creatorFeesOwnerOnly: 'Получить может только создатель',
+  creatorFeesPaidTo: 'Выплачивается',
+  creatorFeesEarned: 'Заработано всего',
+  creatorFeesClaimed: 'Получено',
+  creatorFeesClaimable: 'Доступно сейчас',
+  creatorFeesClaimRule:
+    'Получить может только создатель или адрес, на который платит этот токен, и комиссии всегда идут на этот адрес.',
   shareProfile: 'Поделиться',
   searchPlaceholder: 'Поиск по имени, символу или адресу...',
   tokenCol: 'Токен',

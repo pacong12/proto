@@ -7,13 +7,21 @@ import { formatDividendAmount } from '@/lib/currency-totals';
 import { getPublicClient } from '@/lib/viem-client';
 import type { TradePage } from './types';
 
+/** The creator fee breakdown under the claimable amount; amounts are formatted quote units. */
+export interface CreatorFeesDetail {
+  recipient: `0x${string}`;
+  recipientUrl: string | null;
+  claimed: string | null;
+  earned: string | null;
+}
+
 /**
  * The token's creator fees on its detail page: the amount (claimable now plus the share still
  * waiting to be collected) is shown to everyone; only the creator or the fee recipient they set
  * may claim it, as the splitter itself enforces.
  */
 export function useTradeCreatorFees(page: TradePage) {
-  const { currentToken, tokenNetwork } = page;
+  const { currentToken, tokenNetwork, explorerUrl } = page;
   const { account } = useWallet();
   const { claimFees, error: claimError } = useLaunchpad();
 
@@ -31,6 +39,22 @@ export function useTradeCreatorFees(page: TradePage) {
       ? formatDividendAmount(creatorFeesRaw.value, creatorFees.value.quoteDecimals)
       : null,
   );
+
+  /**
+   * Where the fees go and how much they have made so far. Earned is claimed plus claimable now,
+   * so both are null on a splitter that does not count its payouts.
+   */
+  const creatorFeesDetail = computed<CreatorFeesDetail | null>(() => {
+    const fees = creatorFees.value;
+    if (!fees) return null;
+    const format = (raw: bigint) => formatDividendAmount(raw, fees.quoteDecimals);
+    return {
+      recipient: fees.recipient,
+      recipientUrl: explorerUrl.value ? `${explorerUrl.value}/address/${fees.recipient}` : null,
+      claimed: fees.claimed === null ? null : format(fees.claimed),
+      earned: fees.claimed === null ? null : format(fees.claimed + creatorFeesRaw.value),
+    };
+  });
 
   /** The connected wallet is the creator or the creator's fee recipient. */
   const canClaimCreatorFees = computed(() => {
@@ -80,6 +104,7 @@ export function useTradeCreatorFees(page: TradePage) {
   return {
     creatorFees,
     creatorFeesFormatted,
+    creatorFeesDetail,
     canClaimCreatorFees,
     isClaimingCreatorFees,
     refreshCreatorFees,

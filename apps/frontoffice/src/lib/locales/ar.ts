@@ -82,7 +82,12 @@ const messages: Record<string, string> = {
   noCalloutsYet: 'لا توجد نداءات بعد',
   viewReplies: 'عرض الردود',
   creatorFeesLabel: 'رسوم المنشئ',
-  creatorFeesOwnerOnly: 'يمكن للمنشئ فقط المطالبة',
+  creatorFeesPaidTo: 'يُدفع إلى',
+  creatorFeesEarned: 'المكتسب حتى الآن',
+  creatorFeesClaimed: 'تمت المطالبة',
+  creatorFeesClaimable: 'قابل للمطالبة الآن',
+  creatorFeesClaimRule:
+    'يمكن للمنشئ أو العنوان الذي يدفع له هذا الرمز فقط المطالبة، وتذهب الرسوم دائمًا إلى ذلك العنوان.',
   shareProfile: 'مشاركة الملف',
   searchPlaceholder: 'ابحث بالاسم أو الرمز أو العنوان...',
   tokenCol: 'العملة',

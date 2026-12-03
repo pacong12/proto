@@ -138,6 +138,7 @@
           :is-dividends-configured="isDividendsConfigured"
           :has-dividends="hasDividends"
           :creator-fees-formatted="creatorFeesFormatted"
+          :creator-fees-detail="creatorFeesDetail"
           :can-claim-creator-fees="canClaimCreatorFees"
           :is-claiming-creator-fees="isClaimingCreatorFees"
           @update:trade-tab="tradeTab = $event"
@@ -635,6 +636,7 @@ const {
 const tradeDividends = useTradeDividends(page);
 const {
   creatorFeesFormatted,
+  creatorFeesDetail,
   canClaimCreatorFees,
   isClaimingCreatorFees,
   refreshCreatorFees,

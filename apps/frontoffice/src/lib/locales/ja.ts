@@ -83,7 +83,12 @@ const messages: Record<string, string> = {
   noCalloutsYet: 'まだコールがありません',
   viewReplies: '返信を見る',
   creatorFeesLabel: 'クリエイター手数料',
-  creatorFeesOwnerOnly: 'クリエイターのみ請求できます',
+  creatorFeesPaidTo: '支払先',
+  creatorFeesEarned: '累計獲得額',
+  creatorFeesClaimed: '請求済み',
+  creatorFeesClaimable: '現在請求可能',
+  creatorFeesClaimRule:
+    '請求できるのはクリエイターまたはこのトークンの支払先アドレスのみで、手数料は常にそのアドレスに送られます。',
   shareProfile: '共有する',
   searchPlaceholder: '名前、シンボル、アドレスで検索...',
   tokenCol: '銘柄',
