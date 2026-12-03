@@ -51,7 +51,7 @@ function dismissBanner() {
         </Button>
       </div>
 
-      <p class="text-xs text-muted-foreground leading-relaxed">
+      <p class="text-sm text-muted-foreground leading-relaxed">
         {{ t('cookieBannerDesc') }}
       </p>
       <p v-if="cookieSettingsOpen && cookieChoice" class="text-xs text-foreground">

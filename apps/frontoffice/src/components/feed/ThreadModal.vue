@@ -48,7 +48,7 @@
 
           <!-- Root Content with Cashtags -->
           <p
-            class="text-xs sm:text-sm leading-relaxed text-foreground font-sans font-medium whitespace-pre-wrap break-words"
+            class="text-sm leading-relaxed text-foreground font-sans font-medium whitespace-pre-wrap break-words"
           >
             <CashtagText :text="targetCall.content" :tokens="tokens" />
           </p>
@@ -209,7 +209,7 @@
             </div>
 
             <p
-              class="text-xs text-foreground font-sans font-medium whitespace-pre-wrap break-words"
+              class="text-sm text-foreground font-sans font-medium whitespace-pre-wrap break-words"
             >
               <CashtagText :text="rep.content" :tokens="tokens" />
             </p>
@@ -246,7 +246,7 @@
               rows="2"
               maxlength="500"
               :placeholder="t('postReplyPlaceholder')"
-              class="w-full text-xs font-sans p-2.5 rounded-xl border border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
+              class="w-full text-sm font-sans p-2.5 rounded-xl border border-border bg-muted/30 text-foreground placeholder:text-muted-foreground focus:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
             />
             <div class="flex items-center justify-between">
               <span class="text-xs text-muted-foreground"> {{ replyText.length }}/500 </span>

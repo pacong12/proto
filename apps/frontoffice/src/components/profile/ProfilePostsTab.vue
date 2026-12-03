@@ -58,7 +58,7 @@
 
         <!-- Post Content with Cashtags -->
         <p
-          class="text-xs sm:text-sm leading-relaxed text-foreground font-sans font-medium whitespace-pre-wrap break-words"
+          class="text-sm leading-relaxed text-foreground font-sans font-medium whitespace-pre-wrap break-words"
         >
           <CashtagText :text="call.content" :tokens="allTokens" />
         </p>

@@ -81,7 +81,7 @@
 
         <!-- Callout Text -->
         <p
-          class="text-xs leading-relaxed text-foreground font-sans break-words whitespace-pre-wrap font-medium"
+          class="text-sm leading-relaxed text-foreground font-sans break-words whitespace-pre-wrap font-medium"
         >
           <CashtagText :text="cmt.content" :tokens="[{ token: currentToken }]" />
         </p>

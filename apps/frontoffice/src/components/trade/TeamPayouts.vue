@@ -10,7 +10,7 @@
         >{{ shortenAddress(team.address) }}</a
       >
     </div>
-    <p class="text-xs text-muted-foreground">{{ t('teamPayoutsHint') }}</p>
+    <p class="text-sm text-muted-foreground">{{ t('teamPayoutsHint') }}</p>
 
     <ul class="space-y-1.5">
       <li
