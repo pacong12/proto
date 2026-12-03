@@ -22,7 +22,8 @@ export const router = createRouter({
   routes: [
     {
       path: '/',
-      redirect: '/launchpad',
+      name: 'landing',
+      component: () => import('@/pages/LandingPage.vue'),
     },
     {
       path: '/launchpad',

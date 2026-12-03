@@ -49,6 +49,7 @@ export interface SeoToken {
 
 /** Static pages listed in the sitemap, with how often they change. */
 export const STATIC_PAGES: Array<{ path: string; changefreq: string; priority: string }> = [
+  { path: '/', changefreq: 'weekly', priority: '1.0' },
   { path: '/launchpad', changefreq: 'hourly', priority: '1.0' },
   { path: '/memestock', changefreq: 'hourly', priority: '0.8' },
   { path: '/feed', changefreq: 'hourly', priority: '0.8' },
@@ -105,7 +106,8 @@ const PROFILE_NAME = /^\/(?:(?:u|profile|user)\/|@)?([a-zA-Z0-9_.-]+)$/;
  */
 export function appRoute(pathname: string): AppRoute {
   const path = trimTrailingSlashes(pathname) || '/';
-  if (path === '/' || path === '/trade') return { kind: 'redirect', to: '/launchpad' };
+  if (path === '/') return { kind: 'page' };
+  if (path === '/trade') return { kind: 'redirect', to: '/launchpad' };
   const token = /^\/(?:token|launchpad|trade)\/([^/]+)$/.exec(path);
   if (token && path !== '/launchpad/create') {
     return isAddress(token[1]) ? { kind: 'token', address: token[1] } : { kind: 'not-found' };
