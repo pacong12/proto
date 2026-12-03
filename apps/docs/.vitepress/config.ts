@@ -1192,7 +1192,7 @@ export default defineConfig({
     },
     socialLinks: [{ icon: 'x', link: 'https://x.com/gotondotfun' }],
     footer: {
-      message: 'Released under the MIT License.',
+      message: 'Core contracts released under BUSL-1.1; interfaces under MIT.',
       copyright:
         'Copyright © 2026 Goton Labs. Multi-chain launchpad protocol on Robinhood Chain and Arc Network.',
     },
