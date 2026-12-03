@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { getUserIdentity } from '@goton/shared-types';
+import { generateJazzicon, getUserIdentity } from '@goton/shared-types';
 import { server } from '../src/server';
 import { InviteCardService, type InviteCard } from '../src/modules/referrals';
 import { inviteCardSvg } from '../src/modules/referrals/infrastructure/invite-card.svg';
@@ -20,6 +20,7 @@ describe('InviteCardService', () => {
   it('uses the saved name and photo, and links with the wallet slug', async () => {
     const card = await service({ displayName: 'Muting', avatarUrl: 'ipfs://bafy' }, 3).card(WALLET);
     expect(card).toEqual({
+      wallet: WALLET,
       name: 'Muting',
       avatar: 'data:image/png;base64,AAAA',
       referred: 3,
@@ -27,7 +28,7 @@ describe('InviteCardService', () => {
     });
   });
 
-  it('falls back to the wallet pseudonym and its initial without a profile', async () => {
+  it('falls back to the wallet pseudonym and its jazzicon without a profile', async () => {
     const card = await service(null, 0).card(WALLET);
     expect(card.name).toBe(getUserIdentity(WALLET).name);
     expect(card.avatar).toBeNull();
@@ -36,6 +37,7 @@ describe('InviteCardService', () => {
 
 describe('inviteCardSvg', () => {
   const card: InviteCard = {
+    wallet: WALLET,
     name: '<b>&evil',
     avatar: null,
     referred: 1,
@@ -47,6 +49,17 @@ describe('inviteCardSvg', () => {
     expect(svg).not.toContain('<b>');
     expect(svg).toContain('&#60;b&#62;&#38;evil');
     expect(svg).toContain('friend has');
+  });
+
+  it('draws the photo, or the jazzicon the app shows', () => {
+    const withPhoto = inviteCardSvg(
+      { ...card, avatar: 'data:image/png;base64,AAAA' },
+      'data:,',
+      'goton.fun',
+    );
+    expect(withPhoto).toContain('href="data:image/png;base64,AAAA"');
+    const without = inviteCardSvg(card, 'data:,', 'goton.fun');
+    expect(without).toContain(`fill="${generateJazzicon(WALLET).backgroundColor}"`);
   });
 
   it('leaves the joined line out at zero', () => {

@@ -4,9 +4,11 @@ import type { SocialStorePort } from '../../../core/ports/social-store.port';
 
 /** What the invite card shows. */
 export interface InviteCard {
+  /** The inviter's wallet (lowercase), for their jazzicon when they have no photo. */
+  wallet: string;
   /** The inviter's saved display name, else their wallet pseudonym. */
   name: string;
-  /** Their profile photo as a PNG data URL, or null to draw their initial. */
+  /** Their profile photo as a PNG data URL, or null to draw their jazzicon. */
   avatar: string | null;
   /** How many wallets their link has brought in. */
   referred: number;
@@ -35,6 +37,7 @@ export class InviteCardService {
     const identity = getUserIdentity(address);
     const avatar = profile?.avatarUrl ? await this.deps.images.pngDataUrl(profile.avatarUrl) : null;
     return {
+      wallet: address,
       name: profile?.displayName?.trim() || identity.name,
       avatar,
       referred: stats?.count ?? 0,
