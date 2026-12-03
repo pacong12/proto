@@ -52,5 +52,3 @@ Goton 实现了 [DEX Screener 适配器](https://dexscreener.notion.site/DEX-Scr
 | `GET /dex/{chain}/events?fromBlock=&toBlock=` | 区块范围内（含两端）的兑换事件，按时间从早到晚排列       |
 
 一个代币在生命周期中有两个交易对。毕业前，交易对 id 是其**联合曲线地址**（`0x` + 40 位十六进制）；其 Uniswap v4 池（Robinhood Chain 毕业后，或 Arc 上自发行起）以 **v4 poolId**（`0x` + 64 位十六进制）标识，因为 v4 池位于 PoolManager 内部。数量已按小数位换算，`priceNative` 为代币以报价资产计的价格，`blockTimestamp` 以秒为单位。
-
-这些接口背后的链上事件见 [DEX 与聚合器上架](/zh/integration/listing-submission)。

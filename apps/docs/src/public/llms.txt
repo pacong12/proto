@@ -23,7 +23,6 @@ Every token has a supply of 1,000,000,000 (18 decimals), no mint function and li
 - [Public API](%DOCS_URL%/integration/api): read-only JSON API
 - [Verified smart contracts](%DOCS_URL%/integration/contracts)
 - [Network setup](%DOCS_URL%/integration/network)
-- [DEX and aggregator listing](%DOCS_URL%/integration/listing-submission)
 
 ## Legal
 

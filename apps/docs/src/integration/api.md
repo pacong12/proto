@@ -52,5 +52,3 @@ Goton implements the [DEX Screener Adapter](https://dexscreener.notion.site/DEX-
 | `GET /dex/{chain}/events?fromBlock=&toBlock=` | Swap events in an inclusive block range, oldest first        |
 
 A token trades in two pairs over its life. Before graduation the pair id is its **bonding curve address** (`0x` + 40 hex); its Uniswap v4 pool, after graduation on Robinhood Chain or from launch on Arc, is identified by its **v4 poolId** (`0x` + 64 hex), since v4 pools live inside the PoolManager. Amounts are decimalized, `priceNative` is the token's price in the quote, and `blockTimestamp` is in seconds.
-
-See [DEX & Aggregator Listing](/integration/listing-submission) for the on-chain events behind these endpoints.
