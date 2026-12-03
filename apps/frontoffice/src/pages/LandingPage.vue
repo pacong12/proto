@@ -187,7 +187,7 @@
               <h3 class="font-bold text-lg text-foreground">{{ net.name }}</h3>
               <p class="text-xs text-muted-foreground">Chain {{ net.chainId }}</p>
             </div>
-            <p class="mt-5 text-sm text-muted-foreground leading-relaxed">
+            <p class="mt-5 pr-20 text-sm text-muted-foreground leading-relaxed">
               {{
                 isInPool(net)
                   ? `No curve: the full supply sits in a locked Uniswap v4 pool paired with ${net.nativeCurrency.symbol} from the first block, and graduates in place as its market cap grows.`
