@@ -1,12 +1,14 @@
 <template>
-  <Card class="p-4 space-y-3 hover:shadow-sm">
+  <Card
+    class="post group relative p-4 sm:p-5 space-y-3.5 rounded-2xl border border-border bg-card transition-[border-color,box-shadow] duration-300 hover:border-[#e7239f]/35 hover:shadow-[0_8px_30px_-12px_rgba(231,35,159,0.35)]"
+  >
     <!-- Card Header: Author + Badges + Timestamp + More Menu -->
     <div class="flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <Jazzicon
           :address="call.authorAddress"
-          :size="36"
-          class="rounded-full ring-1 ring-border shrink-0 cursor-pointer"
+          :size="40"
+          class="rounded-full ring-2 ring-border group-hover:ring-[#e7239f]/40 transition shrink-0 cursor-pointer"
           @click.stop="$emit('navigateToCaller', call.authorAddress)"
         />
         <div class="min-w-0 leading-tight">
@@ -22,14 +24,15 @@
             <TraderTagBadge v-if="isWhaleCaller(call)" tag="whale" size="sm" />
           </div>
           <!-- Every call needs a signature and an on-chain holding, so state the holding itself. -->
-          <span class="text-xs text-muted-foreground">
+          <span class="mt-0.5 inline-flex items-center gap-1 text-xs text-muted-foreground">
+            <ShieldCheck class="w-3 h-3 text-emerald-500" />
             {{ holdingLabel(call) }}
           </span>
         </div>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <span class="text-xs text-muted-foreground">
+        <span class="text-xs text-muted-foreground rounded-full bg-muted/60 px-2 py-0.5">
           {{ formatRelativeTime(call.createdAt) }}
         </span>
       </div>
@@ -45,7 +48,7 @@
     <!-- Quoted Callout Embed (Twitter / Pump.fun Hybrid Quote) -->
     <div
       v-if="call.quotedCallout"
-      class="rounded-xl border border-border p-3 bg-muted/40 hover:bg-muted transition text-sm space-y-1.5 cursor-pointer"
+      class="rounded-xl border border-border border-l-2 border-l-[#e7239f]/60 p-3 bg-muted/40 hover:bg-muted transition text-sm space-y-1.5 cursor-pointer"
       @click.stop="router.push(`/post/${call.quotedCallout.id}`)"
     >
       <div class="flex items-center gap-1.5 min-w-0">
@@ -79,7 +82,7 @@
       <img
         :src="resolveSafeUrl(call.imageUrl)"
         alt="Attachment"
-        class="w-full h-full object-cover hover:scale-[1.01] transition-transform"
+        class="w-full h-full object-cover hover:scale-[1.03] transition-transform duration-500"
       />
     </div>
 
@@ -92,14 +95,14 @@
 
     <!-- Hybrid Social Action Bar -->
     <div
-      class="flex items-center justify-between -mx-2 -mb-1 text-xs text-muted-foreground"
+      class="flex items-center justify-between -mx-2 -mb-1 pt-1 border-t border-border/50 text-xs text-muted-foreground"
       @click.stop
     >
       <!-- 1. Reply / Thread -->
       <Button
         variant="ghost"
         size="sm"
-        class="h-8 px-2 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+        class="h-8 px-2 gap-1.5 text-xs text-muted-foreground rounded-full hover:text-sky-500 hover:bg-sky-500/10"
         title="View discussion thread & replies"
         @click="$emit('openThread', call)"
       >
@@ -113,8 +116,8 @@
           <Button
             variant="ghost"
             size="sm"
-            class="h-8 px-2 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-            :class="call.isRepostedByViewer ? 'text-foreground font-bold' : ''"
+            class="h-8 px-2 gap-1.5 text-xs text-muted-foreground rounded-full hover:text-emerald-500 hover:bg-emerald-500/10"
+            :class="call.isRepostedByViewer ? '!text-emerald-500 font-bold' : ''"
             title="Repost or Quote"
           >
             <Repeat class="w-3.5 h-3.5" />
@@ -137,16 +140,25 @@
       <Button
         variant="ghost"
         size="sm"
-        class="h-8 px-2 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
-        :class="call.isLikedByViewer ? 'text-foreground font-bold' : ''"
+        class="h-8 px-2 gap-1.5 text-xs text-muted-foreground rounded-full hover:text-[#e7239f] hover:bg-[#e7239f]/10"
+        :class="call.isLikedByViewer ? '!text-[#e7239f] font-bold' : ''"
         title="Like"
         @click="$emit('toggleLike', call.id)"
       >
-        <Heart
-          class="w-3.5 h-3.5"
-          :class="call.isLikedByViewer ? 'fill-foreground text-foreground' : ''"
-        />
-        <span>{{ call.likesCount }}</span>
+        <!-- The heart pops when it turns on -->
+        <motion.span
+          :key="call.isLikedByViewer ? 'liked' : 'idle'"
+          class="inline-flex"
+          :initial="call.isLikedByViewer ? { scale: 0.4 } : false"
+          :animate="{ scale: 1 }"
+          :transition="{ type: 'spring', stiffness: 600, damping: 14 }"
+        >
+          <Heart
+            class="w-3.5 h-3.5"
+            :class="call.isLikedByViewer ? 'fill-[#e7239f] text-[#e7239f]' : ''"
+          />
+        </motion.span>
+        <span class="tabular-nums">{{ call.likesCount }}</span>
       </Button>
 
       <!-- 4. Total Views (Display only, strictly NOT clickable) -->
@@ -162,7 +174,7 @@
       <Button
         variant="ghost"
         size="sm"
-        class="h-8 px-2 gap-1.5 text-xs text-muted-foreground hover:text-foreground"
+        class="h-8 px-2 gap-1.5 text-xs text-muted-foreground rounded-full hover:text-foreground hover:bg-muted"
         title="Share Sheet"
         @click="$emit('openShare', call)"
       >
@@ -176,7 +188,16 @@
 <script setup lang="ts">
 import { resolveSafeUrl } from '@/lib/safe-url';
 import { useRouter } from 'vue-router';
-import { Heart, Repeat, Quote, Share2, BarChart2, MessageCircle } from 'lucide-vue-next';
+import { motion } from 'motion-v';
+import {
+  BarChart2,
+  Heart,
+  MessageCircle,
+  Quote,
+  Repeat,
+  Share2,
+  ShieldCheck,
+} from 'lucide-vue-next';
 import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';

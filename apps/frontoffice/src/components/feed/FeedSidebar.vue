@@ -9,15 +9,18 @@
         :value="searchQuery"
         type="text"
         placeholder="Search feed, cashtags..."
-        class="w-full h-9 pl-9 pr-4 text-sm rounded-xl bg-card border border-border/80 focus:border-foreground/40 focus:bg-background outline-none transition text-foreground placeholder:text-muted-foreground shadow-2xs"
+        class="w-full h-10 pl-9 pr-4 text-sm rounded-full bg-card border border-border focus:border-[#e7239f]/50 focus:ring-2 focus:ring-[#e7239f]/15 outline-none transition text-foreground placeholder:text-muted-foreground"
         @input="$emit('update:searchQuery', ($event.target as HTMLInputElement).value)"
       />
     </div>
 
     <!-- Hot Movers on Call Widget -->
-    <div class="rounded-2xl border border-border/80 bg-card/70 p-4 space-y-3 shadow-2xs">
+    <div class="rounded-2xl border border-border bg-card p-4 space-y-3">
       <div class="flex items-center justify-between">
-        <h2 class="font-bold text-sm text-foreground">Top Movers</h2>
+        <h2 class="font-bold text-sm text-foreground flex items-center gap-1.5">
+          <TrendingUp class="w-4 h-4 text-[#e7239f]" />
+          Top Movers
+        </h2>
         <span class="text-xs text-muted-foreground uppercase font-bold">24h</span>
       </div>
 
@@ -35,21 +38,21 @@
         <div
           v-for="(tItem, idx) in hotTokens"
           :key="tItem.token.address"
-          class="flex items-center justify-between hover:bg-muted/50 p-2 rounded-xl transition cursor-pointer"
+          class="mover group flex items-center justify-between hover:bg-muted/50 p-2 rounded-xl transition cursor-pointer"
           @click="$emit('selectToken', tItem.token.address)"
         >
           <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-xs font-bold text-muted-foreground w-4 text-center">
-              #{{ idx + 1 }}
+            <span class="text-xs font-bold w-4 text-center tabular-nums" :class="rankColor(idx)">
+              {{ idx + 1 }}
             </span>
             <div class="relative shrink-0">
               <OptimizedImage
                 :src="tItem.token.logo"
                 :alt="tItem.token.name"
                 :fallback-text="tItem.token.symbol"
-                :width="26"
-                :height="26"
-                class="rounded-md shrink-0 border border-border/60"
+                :width="30"
+                :height="30"
+                class="rounded-lg shrink-0 ring-1 ring-border transition-transform duration-300 group-hover:scale-110"
               />
               <img
                 :src="getChainIcon(tItem.token)"
@@ -73,9 +76,11 @@
               {{ formatMarketCap(tItem.marketData?.marketCapUsd) }}
             </span>
             <span
-              class="text-xs font-bold"
+              class="inline-block mt-0.5 rounded-full px-1.5 text-[11px] font-bold tabular-nums"
               :class="
-                (tItem.marketData?.priceChange24h ?? 0) >= 0 ? 'text-emerald-500' : 'text-rose-500'
+                (tItem.marketData?.priceChange24h ?? 0) >= 0
+                  ? 'bg-emerald-500/12 text-emerald-500'
+                  : 'bg-rose-500/12 text-rose-500'
               "
             >
               {{ (tItem.marketData?.priceChange24h ?? 0) >= 0 ? '+' : ''
@@ -110,6 +115,11 @@ interface Props {
 }
 
 defineProps<Props>();
+
+/** Gold, silver and bronze for the top three. */
+function rankColor(idx: number): string {
+  return ['text-amber-500', 'text-slate-400', 'text-orange-500'][idx] ?? 'text-muted-foreground';
+}
 
 defineEmits<{
   (e: 'update:searchQuery', val: string): void;
