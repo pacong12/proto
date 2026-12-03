@@ -59,8 +59,16 @@ export const ELYSIUM_NETWORK: NetworkConfig = {
     decimals: 18,
   },
   rpcUrl: getEnv('ELYSIUM_RPC_URL', ELYSIUM_DEFAULT_RPC),
-  rpcUrls: [getEnv('ELYSIUM_RPC_URL', ELYSIUM_DEFAULT_RPC)],
-  // The public RPC is shared by every user; set ELYSIUM_RPC_URL to a provider endpoint in production.
+  // Mainnet falls back to another keyless endpoint; testnet never falls back to mainnet ones.
+  // dRPC's free plan is left out: it caps eth_getLogs at 100 blocks, below maxLogBlockRange.
+  // Both public endpoints are shared; set ELYSIUM_RPC_URL to a provider endpoint in production.
+  rpcUrls: ELYSIUM_TESTNET
+    ? [getEnv('ELYSIUM_RPC_URL', ELYSIUM_DEFAULT_RPC)]
+    : [
+        getEnv('ELYSIUM_RPC_URL', ELYSIUM_DEFAULT_RPC),
+        ELYSIUM_DEFAULT_RPC,
+        'https://elysium-rpc.publicnode.com',
+      ],
   maxLogBlockRange: 9_000,
   blockTimeMs: 100,
   indexerPollMs: { active: 1_000, idle: 2_000 },
