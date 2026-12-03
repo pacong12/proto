@@ -41,7 +41,7 @@ jobs:
         run: |
           curl -sSfL https://github.com/gitleaks/gitleaks/releases/download/v8.28.0/gitleaks_8.28.0_linux_x64.tar.gz \
             | tar -xz -C "$RUNNER_TEMP" gitleaks
-          "$RUNNER_TEMP/gitleaks" detect --no-git --source "$OUT" --redact --exit-code 1
+          "$RUNNER_TEMP/gitleaks" detect --no-git --source "$OUT" --config scripts/public/gitleaks.toml --redact --exit-code 1
 
       - name: Setup Foundry
         uses: foundry-rs/foundry-toolchain@v1

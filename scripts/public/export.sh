@@ -57,7 +57,7 @@ if found="$(grep -rlE "$deny_text" "$OUT")"; then
   fail=1
 fi
 if command -v gitleaks >/dev/null 2>&1; then
-  gitleaks detect --no-git --source "$OUT" --redact || fail=1
+  gitleaks detect --no-git --source "$OUT" --config "$HERE/gitleaks.toml" --redact || fail=1
 else
   echo "note: gitleaks not installed; CI runs it before publishing" >&2
 fi
