@@ -53,4 +53,4 @@ tokens (liquidity `1575037795897358225`, identical to Argus pools on-chain).
 - **Permit2**: `0x000000000022D473030F116dDEE9F6B43aC78BA3`
 - **Protocol Fee Recipient**: `0x555C0456641d5ff4Fb47E24D6472b4a16aC1b0c2`
 
-Deployment, verification and fork testing: see `docs/ARC_DEPLOY.md`.
+Deployment: `script/arc/DeployArc.s.sol`. Verification: `scripts/verify-sourcify.sh`.
