@@ -36,16 +36,16 @@ sebaiknya dibereskan sebelum Elysium dibuka di produksi; karena belum ada token 
 
 ## 2. Matriks Temuan
 
-| ID     | Severity      | Komponen                            | Judul                                                          | Status   |
-| :----- | :------------ | :---------------------------------- | :------------------------------------------------------------- | :------- |
-| ELY-01 | High          | Deployment (owner, hook deployer)   | Semua kunci admin adalah EOA; pengaman `OWNER_SAFE` terlewati  | Terbuka  |
-| ELY-02 | Medium        | Deployment (explorer)               | Tidak ada kontrak Goton yang terverifikasi di Elysium Explorer | Terbuka  |
-| ELY-03 | Medium        | CI                                  | Test Elysium tidak pernah jalan di CI (fork test di-skip)      | Sebagian |
-| ELY-04 | Low           | `GotonV4Hook.pause()` (semua chain) | Pause swap 3 hari bisa diperbarui terus oleh deployer          | Terbuka  |
-| ELY-05 | Low           | Deployment (guardian)               | Guardian darurat belum diset di factory maupun hook            | Terbuka  |
-| ELY-06 | Low           | Infrastruktur (RPC)                 | Produksi memakai RPC publik bersama                            | Terbuka  |
-| ELY-07 | Informational | `setLaunchParams` (semua chain)     | `minPrebuy` tidak punya batas atas                             | Diterima |
-| ELY-08 | Informational | Verifikasi                          | Bytecode live dikompilasi sebelum relisensi BUSL-1.1           | Diterima |
+| ID     | Severity      | Komponen                            | Judul                                                          | Status            |
+| :----- | :------------ | :---------------------------------- | :------------------------------------------------------------- | :---------------- |
+| ELY-01 | High          | Deployment (owner, hook deployer)   | Semua kunci admin adalah EOA; pengaman `OWNER_SAFE` terlewati  | Menunggu redeploy |
+| ELY-02 | Medium        | Deployment (explorer)               | Tidak ada kontrak Goton yang terverifikasi di Elysium Explorer | Menunggu redeploy |
+| ELY-03 | Medium        | CI                                  | Test Elysium tidak pernah jalan di CI (fork test di-skip)      | Diperbaiki        |
+| ELY-04 | Low           | `GotonV4Hook.pause()` (semua chain) | Pause swap 3 hari bisa diperbarui terus oleh deployer          | Diperbaiki        |
+| ELY-05 | Low           | Deployment (guardian)               | Guardian darurat belum diset di factory maupun hook            | Menunggu redeploy |
+| ELY-06 | Low           | Infrastruktur (RPC)                 | Produksi memakai RPC publik bersama                            | Terbuka           |
+| ELY-07 | Informational | `setLaunchParams` (semua chain)     | `minPrebuy` tidak punya batas atas                             | Diterima          |
+| ELY-08 | Informational | Verifikasi                          | Bytecode live dikompilasi sebelum relisensi BUSL-1.1           | Diterima          |
 
 ## 3. Analisis Temuan
 
@@ -88,7 +88,7 @@ sebaiknya dibereskan sebelum Elysium dibuka di produksi; karena belum ada token 
   (`forge verify-contract --verifier blockscout --verifier-url https://elysium.kinetiq.xyz/explorer/api`)
   atau Sourcify, dari commit yang dipakai saat deploy (lihat ELY-08).
 
-### ELY-03: Test Elysium Tidak Pernah Jalan di CI [Medium] (Sebagian Diperbaiki)
+### ELY-03: Test Elysium Tidak Pernah Jalan di CI [Medium]
 
 - **Temuan**: satu-satunya test factory Elysium adalah `ElysiumV4Launch.fork.t.sol`, yang di-skip
   tanpa `ELYSIUM_RPC_URL`. CI tidak mengisi variabel itu (begitu juga `ARC_RPC_URL` dan
@@ -172,3 +172,16 @@ sebaiknya dibereskan sebelum Elysium dibuka di produksi; karena belum ada token 
 - `GotonLimitOrders` dan team splitter factory di luar wiring-nya: kode yang sama sudah berjalan di
   Robinhood Chain dan Arc.
 - Konfigurasi build frontoffice di Cloudflare: alamat Elysium kini punya default di kode (#303).
+
+## 6. Status Perbaikan
+
+Diperbarui 2026-12-03, setelah audit.
+
+| ID     | Perbaikan                                                                                                                                                                                                                                                     | Yang masih dibutuhkan                                                            |
+| :----- | :------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | :------------------------------------------------------------------------------- |
+| ELY-01 | Ketiga deploy script (Elysium, Arc, Robinhood) menolak `OWNER_SAFE` yang bukan kontrak di mainnet. `DeployElysium` menjadikan Safe sebagai admin hook (pause, guardian, `setFactory`); launch gagal sampai Safe memanggil `hook.setFactory(factory)`.         | Alamat Safe dan deploy ulang Elysium sebelum launch pertama.                     |
+| ELY-02 | `contracts/scripts/verify-elysium.sh` memverifikasi seluruh stack di Blockscout tanpa API key, dengan argumen konstruktor dari transaksi pembuatan. Ikut diekspor ke repo publik.                                                                             | Dijalankan dari commit deploy setelah redeploy.                                  |
+| ELY-03 | CI mengisi `ELYSIUM_RPC_URL`, sehingga `ElysiumV4Launch.fork.t.sol` dan `ElysiumDeployed.fork.t.sol` berjalan di setiap PR. Jeda pause hook diuji tanpa fork di `GotonV4HookPause.t.sol`.                                                                     | Alamat di `ElysiumDeployed.fork.t.sol` diperbarui setelah redeploy.              |
+| ELY-04 | `GotonV4Hook.pause()` menolak pause baru sampai `PAUSE_COOLDOWN` (3 hari) setelah akhir terjadwal pause sebelumnya; unpause lebih awal tidak mereset jeda. Swap paling lama terhenti 3 hari dari setiap 6 hari. Berlaku untuk hook yang di-deploy berikutnya. | Hook Robinhood dan Arc yang sudah live tetap memakai versi lama.                 |
+| ELY-05 | `DeployElysium` mengeset `EMERGENCY_GUARDIAN` di factory dan di hook (lewat Safe bila Safe adalah admin hook).                                                                                                                                                | `EMERGENCY_GUARDIAN` diisi saat redeploy.                                        |
+| ELY-06 | Belum ada perubahan.                                                                                                                                                                                                                                          | Endpoint RPC dari provider untuk `ELYSIUM_RPC_URL` di VPS dan build frontoffice. |
