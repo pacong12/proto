@@ -19,7 +19,8 @@ import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
  *              flags (0x20CC), mined in this script.
  *           2. VestingVault, GotonFeeSplitterDeployer + LaunchpadV2FactoryElysium (open tick 173200,
  *              bond tick 144200), then the launch economics from the env below.
- *           3. hook.setFactory(factory).
+ *           3. hook.setFactory(factory), sent by the hook admin: the deployer, or with OWNER_SAFE
+ *              set, the Safe (the script then prints the calls for the Safe to make).
  *           4. GotonV4Router (native HYPE msg.value for buys).
  *           5. GotonV4Buyback, set as the factory's buyback vault.
  *
@@ -38,8 +39,9 @@ import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
  *   ELYSIUM_MIN_PREBUY_WEI     - smallest creator prebuy, in wei (default 0.05 HYPE)
  *   ELYSIUM_MAX_DEV_BUY_BPS    - largest creator prebuy as a share of supply (default 500 = 5%,
  *                                max 1000)
- *   EMERGENCY_GUARDIAN         - optional address that can pause launches
- *   OWNER_SAFE                 - Safe multisig that takes ownership (required on mainnet unless
+ *   EMERGENCY_GUARDIAN         - optional address that can pause launches and swaps
+ *   OWNER_SAFE                 - Safe multisig that takes ownership and is the hook admin, whose
+ *                                address is immutable (required on mainnet unless
  *                                ALLOW_EOA_OWNER=true); also the default fee recipient
  */
 contract DeployElysium is Script {
@@ -68,8 +70,9 @@ contract DeployElysium is Script {
 
         // Mainnet admin goes to a Safe multisig; fees default to it too.
         address ownerSafe = vm.envOr("OWNER_SAFE", address(0));
-        if (ownerSafe == address(0) && block.chainid == ELYSIUM_MAINNET && !vm.envOr("ALLOW_EOA_OWNER", false)) {
-            revert("Set OWNER_SAFE (Safe multisig) for mainnet, or ALLOW_EOA_OWNER=true");
+        // A Safe is a contract: an EOA passed as OWNER_SAFE would defeat the check.
+        if (ownerSafe.code.length == 0 && block.chainid == ELYSIUM_MAINNET && !vm.envOr("ALLOW_EOA_OWNER", false)) {
+            revert("Set OWNER_SAFE to a Safe multisig contract for mainnet, or ALLOW_EOA_OWNER=true");
         }
         // No hardcoded fallback: a forgotten env var must stop the deploy, not route fees to an old wallet.
         address payable feeRecipient = payable(vm.envOr("PROTOCOL_FEE_RECIPIENT", ownerSafe));
@@ -80,7 +83,9 @@ contract DeployElysium is Script {
         );
         if (address(poolManager).code.length == 0) revert("Set ELYSIUM_POOL_MANAGER_V4 (no PoolManager here)");
 
-        (bytes32 hookSalt,) = HookMiner.mine(poolManager, deployer);
+        // The hook admin (pause, guardian, setFactory) is immutable, so on mainnet it is the Safe.
+        address hookAdmin = ownerSafe != address(0) ? ownerSafe : deployer;
+        (bytes32 hookSalt,) = HookMiner.mine(poolManager, hookAdmin);
 
         console.log("=== ELYSIUM GOTON V4 DEPLOYER ===");
         console.log("Chain ID          :", block.chainid);
@@ -94,7 +99,7 @@ contract DeployElysium is Script {
             vm.startBroadcast();
         }
 
-        (factoryAddress, hookAddress, routerAddress) = _deploy(poolManager, feeRecipient, deployer, hookSalt);
+        (factoryAddress, hookAddress, routerAddress) = _deploy(poolManager, feeRecipient, deployer, hookAdmin, hookSalt);
 
         vm.stopBroadcast();
 
@@ -111,11 +116,14 @@ contract DeployElysium is Script {
         console.log("Launch fee (HYPE wei)     :", factory.launchFee());
     }
 
-    function _deploy(IPoolManagerV4 poolManager, address payable feeRecipient, address deployer, bytes32 hookSalt)
-        internal
-        returns (address factory, address hook, address router)
-    {
-        GotonV4Hook gotonHook = new GotonV4Hook{salt: hookSalt}(poolManager, deployer);
+    function _deploy(
+        IPoolManagerV4 poolManager,
+        address payable feeRecipient,
+        address deployer,
+        address hookAdmin,
+        bytes32 hookSalt
+    ) internal returns (address factory, address hook, address router) {
+        GotonV4Hook gotonHook = new GotonV4Hook{salt: hookSalt}(poolManager, hookAdmin);
         VestingVault vestingVault = new VestingVault(deployer);
         factory = address(
             new LaunchpadV2FactoryElysium(
@@ -124,12 +132,19 @@ contract DeployElysium is Script {
         );
         vestingVault.setLauncher(factory, true);
         console.log("VestingVault              :", address(vestingVault));
-        gotonHook.setFactory(factory);
         hook = address(gotonHook);
+        address guardian = vm.envOr("EMERGENCY_GUARDIAN", address(0));
+        if (hookAdmin == deployer) {
+            gotonHook.setFactory(factory);
+            if (guardian != address(0)) gotonHook.setGuardian(guardian);
+        } else {
+            // Launches revert until the Safe wires the factory: fail closed.
+            console.log("Safe must call hook.setFactory(factory)  :", hook, factory);
+            if (guardian != address(0)) console.log("Safe must call hook.setGuardian(guardian):", hook, guardian);
+        }
         router = address(new GotonV4Router(poolManager, address(0), 0));
         GotonV4Buyback buyback = new GotonV4Buyback(poolManager, gotonHook);
         LaunchpadV2FactoryElysium(factory).setRecipients(feeRecipient, address(buyback), feeRecipient);
-        address guardian = vm.envOr("EMERGENCY_GUARDIAN", address(0));
         if (guardian != address(0)) LaunchpadV2FactoryElysium(factory).setGuardian(guardian);
         _setEconomics(LaunchpadV2FactoryElysium(factory));
         // Two-step: the Safe completes each handover with acceptOwnership().
