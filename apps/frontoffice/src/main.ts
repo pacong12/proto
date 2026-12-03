@@ -7,6 +7,9 @@ import 'vue-sonner/style.css';
 import { initAnalytics } from './lib/analytics';
 import { applyRouteSeo } from './lib/seo';
 import { preloadAppKitForReturningUser } from './lib/appkit-loader';
+import { followReducedMotion } from './lib/reduced-motion';
+
+followReducedMotion();
 
 const app = createApp(App);
 

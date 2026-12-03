@@ -1,11 +1,12 @@
 <script setup lang="ts">
 /**
- * A 3D goton coin built from stacked CSS discs. It bobs on its own and tilts toward the pointer
- * on springs, so it feels weighted rather than glued to the cursor. `depth` scales how strongly
- * it follows (use a smaller value for coins meant to look further away).
+ * A 3D goton coin built from stacked CSS discs. It bobs on its own and eases its tilt toward the
+ * pointer, so it feels weighted rather than glued to the cursor. `depth` scales how strongly it
+ * follows (use a smaller value for coins meant to look further away). Plain CSS: the landing
+ * page and the launchpad hero load it without the motion runtime.
  */
-import { onBeforeUnmount, onMounted } from 'vue';
-import { motion, useReducedMotion, useSpring, useTransform } from 'motion-v';
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue';
+import { usePreferredReducedMotion } from '@vueuse/core';
 
 const props = withDefaults(
   defineProps<{
@@ -35,10 +36,11 @@ const props = withDefaults(
   },
 );
 
-const reduced = useReducedMotion();
-const tiltX = useSpring(props.restX, { stiffness: 60, damping: 14, mass: 1.2 });
-const tiltY = useSpring(props.restY, { stiffness: 60, damping: 14, mass: 1.2 });
-const transform = useTransform(() => `rotateX(${tiltX.get()}deg) rotateY(${tiltY.get()}deg)`);
+const motionPreference = usePreferredReducedMotion();
+const reduced = computed(() => motionPreference.value === 'reduce');
+const tiltX = ref(props.restX);
+const tiltY = ref(props.restY);
+const transform = computed(() => `rotateX(${tiltX.value}deg) rotateY(${tiltY.value}deg)`);
 
 const LAYERS = 14;
 const thickness = () => Math.max(6, props.size * 0.09);
@@ -47,8 +49,8 @@ function onPointer(e: PointerEvent): void {
   if (reduced.value) return;
   const nx = e.clientX / window.innerWidth - 0.5;
   const ny = e.clientY / window.innerHeight - 0.5;
-  tiltY.set(props.restY + nx * 50 * props.depth);
-  tiltX.set(props.restX - ny * 40 * props.depth);
+  tiltY.value = props.restY + nx * 50 * props.depth;
+  tiltX.value = props.restX - ny * 40 * props.depth;
 }
 
 onMounted(() => window.addEventListener('pointermove', onPointer, { passive: true }));
@@ -56,11 +58,15 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onPointer));
 </script>
 
 <template>
-  <motion.div
-    class="relative select-none pointer-events-none"
-    :style="{ width: `${size}px`, height: `${size}px`, perspective: `${size * 5}px` }"
-    :animate="reduced ? undefined : { y: [0, -size * 0.06, 0] }"
-    :transition="{ duration: 6, repeat: Infinity, ease: 'easeInOut', delay: phase }"
+  <div
+    class="coin-bob relative select-none pointer-events-none"
+    :style="{
+      width: `${size}px`,
+      height: `${size}px`,
+      perspective: `${size * 5}px`,
+      '--bob': `${-size * 0.06}px`,
+      animationDelay: `${phase}s`,
+    }"
     aria-hidden="true"
   >
     <!-- Soft contact shadow -->
@@ -68,10 +74,7 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onPointer));
       class="absolute left-1/2 -translate-x-1/2 rounded-full bg-black/25 dark:bg-black/60 blur-xl"
       :style="{ width: `${size * 0.7}px`, height: `${size * 0.12}px`, bottom: `${-size * 0.18}px` }"
     />
-    <motion.div
-      class="relative h-full w-full"
-      :style="{ transformStyle: 'preserve-3d', transform }"
-    >
+    <div class="coin-tilt relative h-full w-full" :style="{ transform }">
       <!-- Rim: discs stacked along z give the coin its edge -->
       <div
         v-for="i in LAYERS"
@@ -97,11 +100,32 @@ onBeforeUnmount(() => window.removeEventListener('pointermove', onPointer));
         />
         <div class="absolute inset-0 rounded-full coin-sheen" />
       </div>
-    </motion.div>
-  </motion.div>
+    </div>
+  </div>
 </template>
 
 <style scoped>
+.coin-bob {
+  animation: coin-bob 6s ease-in-out infinite;
+}
+.coin-tilt {
+  transform-style: preserve-3d;
+  /* A slow ease-out stands in for the spring: the coin trails the pointer, then settles. */
+  transition: transform 1.1s cubic-bezier(0.16, 1, 0.3, 1);
+}
+@keyframes coin-bob {
+  50% {
+    translate: 0 var(--bob);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .coin-bob {
+    animation: none;
+  }
+  .coin-tilt {
+    transition: none;
+  }
+}
 .coin-face {
   background: radial-gradient(120% 120% at 30% 20%, #ffffff 0%, #f1eef6 45%, #d9d3e4 100%);
   box-shadow:

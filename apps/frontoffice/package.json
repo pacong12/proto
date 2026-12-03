@@ -22,6 +22,7 @@
     "clsx": "^2.1.1",
     "lightweight-charts": "^5.2.1",
     "lucide-vue-next": "^1.0.0",
+    "motion-utils": "~14.7.0",
     "motion-v": "^2.13.0",
     "radix-vue": "^1.9.17",
     "reka-ui": "^2.11.0",
