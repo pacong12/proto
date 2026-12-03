@@ -53,5 +53,5 @@ Interaksi dapat melewati infrastruktur terdesentralisasi:
 Semua layanan backend protokol menerapkan kebijakan keamanan _fail-closed_ (`INV-BE-3`) dan menolak penandatanganan langsung (`INV-BE-1`). Posisi smart contract dikunci secara permanen di locker non-kustodial (`INV-SC-2`).
 
 <Card>
-Untuk pertanyaan hukum, pengungkapan protokol, atau dukungan teknis, kunjungi [repositori GitHub](https://github.com/pacong12/proto) atau ikuti kanal komunitas resmi.
+Untuk pertanyaan hukum, pengungkapan protokol, atau dukungan teknis, kunjungi [repositori GitHub](https://github.com/Goton-Labs/launchpad) atau ikuti kanal komunitas resmi.
 </Card>

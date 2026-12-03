@@ -53,5 +53,5 @@ Interactions may route through decentralized infrastructure:
 All protocol backend services enforce fail-closed security policies (`INV-BE-3`) and reject direct signing (`INV-BE-1`). Smart contract positions are permanently locked in non-custodial lockers (`INV-SC-2`).
 
 <Card>
-For legal inquiries, protocol disclosures, or technical support, visit the [GitHub repository](https://github.com/pacong12/proto) or follow official community channels.
+For legal inquiries, protocol disclosures, or technical support, visit the [GitHub repository](https://github.com/Goton-Labs/launchpad) or follow official community channels.
 </Card>
