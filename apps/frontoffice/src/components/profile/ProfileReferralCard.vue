@@ -90,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import { openXIntent } from '@/lib/share-x';
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Check, Copy, Download, UserPlus } from 'lucide-vue-next';
@@ -141,12 +142,7 @@ async function saveCard() {
 }
 
 function postOnX() {
-  const text = `Join me on @gotondotfun: launch and trade memecoins on-chain.\n${link.value}`;
-  window.open(
-    `https://twitter.com/intent/tweet?text=${encodeURIComponent(text)}`,
-    '_blank',
-    'noopener,noreferrer',
-  );
+  openXIntent('Join me on @gotondotfun: launch and trade memecoins on-chain.', link.value);
 }
 const recent = computed(() =>
   stats.value.referees.slice(0, RECENT_LIMIT).map((r) => ({
