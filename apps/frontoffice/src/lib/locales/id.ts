@@ -83,7 +83,12 @@ const messages: Record<string, string> = {
   noCalloutsYet: 'Belum ada callout',
   viewReplies: 'Lihat balasan',
   creatorFeesLabel: 'Fee creator',
-  creatorFeesOwnerOnly: 'Hanya creator yang bisa klaim',
+  creatorFeesPaidTo: 'Dibayar ke',
+  creatorFeesEarned: 'Total diperoleh',
+  creatorFeesClaimed: 'Sudah diklaim',
+  creatorFeesClaimable: 'Bisa diklaim sekarang',
+  creatorFeesClaimRule:
+    'Hanya creator atau alamat penerima token ini yang bisa klaim, dan fee selalu dikirim ke alamat itu.',
   shareProfile: 'Bagikan Profil',
   searchPlaceholder: 'Cari token berdasarkan nama, simbol, atau alamat...',
   exploreLaunches: 'Jelajahi Peluncuran',

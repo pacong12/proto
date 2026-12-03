@@ -83,7 +83,12 @@ const messages: Record<string, string> = {
   noCalloutsYet: 'No callouts yet',
   viewReplies: 'View replies',
   creatorFeesLabel: 'Creator fees',
-  creatorFeesOwnerOnly: 'Only the creator can claim',
+  creatorFeesPaidTo: 'Paid to',
+  creatorFeesEarned: 'Earned so far',
+  creatorFeesClaimed: 'Claimed',
+  creatorFeesClaimable: 'Claimable now',
+  creatorFeesClaimRule:
+    'Only the creator or the address this token pays can claim, and the fees always go to that address.',
   shareProfile: 'Share Profile',
   searchPlaceholder: 'Search tokens by name, ticker, or address...',
   exploreLaunches: 'Explore Launches',

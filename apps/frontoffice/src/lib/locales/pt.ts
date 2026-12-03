@@ -83,7 +83,12 @@ const messages: Record<string, string> = {
   noCalloutsYet: 'Ainda sem callouts',
   viewReplies: 'Ver respostas',
   creatorFeesLabel: 'Taxas do criador',
-  creatorFeesOwnerOnly: 'Só o criador pode resgatar',
+  creatorFeesPaidTo: 'Pago a',
+  creatorFeesEarned: 'Ganho até agora',
+  creatorFeesClaimed: 'Resgatado',
+  creatorFeesClaimable: 'Resgatável agora',
+  creatorFeesClaimRule:
+    'Só o criador ou o endereço que este token paga pode resgatar, e as taxas vão sempre para esse endereço.',
   shareProfile: 'Compartilhar Perfil',
   searchPlaceholder: 'Buscar por nome, símbolo ou endereço...',
   tokenCol: 'Token',

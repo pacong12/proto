@@ -83,7 +83,12 @@ const messages: Record<string, string> = {
   noCalloutsYet: '아직 콜이 없습니다',
   viewReplies: '답글 보기',
   creatorFeesLabel: '크리에이터 수수료',
-  creatorFeesOwnerOnly: '크리에이터만 청구할 수 있습니다',
+  creatorFeesPaidTo: '지급 주소',
+  creatorFeesEarned: '누적 수익',
+  creatorFeesClaimed: '청구 완료',
+  creatorFeesClaimable: '지금 청구 가능',
+  creatorFeesClaimRule:
+    '크리에이터 또는 이 토큰의 지급 주소만 청구할 수 있으며, 수수료는 항상 그 주소로 전송됩니다.',
   shareProfile: '프로필 공유',
   searchPlaceholder: '이름, 티커 또는 주소로 검색...',
   tokenCol: '가상자산',

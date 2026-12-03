@@ -83,7 +83,12 @@ const messages: Record<string, string> = {
   noCalloutsYet: 'Noch keine Callouts',
   viewReplies: 'Antworten ansehen',
   creatorFeesLabel: 'Creator-Gebühren',
-  creatorFeesOwnerOnly: 'Nur der Creator kann sie abholen',
+  creatorFeesPaidTo: 'Ausgezahlt an',
+  creatorFeesEarned: 'Bisher verdient',
+  creatorFeesClaimed: 'Abgeholt',
+  creatorFeesClaimable: 'Jetzt abholbar',
+  creatorFeesClaimRule:
+    'Nur der Creator oder die Adresse, an die dieser Token zahlt, kann abholen, und die Gebühren gehen immer an diese Adresse.',
   shareProfile: 'Profil Teilen',
   searchPlaceholder: 'Nach Name, Symbol oder Adresse suchen...',
   tokenCol: 'Token',

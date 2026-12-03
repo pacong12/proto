@@ -456,27 +456,58 @@
         </Button>
       </div>
 
-      <!-- Creator fees: everyone sees the amount, only the creator (or their recipient) claims -->
-      <div v-if="creatorFeesFormatted" class="flex items-center justify-between gap-3">
-        <div class="min-w-0 space-y-0.5">
-          <span class="text-muted-foreground block">{{ t('creatorFeesLabel') }}</span>
-          <span class="font-semibold text-foreground text-sm tabular-nums block">
-            {{ creatorFeesFormatted }} {{ currencySymbol }}
-          </span>
-          <span v-if="!canClaimCreatorFees" class="text-muted-foreground block">
-            {{ t('creatorFeesOwnerOnly') }}
-          </span>
-        </div>
+      <!-- Creator fees: everyone sees them, only the creator (or their recipient) claims -->
+      <div v-if="creatorFeesFormatted" class="space-y-2.5">
+        <span class="text-muted-foreground block">{{ t('creatorFeesLabel') }}</span>
+        <dl class="space-y-1.5">
+          <div v-if="creatorFeesDetail" class="flex items-center justify-between gap-3">
+            <dt class="text-muted-foreground">{{ t('creatorFeesPaidTo') }}</dt>
+            <dd class="font-mono text-foreground">
+              <a
+                v-if="creatorFeesDetail.recipientUrl"
+                :href="creatorFeesDetail.recipientUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="hover:underline"
+                :title="creatorFeesDetail.recipient"
+              >
+                {{ shortenAddress(creatorFeesDetail.recipient, 8, 4) }}
+              </a>
+              <span v-else :title="creatorFeesDetail.recipient">
+                {{ shortenAddress(creatorFeesDetail.recipient, 8, 4) }}
+              </span>
+            </dd>
+          </div>
+          <div v-if="creatorFeesDetail?.earned" class="flex items-center justify-between gap-3">
+            <dt class="text-muted-foreground">{{ t('creatorFeesEarned') }}</dt>
+            <dd class="tabular-nums text-foreground">
+              {{ creatorFeesDetail.earned }} {{ currencySymbol }}
+            </dd>
+          </div>
+          <div v-if="creatorFeesDetail?.claimed" class="flex items-center justify-between gap-3">
+            <dt class="text-muted-foreground">{{ t('creatorFeesClaimed') }}</dt>
+            <dd class="tabular-nums text-foreground">
+              {{ creatorFeesDetail.claimed }} {{ currencySymbol }}
+            </dd>
+          </div>
+          <div class="flex items-center justify-between gap-3">
+            <dt class="text-muted-foreground">{{ t('creatorFeesClaimable') }}</dt>
+            <dd class="font-semibold text-foreground text-sm tabular-nums">
+              {{ creatorFeesFormatted }} {{ currencySymbol }}
+            </dd>
+          </div>
+        </dl>
         <Button
           v-if="canClaimCreatorFees"
           size="sm"
-          class="h-8 px-3 text-xs font-semibold rounded-lg cursor-pointer shrink-0"
+          class="w-full h-8 text-xs font-semibold rounded-lg cursor-pointer"
           :disabled="isClaimingCreatorFees || Number(creatorFeesFormatted) <= 0"
           @click="$emit('claimCreatorFees')"
         >
           <Loader2 v-if="isClaimingCreatorFees" class="w-3 h-3 animate-spin mr-1" />
           <span>{{ t('claimFees') }}</span>
         </Button>
+        <p class="text-muted-foreground leading-relaxed">{{ t('creatorFeesClaimRule') }}</p>
       </div>
     </div>
     <slot name="after-card" />
@@ -495,7 +526,13 @@ import { Popover, PopoverTrigger, PopoverContent } from '@/components/ui/popover
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
 import { useI18n } from '@/lib/i18n';
 import { formatPriceImpact } from '@/lib/pool-preview';
-import { formatCompactUsd, formatQuoteBalance, formatTokenBalance } from '@/lib/utils';
+import {
+  formatCompactUsd,
+  formatQuoteBalance,
+  formatTokenBalance,
+  shortenAddress,
+} from '@/lib/utils';
+import type { CreatorFeesDetail } from '@/composables/trade/useTradeCreatorFees';
 import type { LaunchedTokenEntity, NetworkConfig, PnlShare } from '@goton/shared-types';
 import { formatSignedPercent, formatSignedUsd } from '@/composables/usePnlShare';
 
@@ -535,6 +572,8 @@ interface Props {
   hasDividends?: boolean;
   /** The token's creator fees, shown to everyone; null before it has a fee splitter. */
   creatorFeesFormatted?: string | null;
+  /** Where the creator fees go and their running totals; null until they are read. */
+  creatorFeesDetail?: CreatorFeesDetail | null;
   canClaimCreatorFees?: boolean;
   isClaimingCreatorFees?: boolean;
 }

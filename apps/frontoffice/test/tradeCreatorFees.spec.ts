@@ -20,6 +20,7 @@ vi.mock('@goton/shared-types', async (orig) => ({
     uncollectedTax: 0n,
     creator: CREATOR,
     recipient: RECIPIENT,
+    claimed: 5n * 10n ** 16n,
   }),
 }));
 vi.mock('@/composables/useWallet', () => ({ useWallet: () => ({ account }) }));
@@ -35,6 +36,7 @@ describe('useTradeCreatorFees', () => {
     const page = {
       currentToken: ref({ address: '0x00000000000000000000000000000000000000aa' }),
       tokenNetwork: ref(ROBINHOOD_CHAIN),
+      explorerUrl: ref('https://explorer.example'),
     };
     const fees = useTradeCreatorFees(page as never);
     await fees.refreshCreatorFees();
@@ -42,6 +44,13 @@ describe('useTradeCreatorFees', () => {
     // Not connected: the claimable-now plus uncollected share is still shown.
     expect(fees.creatorFeesFormatted.value).toBe('0.0300');
     expect(fees.canClaimCreatorFees.value).toBe(false);
+    // Where it goes, and claimed so far plus claimable now as earned.
+    expect(fees.creatorFeesDetail.value).toEqual({
+      recipient: RECIPIENT,
+      recipientUrl: `https://explorer.example/address/${RECIPIENT}`,
+      claimed: '0.0500',
+      earned: '0.0800',
+    });
 
     account.value = VISITOR;
     expect(fees.canClaimCreatorFees.value).toBe(false);

@@ -83,7 +83,12 @@ const messages: Record<string, string> = {
   noCalloutsYet: 'Pas encore de callouts',
   viewReplies: 'Voir les réponses',
   creatorFeesLabel: 'Frais du créateur',
-  creatorFeesOwnerOnly: 'Seul le créateur peut réclamer',
+  creatorFeesPaidTo: 'Versé à',
+  creatorFeesEarned: "Gagné jusqu'ici",
+  creatorFeesClaimed: 'Réclamé',
+  creatorFeesClaimable: 'Réclamable maintenant',
+  creatorFeesClaimRule:
+    "Seul le créateur ou l'adresse que ce token paie peut réclamer, et les frais vont toujours à cette adresse.",
   shareProfile: 'Partager le profil',
   searchPlaceholder: 'Rechercher par nom, symbole ou adresse...',
   tokenCol: 'Jeton',
