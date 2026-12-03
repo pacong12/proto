@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: BUSL-1.1
 pragma solidity ^0.8.24;
 
 import {LaunchpadToken} from "../../core/LaunchpadToken.sol";
@@ -211,7 +211,7 @@ contract LaunchpadV2FactoryArc is IUnlockCallback, EmergencyPause {
      *         `vestingCliff`. The vault enforces the bounds (cliff <= duration, 7 days to 4 years). A
      *         separate function, so launchToken keeps its selector and never reaches the vault.
      */
-    // slither-disable-next-line unused-return (the schedule id is not needed; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (the schedule id is not needed)
     function launchTokenWithVesting(
         TokenMetadata calldata meta,
         TaxConfig calldata tax,
@@ -224,7 +224,7 @@ contract LaunchpadV2FactoryArc is IUnlockCallback, EmergencyPause {
         vestingVault.createSchedule(tokenAddress, msg.sender, creatorTokens, vestingCliff, vestingDuration);
     }
 
-    // slither-disable-next-line unused-return (unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (unused tuple fields)
     function _launch(TokenMetadata calldata meta, TaxConfig calldata tax, uint256 minTokensOut, address tokenRecipient)
         private
         returns (address tokenAddress, bytes32 poolId, uint256 creatorTokens)
@@ -357,7 +357,7 @@ contract LaunchpadV2FactoryArc is IUnlockCallback, EmergencyPause {
         return _collectCallback(payload);
     }
 
-    // slither-disable-next-line unused-return (unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (unused tuple fields)
     function _launchCallback(bytes memory payload) private returns (bytes memory) {
         (PoolKey memory key, bool quoteIsCurrency0, uint256 prebuyUsdc6, address recipient) =
             abi.decode(payload, (PoolKey, bool, uint256, address));
@@ -396,7 +396,7 @@ contract LaunchpadV2FactoryArc is IUnlockCallback, EmergencyPause {
         return abi.encode(tokensOut);
     }
 
-    // slither-disable-next-line unused-return (unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (unused tuple fields)
     function _collectCallback(bytes memory payload) private returns (bytes memory) {
         (PoolKey memory key, bool quoteIsCurrency0, address splitter) = abi.decode(payload, (PoolKey, bool, address));
         (int24 tickLower, int24 tickUpper) = _range(quoteIsCurrency0);
@@ -413,7 +413,7 @@ contract LaunchpadV2FactoryArc is IUnlockCallback, EmergencyPause {
         return abi.encode(quoteFees, tokenFees);
     }
 
-    // slither-disable-next-line unused-return (unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (unused tuple fields)
     function _settle(address currency, uint256 amount) private {
         if (amount == 0) return;
         poolManager.sync(currency);

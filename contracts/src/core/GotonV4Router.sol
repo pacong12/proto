@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: BUSL-1.1
 pragma solidity ^0.8.24;
 
 import {PoolKey} from "../interfaces/IUniswapV4.sol";
@@ -104,7 +104,7 @@ contract GotonV4Router is IUnlockCallback {
         }
     }
 
-    // slither-disable-next-line unused-return (unused tuple fields; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (unused tuple fields)
     function unlockCallback(bytes calldata data) external returns (bytes memory) {
         if (msg.sender != address(poolManager)) revert Unauthorized();
         SwapData memory s = abi.decode(data, (SwapData));

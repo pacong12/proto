@@ -1,4 +1,4 @@
-// SPDX-License-Identifier: MIT
+// SPDX-License-Identifier: BUSL-1.1
 pragma solidity ^0.8.24;
 
 import {PoolKey, PoolIdLibrary} from "../interfaces/IUniswapV4.sol";
@@ -179,7 +179,7 @@ contract GotonLimitOrders {
      *        stop-loss leg may fill; 0 = none.
      * @param slMinOut Quote floor for the stop-loss leg (trigger price minus the owner's slippage).
      */
-    // slither-disable-next-line reentrancy-balance,incorrect-equality (nonReentrant; balance deltas measure what arrived; zero check; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line reentrancy-balance,incorrect-equality (nonReentrant; balance deltas measure what arrived; zero check)
     function createSellOrder(
         address token,
         uint256 amount,
@@ -218,7 +218,7 @@ contract GotonLimitOrders {
     // ---------------------------------------------------------------------------
 
     /// @notice Fills a buy order on a bonding curve of the trusted factory.
-    // slither-disable-next-line unused-return (fills are checked against the owner's balance change, not the curve's return value; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (fills are checked against the owner's balance change, not the curve's return value)
     function executeBuyOnCurve(uint256 id, IBondingCurveLO curve) external nonReentrant {
         Order memory o = _open(id, true);
         _checkCurve(curve, o.token);
@@ -231,7 +231,7 @@ contract GotonLimitOrders {
     }
 
     /// @notice Fills a buy order in a Goton v4 pool through the trusted router.
-    // slither-disable-next-line unused-return (fills are checked against the owner's balance change, not the router's return value; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (fills are checked against the owner's balance change, not the router's return value)
     function executeBuyOnPool(uint256 id, PoolKey calldata key) external nonReentrant {
         Order memory o = _open(id, true);
         bool quoteIs0 = _checkPool(key, o.token);
@@ -244,7 +244,7 @@ contract GotonLimitOrders {
     }
 
     /// @notice Fills a sell order's take-profit or stop-loss leg on a bonding curve.
-    // slither-disable-next-line unused-return,incorrect-equality (output measured as this contract's balance change; zero check; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return,incorrect-equality (output measured as this contract's balance change; zero check)
     function executeSellOnCurve(uint256 id, IBondingCurveLO curve, Leg leg) external nonReentrant {
         Order memory o = _open(id, false);
         _checkCurve(curve, o.token);
@@ -266,7 +266,7 @@ contract GotonLimitOrders {
     }
 
     /// @notice Fills a sell order's take-profit or stop-loss leg in a Goton v4 pool.
-    // slither-disable-next-line unused-return (output measured as this contract's balance change; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return (output measured as this contract's balance change)
     function executeSellOnPool(uint256 id, PoolKey calldata key, Leg leg) external nonReentrant {
         Order memory o = _open(id, false);
         bool quoteIs0 = _checkPool(key, o.token);
@@ -288,7 +288,7 @@ contract GotonLimitOrders {
      * @notice Token price at a v4 tick as quote raw units per token raw unit, times 1e36.
      * @param quoteIs0 True when the quote is currency0 (the pool price is tokens per quote).
      */
-    // slither-disable-next-line divide-before-multiply (squares a 1e18-scaled square root to reach 1e36 without overflow; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line divide-before-multiply (squares a 1e18-scaled square root to reach 1e36 without overflow)
     function priceX36AtTick(int24 tick, bool quoteIs0) public pure returns (uint256) {
         uint256 sqrtP = TickMath.getSqrtPriceAtTick(tick);
         // price(currency1 per currency0) = (sqrtP / 2^96)^2; scaled by 1e36 through a 1e18 square root.
@@ -332,7 +332,7 @@ contract GotonLimitOrders {
     }
 
     /// @dev Executor fee from a native deposit, rounded to whole quote units the router accepts.
-    // slither-disable-next-line divide-before-multiply (rounds the fee down to whole quote units the router accepts; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line divide-before-multiply (rounds the fee down to whole quote units the router accepts)
     function _splitNative(uint256 amount) private view returns (uint256 fee, uint256 spend) {
         fee = ((amount / nativeScale) * EXECUTOR_FEE_BPS / BPS) * nativeScale;
         spend = amount - fee;
@@ -341,7 +341,7 @@ contract GotonLimitOrders {
     /// @dev Like the curve: the spot price and the TWAP must both be at or below the trigger. The TWAP
     ///      alone lags, so it would still fire stops after the price has recovered; spot alone can be
     ///      pushed below the trigger and back within one transaction.
-    // slither-disable-next-line unused-return,incorrect-equality (only the ticks are needed; zero check; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line unused-return,incorrect-equality (only the ticks are needed; zero check)
     function _checkPoolStop(PoolKey calldata key, bool quoteIs0, uint256 slPriceX36) private view {
         if (slPriceX36 == 0) revert NotTriggered();
         bytes32 poolId = key.toId();
@@ -363,7 +363,7 @@ contract GotonLimitOrders {
     }
 
     /// @dev Clears the allowance and returns unsold tokens of a partial fill. @return sold
-    // slither-disable-next-line reentrancy-balance (only reached from nonReentrant entry points; the order is already deleted; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line reentrancy-balance (only reached from nonReentrant entry points; the order is already deleted)
     function _settleTokens(Order memory o, address spender, uint256 tokensBefore) private returns (uint256 sold) {
         _approve(o.token, spender, 0);
         sold = tokensBefore - IERC20LO(o.token).balanceOf(address(this));
@@ -381,7 +381,7 @@ contract GotonLimitOrders {
         emit OrderFilled(id, msg.sender, BUY_FILL, spent, got, fee);
     }
 
-    // slither-disable-next-line incorrect-equality (a zero floor means the leg does not exist; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line incorrect-equality (a zero floor means the leg does not exist)
     function _finishSell(uint256 id, Order memory o, Leg leg, uint256 quoteOut, uint256 sold) private {
         uint256 floor = leg == Leg.TakeProfit ? o.minOut : o.slMinOut;
         if (floor == 0 || quoteOut < floor) revert InsufficientOutput();
@@ -400,7 +400,7 @@ contract GotonLimitOrders {
         else if (amount > 0 && !IERC20LO(quoteAsset).transfer(to, amount)) revert TransferFailed();
     }
 
-    // slither-disable-next-line incorrect-equality (skip zero transfers; see docs/audit/AUDIT-VERIFICATION.md)
+    // slither-disable-next-line incorrect-equality (skip zero transfers)
     function _sendNative(address to, uint256 amount) private {
         if (amount == 0) return;
         (bool ok,) = to.call{value: amount}("");

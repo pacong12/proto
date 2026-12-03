@@ -51,3 +51,4 @@ jobs:
         run: |
           gh workflow run deploy-vps.yml --ref production
           gh workflow run deploy-api-docker.yml --ref production
+          gh workflow run publish-public.yml --ref production

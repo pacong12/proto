@@ -1,0 +1,23 @@
+# Paths copied from this private repository into the public repository Goton-Labs/launchpad.
+# Only tracked files under these paths are exported. Anything not listed here stays private,
+# so a new file never leaks by default. Review every addition: the public repository is
+# readable by anyone, and its history cannot be taken back.
+
+# Smart contracts: sources, tests, deploy and verify scripts. Legacy contracts stay in because
+# tokens launched from earlier factories are still live and two lifecycle tests import them.
+contracts/src
+contracts/test
+contracts/script
+contracts/scripts/verify-robinhood.sh
+contracts/scripts/verify-sourcify.sh
+contracts/foundry.toml
+contracts/remappings.txt
+
+# Integration packages: contract ABIs and the curve and fee math.
+packages/contracts-abi/src
+packages/contracts-abi/test
+packages/contracts-abi/scripts
+packages/contracts-abi/tsconfig.json
+packages/math-sdk/src
+packages/math-sdk/test
+packages/math-sdk/tsconfig.json

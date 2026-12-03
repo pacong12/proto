@@ -45,7 +45,7 @@ contract DeployRobinhoodV2 is Script {
             deployer = msg.sender;
         }
 
-        // Mainnet admin goes to a Safe multisig (docs/KEY-CUSTODY.md); fees default to it too.
+        // Mainnet admin goes to a Safe multisig; fees default to it too.
         address ownerSafe = vm.envOr("OWNER_SAFE", address(0));
         if (ownerSafe == address(0) && block.chainid == 4663 && !vm.envOr("ALLOW_EOA_OWNER", false)) {
             revert("Set OWNER_SAFE (Safe multisig) for mainnet, or ALLOW_EOA_OWNER=true");
