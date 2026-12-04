@@ -12,8 +12,9 @@ GitHub Actions akan:
 
 1. Terhubung ke VPS melalui SSH (`appleboy/ssh-action`).
 2. Masuk ke direktori aplikasi (`/var/www/proto`).
-3. Menjalankan `git fetch origin production && git reset --hard origin/production`.
-4. Membangun ulang container `redis` dan `api` dengan `docker compose up -d --build --no-deps redis api`.
+3. Menjalankan `git fetch origin production` lalu `git merge --ff-only` (lewat deploy key read-only
+   `github.com-goton`; perubahan lokal tidak dihapus, histori yang bercabang menghentikan deploy).
+4. Membangun ulang container `api` saja dengan `docker compose up -d --build --no-deps api` (Redis tidak ikut restart).
 5. Melakukan health check (`http://127.0.0.1:3011/health`).
 
 Hardening server (SSH, firewall, fail2ban, update otomatis): lihat `docs/VPS_SECURITY.md`.
@@ -25,10 +26,20 @@ Hardening server (SSH, firewall, fail2ban, update otomatis): lihat `docs/VPS_SEC
 Jalankan perintah ini sekali saja di terminal VPS Anda:
 
 ```bash
-# 1. Buat folder dan clone repository
+# 1. Buat deploy key read-only (repo private), lalu clone lewat SSH (sebagai user deploy)
+ssh-keygen -t ed25519 -N "" -C "goton-vps-read-only" -f ~/.ssh/github_goton_ro
+cat >> ~/.ssh/config << 'CFG'
+Host github.com-goton
+    HostName github.com
+    User git
+    IdentityFile ~/.ssh/github_goton_ro
+    IdentitiesOnly yes
+CFG
+# Daftarkan ~/.ssh/github_goton_ro.pub di GitHub: Settings -> Deploy keys, JANGAN centang
+# "Allow write access". Lalu:
 mkdir -p /var/www/proto
 cd /var/www/proto
-git clone https://github.com/pacong12/proto.git .
+git clone git@github.com-goton:pacong12/proto.git .
 
 # 2. Siapkan file .env untuk backend di VPS
 cat << 'EOF' > .env
