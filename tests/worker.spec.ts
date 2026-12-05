@@ -181,3 +181,54 @@ describe('CSP parity between the worker and the nginx fallback', () => {
     expect(m![1]).toBe(workerCsp);
   });
 });
+
+describe('edge worker RPC proxy', () => {
+  const rpc = (
+    body: unknown,
+    init: { origin?: string | null; method?: string; path?: string } = {},
+  ) => {
+    const headers: Record<string, string> = { 'content-type': 'application/json' };
+    if (init.origin !== null) headers.origin = init.origin ?? 'https://goton.fun';
+    return worker.fetch(
+      new Request(`https://goton.fun${init.path ?? '/rpc/robinhood'}`, {
+        method: init.method ?? 'POST',
+        headers,
+        body: init.method === 'GET' ? undefined : JSON.stringify(body),
+      }),
+      makeEnv(),
+    );
+  };
+
+  it('forwards read calls to the chain RPC unchanged', async () => {
+    const calls: { url: string; body: string }[] = [];
+    const realFetch = globalThis.fetch;
+    globalThis.fetch = (async (url: string, init: RequestInit) => {
+      calls.push({ url, body: String(init.body) });
+      return new Response('{"jsonrpc":"2.0","id":1,"result":"0x10"}', { status: 200 });
+    }) as typeof fetch;
+    try {
+      const res = await rpc({ jsonrpc: '2.0', id: 1, method: 'eth_blockNumber', params: [] });
+      expect(res.status).toBe(200);
+      expect(await res.json()).toEqual({ jsonrpc: '2.0', id: 1, result: '0x10' });
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      expect(calls).toHaveLength(1);
+      expect(calls[0]!.url).toBe('https://rpc.mainnet.chain.robinhood.com');
+      expect(JSON.parse(calls[0]!.body).method).toBe('eth_blockNumber');
+    } finally {
+      globalThis.fetch = realFetch;
+    }
+  });
+
+  it('refuses other sites, other verbs, unknown chains and write methods', async () => {
+    const call = { jsonrpc: '2.0', id: 1, method: 'eth_chainId', params: [] };
+    expect((await rpc(call, { origin: 'https://evil.example' })).status).toBe(403);
+    expect((await rpc(call, { origin: null })).status).toBe(403);
+    expect((await rpc(call, { method: 'GET' })).status).toBe(405);
+    expect((await rpc(call, { path: '/rpc/nowhere' })).status).toBe(404);
+    const send = { jsonrpc: '2.0', id: 1, method: 'eth_sendRawTransaction', params: ['0x00'] };
+    expect((await rpc(send)).status).toBe(403);
+    // One disallowed call in a batch refuses the whole batch.
+    expect((await rpc([call, send])).status).toBe(403);
+    expect((await rpc(Array.from({ length: 21 }, () => call))).status).toBe(400);
+  });
+});
