@@ -44,14 +44,19 @@ token lookups iterate it. The frontend picks a chain's adapter by its launch mod
 builds its viem clients, AppKit networks and wallet chain metadata from `CHAINS`. Behaviour that differs
 between chains is read from the config, never from a chain ID:
 
-| Difference                   | Source                                                         |
-| :--------------------------- | :------------------------------------------------------------- |
-| Launch flow, UI copy         | `getLaunchModel(chainId)` (`bonding-curve` / `v4-in-pool`)     |
-| Quote USD price              | `stableQuoteUsd(net)` (stablecoin quote = $1), else ETH price  |
-| Native wei per quote unit    | `nativeWeiPerQuoteUnit(net)` (`quoteTokenDecimals`)            |
-| Keeper thresholds            | `net.keeper` (`KEEPER_MIN_QUOTE_<SLUG>` overrides `minQuote`)  |
-| Indexer lag, backfill limits | `blockTimeMs`, `maxLogBlockRange`, `backfillRequestIntervalMs` |
-| Viem / wallet chain          | `toViemChain(net)`, `rpcUrlsFor(net)`, `blockExplorerName`     |
+| Difference                   | Source                                                          |
+| :--------------------------- | :-------------------------------------------------------------- |
+| Launch flow, UI copy         | `getLaunchModel(chainId)` (`bonding-curve` / `v4-in-pool`)      |
+| Quote USD price              | `stableQuoteUsd(net)` (stablecoin quote = $1), else ETH price   |
+| Native wei per quote unit    | `nativeWeiPerQuoteUnit(net)` (`quoteTokenDecimals`)             |
+| Keeper thresholds            | `net.keeper` (`KEEPER_MIN_QUOTE_<SLUG>` overrides `minQuote`)   |
+| Indexer lag, backfill limits | `blockTimeMs`, `maxLogBlockRange`, `backfillRequestIntervalMs`  |
+| Viem / wallet chain          | `toViemChain(net)`, `rpcUrlsFor(net)`, `blockExplorerName`      |
+| Browser RPC fallback         | `net.rpcProxyPath`, served by `worker.ts` `RPC_PROXY_UPSTREAMS` |
+
+Robinhood's public RPC hostname is blocked by several Indonesian ISPs, so the web app retries reads through
+`/rpc/robinhood` on its own origin. The worker forwards read methods only, from the site's own pages only.
+Wallets still send transactions through their own RPC.
 
 Chain-agnostic contracts used by every chain live in `contracts/src/core/`: `LaunchpadToken`, `BondingCurve`,
 `GotonV4Hook` (singleton v4 hook with TWAP oracle), `GotonFeeSplitter` (per-token fees and streamed dividends),
