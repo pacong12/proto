@@ -24,8 +24,29 @@ import { assertTermsAccepted } from './consent';
 // Internal helpers
 // ---------------------------------------------------------------------------
 
+/**
+ * The chain's same-origin RPC proxy as an absolute URL, or null outside a browser or without one.
+ * It goes last: the direct RPC answers most visitors, and the proxy only carries those it fails.
+ */
+export function rpcProxyUrl(cfg: NetworkConfig, origin?: string): string | null {
+  const base = origin ?? (typeof window === 'undefined' ? undefined : window.location.origin);
+  if (!cfg.rpcProxyPath || !base) return null;
+  return new URL(cfg.rpcProxyPath, base).toString();
+}
+
 function createPublicTransport(cfg: NetworkConfig) {
   const urls = rpcUrlsFor(cfg);
+  const proxy = rpcProxyUrl(cfg);
+  if (proxy) {
+    // A blocked hostname fails the same way every time, so retrying it only delays the proxy.
+    return fallback(
+      [
+        ...urls.map((url) => http(url, { retryCount: 0, timeout: 8_000 })),
+        http(proxy, { retryCount: 2, retryDelay: 500, timeout: 10_000 }),
+      ],
+      { rank: false },
+    );
+  }
   if (urls.length === 1) {
     return http(urls[0], { retryCount: 3, retryDelay: 500, timeout: 10_000 });
   }
