@@ -188,6 +188,92 @@ function buildCsp(reportUri?: string): string {
   return directives.join('; ');
 }
 
+/**
+ * Same-origin JSON-RPC proxies for chains whose public RPC hostname some ISPs block (several
+ * Indonesian ISPs answer rpc.mainnet.chain.robinhood.com with a block page). The app falls back to
+ * /rpc/<slug> when the direct RPC fails. Read methods only, from this site's own pages only, so the
+ * worker never becomes an open relay or a way to send transactions.
+ */
+export const RPC_PROXY_UPSTREAMS: Readonly<Record<string, string>> = {
+  robinhood: 'https://rpc.mainnet.chain.robinhood.com',
+};
+
+const RPC_PROXY_METHODS = new Set([
+  'eth_chainId',
+  'net_version',
+  'eth_blockNumber',
+  'eth_call',
+  'eth_estimateGas',
+  'eth_gasPrice',
+  'eth_maxPriorityFeePerGas',
+  'eth_feeHistory',
+  'eth_getBalance',
+  'eth_getCode',
+  'eth_getStorageAt',
+  'eth_getTransactionCount',
+  'eth_getTransactionByHash',
+  'eth_getTransactionReceipt',
+  'eth_getBlockByNumber',
+  'eth_getBlockByHash',
+  'eth_getLogs',
+]);
+const RPC_PROXY_MAX_BODY = 64 * 1024;
+const RPC_PROXY_MAX_BATCH = 20;
+
+function rpcProxyError(status: number, message: string): Response {
+  return new Response(
+    JSON.stringify({ jsonrpc: '2.0', id: null, error: { code: -32600, message } }),
+    {
+      status,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    },
+  );
+}
+
+/** Proxies one /rpc/<slug> request, or answers why it was refused. */
+export async function proxyRpc(request: Request, url: URL, slug: string): Promise<Response> {
+  const upstream = RPC_PROXY_UPSTREAMS[slug];
+  if (!upstream) return rpcProxyError(404, 'unknown chain');
+  if (request.method !== 'POST') return rpcProxyError(405, 'POST only');
+  // Browsers always send Origin on a POST; requiring our own keeps other sites from using it.
+  if (request.headers.get('origin') !== url.origin) return rpcProxyError(403, 'forbidden origin');
+  const length = Number(request.headers.get('content-length') ?? '0');
+  if (length > RPC_PROXY_MAX_BODY) return rpcProxyError(413, 'request too large');
+
+  const body = await request.text();
+  if (body.length > RPC_PROXY_MAX_BODY) return rpcProxyError(413, 'request too large');
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(body);
+  } catch {
+    return rpcProxyError(400, 'invalid JSON');
+  }
+  const calls = Array.isArray(parsed) ? parsed : [parsed];
+  if (calls.length === 0 || calls.length > RPC_PROXY_MAX_BATCH) {
+    return rpcProxyError(400, 'batch size out of range');
+  }
+  for (const call of calls) {
+    const method = (call as { method?: unknown } | null)?.method;
+    if (typeof method !== 'string' || !RPC_PROXY_METHODS.has(method)) {
+      return rpcProxyError(403, 'method not allowed');
+    }
+  }
+
+  try {
+    const res = await fetch(upstream, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body,
+    });
+    return new Response(res.body, {
+      status: res.status,
+      headers: { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' },
+    });
+  } catch {
+    return rpcProxyError(502, 'upstream unreachable');
+  }
+}
+
 export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const startTime = performance.now();
@@ -212,6 +298,9 @@ export default {
     ) {
       return new Response('Not Found', { status: 404 });
     }
+
+    const rpcProxy = /^\/rpc\/([a-z0-9-]+)$/.exec(url.pathname);
+    if (rpcProxy) return proxyRpc(request, url, rpcProxy[1]!);
 
     const legal = legalRedirect(url.pathname, env);
     if (legal) return legal;

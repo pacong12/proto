@@ -32,6 +32,12 @@ export interface NetworkConfig {
   };
   rpcUrl: string;
   rpcUrls?: string[];
+  /**
+   * Same-origin path the web app's edge worker proxies to this chain's RPC (worker.ts
+   * RPC_PROXY_UPSTREAMS). The browser falls back to it when the direct RPC fails, e.g. where an ISP
+   * blocks the RPC hostname. Read methods only; the server side never uses it.
+   */
+  rpcProxyPath?: string;
   /** Average block time; turns durations into block counts (indexer lag, backfill windows). */
   blockTimeMs: number;
   /** Widest eth_getLogs block span every RPC in `rpcUrls` accepts; history backfills stay within it. */
