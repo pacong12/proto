@@ -7,14 +7,55 @@ over. Work through the steps in order: several settings are immutable once deplo
 ## 1. Keys and owners
 
 - [ ] New deployer key, kept in a Foundry keystore (`cast wallet import deployer --interactive`)
-      or on a hardware wallet. Never in `.env`. Fund it with only what the deploy costs
-      (about 19M gas on Robinhood Chain for the full stack).
+      or on a hardware wallet. Never in `.env`. Fund it with only what the deploy costs (see
+      "Gas and funding" below). The same address can deploy on every chain.
 - [ ] Safe multisig on each chain with hardware-wallet signers. It becomes every owner and the
       default treasury (`OWNER_SAFE`).
-- [x] New keeper key for the API (`KEEPER_PRIVATE_KEY`); it only pays gas. Prepared on the VPS
-      (`0xBD9b…88E3`, funded with the old keeper's balance); it starts with the release deploy.
+- [x] New keeper key for the API; it only pays gas. Prepared on the VPS (`0xBD9b…88E3`) as a
+      Docker secret file (`KEEPER_PRIVATE_KEY_FILE_HOST`); see `docs/KEEPER.md`.
 - [ ] Optional incident-response guardian (`EMERGENCY_GUARDIAN`). It can pause launches and curve
       buys, never exits or graduation.
+
+### Gas and funding
+
+Simulated on 2026-12-05 with `forge script` (no broadcast) against each mainnet RPC, at the gas price
+forge estimated then. Prices used: ETH $1,367, HYPE $58.07; Arc pays gas in native USDC.
+
+| Script                             | Robinhood Chain (4663)     | Arc (5042)               | Elysium (99901)            |
+| ---------------------------------- | -------------------------- | ------------------------ | -------------------------- |
+| Main stack (`Deploy<Chain>.s.sol`) | 21.09M gas, 0.00087 ETH    | 16.34M gas, 0.82 USDC    | 16.19M gas, 0.0162 HYPE    |
+| `DeployLimitOrders.s.sol`          | 2.62M gas, 0.00011 ETH     | 2.62M gas, 0.13 USDC     | 2.62M gas, 0.0026 HYPE     |
+| `DeployTeamSplitterFactory.s.sol`  | 1.08M gas, 0.00004 ETH     | 1.08M gas, 0.05 USDC     | 1.08M gas, 0.0011 HYPE     |
+| **Total**                          | **24.79M gas, 0.0010 ETH** | **20.04M gas, 1.0 USDC** | **19.89M gas, 0.020 HYPE** |
+| Gas price at the time              | 0.041 gwei                 | 50 gwei                  | 1 gwei                     |
+
+Suggested balances before the switch (the deployer gets about five times its estimate as headroom
+for a gas spike or a repeated transaction):
+
+| Wallet                                       | Robinhood Chain     | Arc                | Elysium               |
+| -------------------------------------------- | ------------------- | ------------------ | --------------------- |
+| New deployer                                 | 0.005 ETH           | 5 USDC             | 0.1 HYPE              |
+| The Safe signer that executes                | 0.0005 ETH          | 0.5 USDC           | 0.01 HYPE             |
+| `0x555C…b0c2` (hands the old contracts over) | 0.0003 ETH          | 0.3 USDC           | 0.005 HYPE (optional) |
+| Keeper `0xBD9b…88E3`, topped up to           | 0.002 ETH           | 2 USDC             | 0.1 HYPE              |
+| **Total per chain**                          | **about 0.007 ETH** | **about 5.8 USDC** | **about 0.2 HYPE**    |
+
+About $27 in all. Only one Safe signer sends transactions; the others sign on their hardware wallets
+and need no balance. The old Elysium contracts have no launches, so handing them to the Safe is
+optional. Re-run the simulations right before the deploy: gas prices move, and the contracts may
+have grown since this table.
+
+```bash
+cd contracts
+# Export PRIVATE_KEY first; any throwaway test key works because nothing is broadcast.
+ALLOW_EOA_OWNER=true PROTOCOL_FEE_RECIPIENT=<treasury> \
+  forge script script/robinhood/DeployRobinhoodV2.s.sol --rpc-url https://rpc.mainnet.chain.robinhood.com
+# Same for script/arc/DeployArc.s.sol (https://rpc.mainnet.arc.io) and
+# script/elysium/DeployElysium.s.sol (https://rpc.elysium.kinetiq.xyz); then DeployLimitOrders
+# (HOOK, ROUTER, and CURVE_FACTORY on Robinhood) and DeployTeamSplitterFactory on each chain.
+```
+
+Read the "Estimated amount required" line; it is in the chain's native unit (ETH, USDC or HYPE).
 
 ## 2. Contracts
 
@@ -28,6 +69,8 @@ Dry-run each script on a fork first (`--fork-url … --sender <deployer>`), then
       `LaunchpadV2Factory.protocolFeeRecipient` is **immutable**; check the logged fee recipient
       before broadcasting.
 - [ ] Arc: `OWNER_SAFE=… forge script script/arc/DeployArc.s.sol`.
+- [ ] Elysium: `OWNER_SAFE=… forge script script/elysium/DeployElysium.s.sol`. With a Safe as
+      hook admin, the script logs the `setFactory` and `setGuardian` calls the Safe must make.
 - [ ] Limit orders, per chain, with the addresses just deployed (no defaults on purpose):
       `CURVE_FACTORY=… ROUTER=… HOOK=… forge script script/DeployLimitOrders.s.sol`
       (Arc: no `CURVE_FACTORY`; USDC and its 1e12 scale are picked from the chain id).
