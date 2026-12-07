@@ -368,7 +368,7 @@ function shareOnX(): void {
   const position =
     isCall.value && call.positionUsd ? ` (holding $${call.positionUsd.toFixed(0)})` : '';
   const quote = clipWords(call.content, 180);
-  openXIntent(`${head}${position}\n\n"${quote}"\n\nvia @gotondotfun`, getPostUrl() || undefined);
+  openXIntent(`${head}${position}\n\n"${quote}"\n\nvia @gotonfun`, getPostUrl() || undefined);
 }
 async function exportPnlCardCanvas(): Promise<string | null> {
   if (typeof document === 'undefined' || !props.call) return null;

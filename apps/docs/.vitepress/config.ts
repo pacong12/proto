@@ -313,7 +313,7 @@ export default defineConfig({
       },
     ],
     ['meta', { name: 'twitter:card', content: 'summary_large_image' }],
-    ['meta', { name: 'twitter:site', content: '@gotondotfun' }],
+    ['meta', { name: 'twitter:site', content: '@gotonfun' }],
     [
       'meta',
       {
@@ -1190,7 +1190,7 @@ export default defineConfig({
       level: [2, 3],
       label: 'On this page',
     },
-    socialLinks: [{ icon: 'x', link: 'https://x.com/gotondotfun' }],
+    socialLinks: [{ icon: 'x', link: 'https://x.com/gotonfun' }],
     footer: {
       message: 'Core contracts released under BUSL-1.1; interfaces under MIT.',
       copyright:
