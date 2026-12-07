@@ -1,5 +1,29 @@
 # Changelog
 
+## [0.13.0](https://github.com/pacong12/proto/compare/v0.12.0...v0.13.0) (2026-12-07)
+
+
+### Features
+
+* **contracts:** add the Elysium in-pool v4 launch factory ([#296](https://github.com/pacong12/proto/issues/296)) ([4324a57](https://github.com/pacong12/proto/commit/4324a571958193a41475ca70b16ef97aaaa53974))
+* **frontoffice:** redesign the app pages, add a landing page and live launches ([#300](https://github.com/pacong12/proto/issues/300)) ([3b8369e](https://github.com/pacong12/proto/commit/3b8369e94fdc6e315ed6d0a074079f2841be70c9))
+* **frontoffice:** show where creator fees go and their totals on the token page ([#307](https://github.com/pacong12/proto/issues/307)) ([0f59c14](https://github.com/pacong12/proto/commit/0f59c1437d436cbc22e3c46cd6779a4f26cbe40b))
+* **infra:** hand the keeper key to the api as a Docker secret ([#310](https://github.com/pacong12/proto/issues/310)) ([bc71527](https://github.com/pacong12/proto/commit/bc715277368d9cd8ed1caed365ec12651c79f106))
+* **scripts:** publish an allowlisted export to the public repository ([#301](https://github.com/pacong12/proto/issues/301)) ([d8c7782](https://github.com/pacong12/proto/commit/d8c77820c7fdce3fa4b78e04650631c929308b88))
+* **shared-types:** add the Elysium network and an ENABLED_CHAINS switch ([#297](https://github.com/pacong12/proto/issues/297)) ([dbdc196](https://github.com/pacong12/proto/commit/dbdc1961032fab3e1ea6e396384a2fee4f85be24))
+* **shared-types:** default Elysium mainnet to Goton's deployed contracts ([#303](https://github.com/pacong12/proto/issues/303)) ([1c8c099](https://github.com/pacong12/proto/commit/1c8c099b4669ad8874617f9615fa86d4593f4e4f))
+* **shared-types:** fail Elysium mainnet over to a second public RPC ([#306](https://github.com/pacong12/proto/issues/306)) ([710c0db](https://github.com/pacong12/proto/commit/710c0dbfdc5bdaa6e9e19416efa7061425d43bae))
+* **worker:** add a coming-soon mode that gates the app before launch ([#315](https://github.com/pacong12/proto/issues/315)) ([20b5eda](https://github.com/pacong12/proto/commit/20b5edaa645e8e0654ceaf32803242a9fb22c84b))
+* **worker:** proxy Robinhood RPC reads through the site's own origin ([#312](https://github.com/pacong12/proto/issues/312)) ([52ec569](https://github.com/pacong12/proto/commit/52ec56984b7888f6618564e8da70df06b68d5667))
+
+
+### Bug Fixes
+
+* **contracts:** close the Elysium audit findings that code can fix ([#305](https://github.com/pacong12/proto/issues/305)) ([8692fd8](https://github.com/pacong12/proto/commit/8692fd83847b8c3565c31f2f35a85256318d6f27))
+* **frontoffice:** raise body copy and form fields to a readable size ([#308](https://github.com/pacong12/proto/issues/308)) ([4d664eb](https://github.com/pacong12/proto/commit/4d664eb44255f2b92204002d0bb5bd29af84ff2e))
+* **frontoffice:** use the [@gotonfun](https://github.com/gotonfun) X account in links, meta tags and share text ([#316](https://github.com/pacong12/proto/issues/316)) ([368b312](https://github.com/pacong12/proto/commit/368b31212a8f7a61a13060d80d598d12c8487448))
+* **scripts:** allow public EVM addresses in the public export secret scan ([#302](https://github.com/pacong12/proto/issues/302)) ([891ffb5](https://github.com/pacong12/proto/commit/891ffb5a142c0e1cc443ac0441c591b07a22fbd0))
+
 ## [0.12.0](https://github.com/pacong12/proto/compare/v0.11.0...v0.12.0) (2026-12-01)
 
 
