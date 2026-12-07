@@ -75,8 +75,12 @@ Dry-run each script on a fork first (`--fork-url … --sender <deployer>`), then
       `CURVE_FACTORY=… ROUTER=… HOOK=… forge script script/DeployLimitOrders.s.sol`
       (Arc: no `CURVE_FACTORY`; USDC and its 1e12 scale are picked from the chain id).
 - [ ] Team splitter factory per chain: `script/DeployTeamSplitterFactory.s.sol`.
-- [ ] The Safe calls `acceptOwnership()` on the Robinhood factory, graduator and buyback, and on
-      the Arc factory and buyback. Until then the deployer is still the owner.
+- [ ] The Safe calls `acceptOwnership()` on the Robinhood factory, graduator, buyback and vesting
+      vault, on the Arc factory, buyback and vesting vault, and on the Elysium factory, buyback and
+      vesting vault. Until then the deployer is still the owner.
+- [ ] The Safe, which is the hook admin on every chain, calls `hook.setFactory` (Robinhood: the
+      graduator; Arc and Elysium: the factory). Graduation (Robinhood) and launches (Arc, Elysium)
+      revert until it does.
 - [ ] Verify the contracts on the explorers. Both chains use Blockscout, which imports Sourcify:
       run `bash scripts/verify-sourcify.sh <chainId> <address> <path:Contract>` in `contracts/`
       from the deploy commit for each contract (constructor arguments are read from the creation
