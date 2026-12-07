@@ -56,10 +56,10 @@ Amounts in `token` fields are raw units (strings). Prices are numbers.
 | :----------------------- | :------------------------------------------- | :------------------------------------------------------------- | :---------------------------------- |
 | RPC                      | https://rpc.mainnet.chain.robinhood.com      | https://rpc.mainnet.arc.io                                     | https://rpc.elysium.kinetiq.xyz     |
 | Quote currency           | native ETH (`address(0)` in pools)           | USDC `0x3600000000000000000000000000000000000000` (6 decimals) | native HYPE (`address(0)` in pools) |
-| Uniswap v4 hook          | `0xb5C88A6101e6b979Ad63Bf5e6302dF8F031360Cc` | `0xb5C88A6101e6b979Ad63Bf5e6302dF8F031360Cc`                   | —                                   |
-| GotonV4Router            | `0x5F88CE2BeD0f2639133b5EeB8b8fFE1fD50BA2dc` | `0xD8Ec94F07f590F8Ceb620A8D17Bb555fBde366f1`                   | —                                   |
-| GotonLimitOrders         | `0x2f3212D06104eEbb5bA4FA934B9B55b906dC3F61` | `0x3983F223E7Ef0B3c24b3a8F76Db96ed4Bf349Ee6`                   | —                                   |
-| GotonTeamSplitterFactory | `0xF2187BdcDcdB0999Bf1143b18089dc37c09f7Ef4` | `0x1F64014D2fA9B8Dd277E2Fbd6581553916175C09`                   | —                                   |
+| Uniswap v4 hook          | `0x02c618481f48159AA40C7D081B387056D0df20CC` | `0x02c618481f48159AA40C7D081B387056D0df20CC`                   | —                                   |
+| GotonV4Router            | `0xdB96B5d3AEcC96643D2b95BeC4ebce6ab6ca54ff` | `0xf08b4B11568d4ca962e8C71A1B28d6051b405E51`                   | —                                   |
+| GotonLimitOrders         | `0x64E912BfA84FB6166c2e6BdAc7720346C7837BF0` | `0xc88A4B7B67d8e6f68288253150A9A5F1CB071A46`                   | —                                   |
+| GotonTeamSplitterFactory | `0xE59745F05aA40103bA8d87891b53A28FCbB3B1EB` | `0x44BC06A5e2cF10494E3b950f88E79DBCaCb8f0dD`                   | —                                   |
 
 Always cross-check with https://docs.goton.fun/integration/contracts before the first trade.
 
