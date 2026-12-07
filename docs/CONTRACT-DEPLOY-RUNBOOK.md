@@ -137,15 +137,26 @@ RH_TEAM_SPLITTER_FACTORY=0x...   ARC_TEAM_SPLITTER_FACTORY=0x...
 ## 6. Hand ownership to the Safe
 
 The scripts only _propose_ the Safe (two-step ownership). Until the Safe calls `acceptOwnership()`,
-the deployer is still the owner. There are five contracts: Robinhood factory, graduator and buyback,
-and Arc factory and buyback.
+the deployer is still the owner. There are seven contracts: Robinhood factory, graduator, buyback and
+vesting vault, and Arc factory, buyback and vesting vault.
+
+With `OWNER_SAFE` set, the Safe is also the **hook admin** on both chains. That admin (pause, unpause,
+guardian, `setFactory`) is fixed in the hook's constructor and can never move, so the scripts give it
+to the Safe instead of the deployer. The deployer therefore cannot wire the hook: the Safe sends
+`hook.setFactory` once, and until it does, graduation on Robinhood Chain and every launch on Arc
+revert (fail closed). The deploy logs print the exact call (`Safe must call hook.setFactory(...)`).
+If you set `EMERGENCY_GUARDIAN`, the Safe also sends `hook.setGuardian(guardian)`.
 
 Each Safe transaction commits to the Safe's nonce, so finish one (hash, sign, exec) before you start
 the next:
 
 ```bash
 DATA=$(cast calldata "acceptOwnership()")
-# Repeat for: $RH_FACTORY $RH_GRADUATOR $RH_BUYBACK on $RH, then $ARC_FACTORY $ARC_BUYBACK on $ARC
+# Repeat for: $RH_FACTORY $RH_GRADUATOR $RH_BUYBACK $RH_VESTING on $RH,
+# then $ARC_FACTORY $ARC_BUYBACK $ARC_VESTING on $ARC
+# Then wire the hooks the same way, one Safe transaction each:
+#   TARGET=$RH_HOOK  DATA=$(cast calldata "setFactory(address)" $RH_GRADUATOR)  RPC=$RH
+#   TARGET=$ARC_HOOK DATA=$(cast calldata "setFactory(address)" $ARC_FACTORY)   RPC=$ARC
 TARGET=$RH_FACTORY RPC=$RH
 ../scripts/safe/safe-tx.sh hash --rpc-url $RPC --safe $SAFE --to $TARGET --data $DATA
 # Each of 2 signers, on their own machine:
@@ -161,8 +172,11 @@ Every line must print the expected value:
 
 ```bash
 # Owners: all = $SAFE
-for C in $RH_FACTORY $RH_GRADUATOR $RH_BUYBACK; do cast call $C "owner()(address)" --rpc-url $RH; done
-for C in $ARC_FACTORY $ARC_BUYBACK; do cast call $C "owner()(address)" --rpc-url $ARC; done
+for C in $RH_FACTORY $RH_GRADUATOR $RH_BUYBACK $RH_VESTING; do cast call $C "owner()(address)" --rpc-url $RH; done
+for C in $ARC_FACTORY $ARC_BUYBACK $ARC_VESTING; do cast call $C "owner()(address)" --rpc-url $ARC; done
+# Hook admin: = $SAFE (immutable)
+cast call $RH_HOOK  "deployer()(address)" --rpc-url $RH
+cast call $ARC_HOOK "deployer()(address)" --rpc-url $ARC
 
 # Robinhood wiring
 cast call $RH_FACTORY   "protocolFeeRecipient()(address)" --rpc-url $RH   # $SAFE
