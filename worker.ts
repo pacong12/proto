@@ -27,10 +27,11 @@ export interface Env {
   CSP_REPORT_URI?: string;
   // Maintenance switch, set in the Cloudflare dashboard (Settings > Variables) without a rebuild:
   //   off (default) | banner (site works, app shows a notice) | full (503 page for every visitor)
+  //   | soon (a branded coming-soon page for every visitor, before launch)
   MAINTENANCE_MODE?: string;
-  // Optional text for the banner / maintenance page (plain text, HTML is escaped).
+  // Optional text for the banner / maintenance / coming-soon page (plain text, HTML is escaped).
   MAINTENANCE_MESSAGE?: string;
-  // Optional secret: open any page with ?maintenance_bypass=<token> to use the site during `full`.
+  // Optional secret: open any page with ?maintenance_bypass=<token> to use the site during `full` or `soon`.
   MAINTENANCE_BYPASS_TOKEN?: string;
   // 'true' on non-production workers (development) to keep them out of search results.
   NOINDEX?: string;
@@ -60,7 +61,7 @@ export function legalRedirect(pathname: string, env: Env): Response | null {
 /** Files served on goton.fun that are for crawlers and agents rather than search results. */
 const NOT_SEARCH_PAGES = new Set(['/sitemap.xml', '/llms.txt']);
 
-type MaintenanceMode = 'off' | 'banner' | 'full';
+type MaintenanceMode = 'off' | 'banner' | 'full' | 'soon';
 
 const BYPASS_COOKIE = 'maintenance_bypass';
 const DEFAULT_MAINTENANCE_MESSAGE =
@@ -68,6 +69,7 @@ const DEFAULT_MAINTENANCE_MESSAGE =
 
 export function maintenanceMode(env: Env): MaintenanceMode {
   const mode = (env.MAINTENANCE_MODE ?? '').trim().toLowerCase();
+  if (mode === 'soon' || mode === 'coming-soon' || mode === 'coming_soon') return 'soon';
   return mode === 'banner' || mode === 'full' ? mode : 'off';
 }
 
@@ -118,6 +120,76 @@ function maintenancePage(message: string): Response {
       'Content-Type': 'text/html; charset=utf-8',
       'Cache-Control': 'no-store',
       'Retry-After': '1800',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Frame-Options': 'DENY',
+    },
+  });
+}
+
+const DEFAULT_COMING_SOON_MESSAGE =
+  'The goton launchpad opens soon on Robinhood Chain, Arc and Elysium.';
+
+/** Files the coming-soon page itself needs (and link previews), served even while the gate is up. */
+const SOON_PUBLIC_PATHS = new Set([
+  '/favicon.svg',
+  '/logo-pink.svg',
+  '/logo-white.svg',
+  '/opengraph-image.png',
+  '/robots.txt',
+]);
+
+/** The pre-launch page every visitor sees in `soon` mode: the brand, one line, and where to follow along. */
+function comingSoonPage(message: string, env: Env): Response {
+  let docs = env.DOCS_URL || 'https://docs.goton.fun';
+  while (docs.endsWith('/')) docs = docs.slice(0, -1);
+  const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="robots" content="noindex" />
+<title>goton | Coming soon</title>
+<meta name="description" content="${escapeHtml(message)}" />
+<meta property="og:title" content="goton | Coming soon" />
+<meta property="og:description" content="${escapeHtml(message)}" />
+<meta property="og:image" content="/opengraph-image.png" />
+<meta name="twitter:card" content="summary_large_image" />
+<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+<style>
+  :root { color-scheme: dark; --bg: #09090b; --fg: #fafafa; --muted: #a1a1aa; --accent: #e7239f; }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; padding: 24px; color: var(--fg);
+    font-family: Poppins, -apple-system, system-ui, sans-serif;
+    background: radial-gradient(ellipse 70% 55% at 50% 0%, rgba(231, 35, 159, 0.22), transparent 70%), var(--bg); }
+  main { max-width: 34rem; text-align: center; }
+  img { width: 72px; height: auto; }
+  .kicker { margin: 28px 0 0; font-size: 0.8rem; letter-spacing: 0.3em; text-transform: uppercase; color: var(--accent); }
+  h1 { margin: 10px 0 14px; font-size: clamp(2.5rem, 8vw, 4.25rem); line-height: 1; letter-spacing: -0.04em; }
+  p { margin: 0; color: var(--muted); line-height: 1.6; }
+  nav { margin-top: 28px; display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+  a { color: var(--fg); text-decoration: none; padding: 10px 18px; border-radius: 999px; border: 1px solid #3f3f46; }
+  a.primary { background: var(--accent); border-color: var(--accent); }
+</style>
+</head>
+<body>
+<main>
+  <img src="/logo-pink.svg" alt="goton" />
+  <p class="kicker">goton.fun</p>
+  <h1>Coming soon</h1>
+  <p>${escapeHtml(message)}</p>
+  <nav>
+    <a class="primary" href="https://x.com/gotonfun" rel="noopener">Follow on X</a>
+    <a href="${escapeHtml(docs)}" rel="noopener">Read the docs</a>
+  </nav>
+</main>
+</body>
+</html>`;
+  return new Response(html, {
+    status: 200,
+    headers: {
+      'Content-Type': 'text/html; charset=utf-8',
+      'Cache-Control': 'no-store',
+      'X-Robots-Tag': 'noindex',
       'X-Content-Type-Options': 'nosniff',
       'X-Frame-Options': 'DENY',
     },
@@ -317,13 +389,15 @@ export default {
       );
     }
 
-    // Full maintenance: every page gets the 503 page, except for holders of the bypass token.
-    // The API proxy below stays reachable for integrations and the team.
+    // Full maintenance (503 page) and coming soon (pre-launch page): every page is gated, except for
+    // holders of the bypass token. The API proxy below stays reachable for integrations and the team.
     const isApiPath =
       url.pathname.startsWith('/api/') ||
       url.pathname.startsWith('/dex/') ||
       url.pathname === '/health';
-    if (mode === 'full' && !isApiPath && url.pathname !== '/favicon.svg') {
+    const gateOpen =
+      mode === 'soon' ? SOON_PUBLIC_PATHS.has(url.pathname) : url.pathname === '/favicon.svg';
+    if ((mode === 'full' || mode === 'soon') && !isApiPath && !gateOpen) {
       const token = env.MAINTENANCE_BYPASS_TOKEN?.trim();
       if (token && url.searchParams.get(BYPASS_COOKIE) === token) {
         url.searchParams.delete(BYPASS_COOKIE);
@@ -337,7 +411,9 @@ export default {
         });
       }
       if (!token || !hasBypassCookie(request, token)) {
-        return maintenancePage(env.MAINTENANCE_MESSAGE?.trim() || DEFAULT_MAINTENANCE_MESSAGE);
+        return mode === 'soon'
+          ? comingSoonPage(env.MAINTENANCE_MESSAGE?.trim() || DEFAULT_COMING_SOON_MESSAGE, env)
+          : maintenancePage(env.MAINTENANCE_MESSAGE?.trim() || DEFAULT_MAINTENANCE_MESSAGE);
       }
     }
 
