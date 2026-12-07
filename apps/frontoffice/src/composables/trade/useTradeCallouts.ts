@@ -122,7 +122,7 @@ export function useTradeCallouts(
           const shareUrl = withReferral(window.location.href, account.value);
           const target = callTargetMcap.value ? `, target ${callTargetMcap.value}` : '';
           openXIntent(
-            `Calling $${currentToken.value.symbol} at ${formatMarketCap(currentMarketData.value.marketCapUsd)} market cap${target}.\n\n"${clipWords(content, 160)}"\n\nvia @gotondotfun`,
+            `Calling $${currentToken.value.symbol} at ${formatMarketCap(currentMarketData.value.marketCapUsd)} market cap${target}.\n\n"${clipWords(content, 160)}"\n\nvia @gotonfun`,
             shareUrl,
           );
         }

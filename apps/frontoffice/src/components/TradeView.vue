@@ -562,7 +562,7 @@ function shareToX() {
   if (typeof window !== 'undefined') {
     const shareUrl = withReferral(window.location.href, account.value);
     openXIntent(
-      `Trading $${currentToken.value.symbol} on ${tokenNetwork.value.name} via @gotondotfun`,
+      `Trading $${currentToken.value.symbol} on ${tokenNetwork.value.name} via @gotonfun`,
       shareUrl,
     );
   }

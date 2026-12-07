@@ -108,7 +108,7 @@ export function usePnlShare(wallet: Ref<string | undefined>, token: Ref<string |
     const verb = amount.startsWith('-') ? 'Down' : amount.startsWith('+') ? 'Up' : 'Flat';
     const status = pnl.status === 'sold' ? 'Closed' : 'Still holding';
     // The card image comes from the link's preview, so the text stays short.
-    const text = `${verb} ${amount}${percent ? ` (${percent})` : ''} on $${tk.symbol}\n${status}. Traded on @gotondotfun`;
+    const text = `${verb} ${amount}${percent ? ` (${percent})` : ''} on $${tk.symbol}\n${status}. Traded on @gotonfun`;
     openXIntent(text, pageUrl.value);
   }
 

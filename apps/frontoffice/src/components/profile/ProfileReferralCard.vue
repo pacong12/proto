@@ -142,7 +142,7 @@ async function saveCard() {
 }
 
 function postOnX() {
-  openXIntent('Join me on @gotondotfun: launch and trade memecoins on-chain.', link.value);
+  openXIntent('Join me on @gotonfun: launch and trade memecoins on-chain.', link.value);
 }
 const recent = computed(() =>
   stats.value.referees.slice(0, RECENT_LIMIT).map((r) => ({
