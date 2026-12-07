@@ -107,6 +107,7 @@ describe('edge worker coming soon mode', () => {
     expect(html).toContain('&lt;b&gt;Launch&lt;/b&gt; on Friday');
     expect(html).not.toContain('<b>Launch');
     expect(html).toContain('href="https://docs.example"');
+    expect(html).toContain('href="https://x.com/gotonfun"');
   });
 
   it('keeps the files the page and link previews need public', async () => {

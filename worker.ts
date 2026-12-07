@@ -178,7 +178,7 @@ function comingSoonPage(message: string, env: Env): Response {
   <h1>Coming soon</h1>
   <p>${escapeHtml(message)}</p>
   <nav>
-    <a class="primary" href="https://x.com/gotondotfun" rel="noopener">Follow on X</a>
+    <a class="primary" href="https://x.com/gotonfun" rel="noopener">Follow on X</a>
     <a href="${escapeHtml(docs)}" rel="noopener">Read the docs</a>
   </nav>
 </main>
