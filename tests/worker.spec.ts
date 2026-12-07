@@ -77,6 +77,61 @@ describe('edge worker maintenance mode', () => {
   });
 });
 
+describe('edge worker coming soon mode', () => {
+  const soon = (vars: Partial<Env> = {}) => makeEnv({ MAINTENANCE_MODE: 'soon', ...vars });
+
+  it('accepts the spellings of soon', () => {
+    for (const v of ['soon', ' Coming-Soon ', 'coming_soon']) {
+      expect(maintenanceMode(makeEnv({ MAINTENANCE_MODE: v }))).toBe('soon');
+    }
+  });
+
+  it('answers every app page with the coming-soon page, unindexed and uncached', async () => {
+    for (const path of ['/', '/launchpad', '/token/0xabc', '/create', '/sitemap.xml']) {
+      const res = await get(path, soon());
+      expect(res.status).toBe(200);
+      expect(res.headers.get('cache-control')).toBe('no-store');
+      expect(res.headers.get('x-robots-tag')).toBe('noindex');
+      const html = await res.text();
+      expect(html).toContain('Coming soon');
+      expect(html).not.toContain(ASSET_BODY);
+    }
+  });
+
+  it('escapes the custom message and links the configured docs', async () => {
+    const res = await get(
+      '/',
+      soon({ MAINTENANCE_MESSAGE: '<b>Launch</b> on Friday', DOCS_URL: 'https://docs.example/' }),
+    );
+    const html = await res.text();
+    expect(html).toContain('&lt;b&gt;Launch&lt;/b&gt; on Friday');
+    expect(html).not.toContain('<b>Launch');
+    expect(html).toContain('href="https://docs.example"');
+  });
+
+  it('keeps the files the page and link previews need public', async () => {
+    for (const path of ['/favicon.svg', '/logo-pink.svg', '/opengraph-image.png', '/robots.txt']) {
+      expect(await (await get(path, soon())).text()).toBe(ASSET_BODY);
+    }
+  });
+
+  it('lets the team in with the bypass token', async () => {
+    const env = soon({ MAINTENANCE_BYPASS_TOKEN: 's3cret' });
+    expect(await (await get('/launchpad', env)).text()).toContain('Coming soon');
+    const redirect = await get('/launchpad?maintenance_bypass=s3cret', env);
+    expect(redirect.status).toBe(302);
+    const withCookie = await get('/launchpad', env, { cookie: 'maintenance_bypass=s3cret' });
+    expect(await withCookie.text()).toBe(ASSET_BODY);
+  });
+
+  it('reports soon in site-status.json', async () => {
+    expect(await (await get('/site-status.json', soon())).json()).toEqual({
+      maintenance: 'soon',
+      message: '',
+    });
+  });
+});
+
 describe('edge worker indexing', () => {
   it('marks development workers noindex', async () => {
     const res = await get('/launchpad', makeEnv({ NOINDEX: 'true' }));
