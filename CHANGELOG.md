@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.14.0](https://github.com/pacong12/proto/compare/v0.13.0...v0.14.0) (2026-12-07)
+
+
+### Features
+
+* **scripts:** batch several calls into one Safe transaction in safe-tx.sh ([#319](https://github.com/pacong12/proto/issues/319)) ([490aa05](https://github.com/pacong12/proto/commit/490aa058dff615f7ed31ce4560a3c8ea3509f09e))
+* **shared-types:** point every chain at the contracts redeployed behind the Safe ([#320](https://github.com/pacong12/proto/issues/320)) ([c71512b](https://github.com/pacong12/proto/commit/c71512b3e3ba5d415c4c086b84db6cc5ce64b5e6))
+
+
+### Bug Fixes
+
+* **contracts:** make the Safe the hook admin in the Robinhood and Arc deploy scripts ([#318](https://github.com/pacong12/proto/issues/318)) ([83d0d12](https://github.com/pacong12/proto/commit/83d0d128cc3913ae96fef0bc85e85a45620e6d25))
+
 ## [0.13.0](https://github.com/pacong12/proto/compare/v0.12.0...v0.13.0) (2026-12-07)
 
 
