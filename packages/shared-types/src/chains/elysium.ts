@@ -24,12 +24,12 @@ const ELYSIUM_GRADUATION_TARGET_WEI = 98_171_817_024_662_821_595n;
  * defaults: its addresses come from the environment, and the network stays disabled without them.
  */
 const ELYSIUM_MAINNET = {
-  ELYSIUM_V4_FACTORY_ADDRESS: '0x7BCCA0023A0CD3D4fb0631d2139FC82A5F950ef9',
-  ELYSIUM_MEME_HOOK: '0xc4aeD6C265b6D9Eb85d7DcEb58ACC3d173b320Cc',
-  ELYSIUM_V4_ROUTER: '0x8dDFe833111424123De48bC14F572368f8Ebc0C1',
-  ELYSIUM_V4_BUYBACK: '0x2a38e9c66549CeEf90a49Ff92Eb90f2f972c18Ca',
-  ELYSIUM_LIMIT_ORDERS: '0xdDF10ebBC052362e97BfAF4d2EF4339659dD12A3',
-  ELYSIUM_TEAM_SPLITTER_FACTORY: '0x3DCBD19a541c5c6e346C4255B717d55d85c8dC2D',
+  ELYSIUM_V4_FACTORY_ADDRESS: '0xf08b4B11568d4ca962e8C71A1B28d6051b405E51',
+  ELYSIUM_MEME_HOOK: '0x0bEEbD2FF17C13943cB33a0249F7ae357786e0Cc',
+  ELYSIUM_V4_ROUTER: '0xdB96B5d3AEcC96643D2b95BeC4ebce6ab6ca54ff',
+  ELYSIUM_V4_BUYBACK: '0x9b37b4B247036797A9f58b2cdC22dC9CeD0005e7',
+  ELYSIUM_LIMIT_ORDERS: '0x64E912BfA84FB6166c2e6BdAc7720346C7837BF0',
+  ELYSIUM_TEAM_SPLITTER_FACTORY: '0xE59745F05aA40103bA8d87891b53A28FCbB3B1EB',
 } as const;
 
 /** A contract address: the environment first, then the mainnet deployment, else UNDEPLOYED. */
@@ -101,7 +101,11 @@ export const ELYSIUM_NETWORK: NetworkConfig = {
     router: envAddress('ELYSIUM_V4_ROUTER'),
     buyback: envAddress('ELYSIUM_V4_BUYBACK'),
     limitOrders: envAddress('ELYSIUM_LIMIT_ORDERS'),
-    limitOrdersPrevious: getEnvAddresses('ELYSIUM_LIMIT_ORDERS_PREVIOUS'),
+    // The retired testing stack's limit orders: still indexed so open orders fill or can be cancelled.
+    limitOrdersPrevious: getEnvAddresses(
+      'ELYSIUM_LIMIT_ORDERS_PREVIOUS',
+      '0xdDF10ebBC052362e97BfAF4d2EF4339659dD12A3',
+    ),
     teamSplitterFactory: envAddress('ELYSIUM_TEAM_SPLITTER_FACTORY'),
     // Uniswap v4 on mainnet; testnet has no PoolManager of its own, so it must be set.
     poolManagerV4: getEnv(

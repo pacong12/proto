@@ -99,7 +99,7 @@ describe('EventPollerService — Uniswap v4', () => {
   it('retries the range instead of storing the router when the signer cannot be read', async () => {
     const repo = new InMemoryTokenRepository();
     await repo.save(token({}));
-    const ROUTER = '0xd8ec94f07f590f8ceb620a8d17bb555fbde366f1';
+    const ROUTER = '0xf08b4B11568d4ca962e8C71A1B28d6051b405E51';
     const USER = '0x00000000000000000000000000000000000000f1';
     const swap = {
       args: { id: IDEA_POOL, sender: ROUTER, amount0: -1_000_000n, amount1: 10n ** 21n },
@@ -128,7 +128,7 @@ describe('EventPollerService — Uniswap v4', () => {
   it('records the transaction signer as the trader, not the router that called swap', async () => {
     const repo = new InMemoryTokenRepository();
     await repo.save(token({}));
-    const ROUTER = '0xd8ec94f07f590f8ceb620a8d17bb555fbde366f1';
+    const ROUTER = '0xf08b4B11568d4ca962e8C71A1B28d6051b405E51';
     const USER = '0x00000000000000000000000000000000000000f1';
     const swap = {
       args: { id: IDEA_POOL, sender: ROUTER, amount0: -1_000_000n, amount1: 10n ** 21n },

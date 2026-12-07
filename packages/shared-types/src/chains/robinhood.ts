@@ -45,11 +45,11 @@ export const ROBINHOOD_NETWORK: NetworkConfig = {
   contracts: {
     factory: getEnv(
       'ROBINHOOD_FACTORY_V2_ADDRESS',
-      getEnv('ROBINHOOD_FACTORY_ADDRESS', '0x0b85876120e797Ca19655C0B81a0C25573f3Fc18'),
+      getEnv('ROBINHOOD_FACTORY_ADDRESS', '0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64'),
     ) as `0x${string}`,
     factoryV2: getEnv(
       'ROBINHOOD_FACTORY_V2_ADDRESS',
-      getEnv('ROBINHOOD_FACTORY_ADDRESS', '0x0b85876120e797Ca19655C0B81a0C25573f3Fc18'),
+      getEnv('ROBINHOOD_FACTORY_ADDRESS', '0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64'),
     ) as `0x${string}`,
     locker: getEnv(
       'ROBINHOOD_LOCKER_ADDRESS',
@@ -77,32 +77,36 @@ export const ROBINHOOD_NETWORK: NetworkConfig = {
       'ROBINHOOD_WETH_ADDRESS',
       getEnv('WETH_ADDRESS', '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73'),
     ) as `0x${string}`,
-    // v4 graduation stack (DeployRobinhoodV2, 2026-10-18). Tokens from the pre-v4 factory
+    // v4 graduation stack (DeployRobinhoodV2, redeployed behind the Safe 2026-12-08). Tokens from the pre-v4 factory
     // 0x9f1f…0748 stay indexed from the database but cannot graduate through it.
     memeHook: getEnv(
       'ROBINHOOD_V4_HOOK',
-      '0xb5C88A6101e6b979Ad63Bf5e6302dF8F031360Cc',
+      '0x02c618481f48159AA40C7D081B387056D0df20CC',
     ) as `0x${string}`,
     graduator: getEnv(
       'ROBINHOOD_GRADUATOR',
-      '0xaEF6Fff944007b94a51F37e82cf5235fDBF9b771',
+      '0xA7d15A5Cd49a4a9764Ef23193c54f2e9479eE377',
     ) as `0x${string}`,
     router: getEnv(
       'ROBINHOOD_V4_ROUTER',
-      '0x5F88CE2BeD0f2639133b5EeB8b8fFE1fD50BA2dc',
+      '0xdB96B5d3AEcC96643D2b95BeC4ebce6ab6ca54ff',
     ) as `0x${string}`,
     buyback: getEnv(
       'ROBINHOOD_V4_BUYBACK',
-      '0x240547f435Fe98B8B3F14036936D3a3e0EE87213',
+      '0x9b37b4B247036797A9f58b2cdC22dC9CeD0005e7',
     ) as `0x${string}`,
     limitOrders: getEnv(
       'ROBINHOOD_LIMIT_ORDERS',
-      '0x2f3212D06104eEbb5bA4FA934B9B55b906dC3F61',
+      '0x64E912BfA84FB6166c2e6BdAc7720346C7837BF0',
     ) as `0x${string}`,
-    limitOrdersPrevious: getEnvAddresses('ROBINHOOD_LIMIT_ORDERS_PREVIOUS'),
+    // The retired testing stack's limit orders: still indexed so open orders fill or can be cancelled.
+    limitOrdersPrevious: getEnvAddresses(
+      'ROBINHOOD_LIMIT_ORDERS_PREVIOUS',
+      '0x2f3212D06104eEbb5bA4FA934B9B55b906dC3F61',
+    ),
     teamSplitterFactory: getEnv(
       'ROBINHOOD_TEAM_SPLITTER_FACTORY',
-      '0xF2187BdcDcdB0999Bf1143b18089dc37c09f7Ef4',
+      '0xE59745F05aA40103bA8d87891b53A28FCbB3B1EB',
     ) as `0x${string}`,
     poolManagerV4: getEnv(
       'ROBINHOOD_POOL_MANAGER_V4',

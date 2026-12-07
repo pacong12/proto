@@ -5,7 +5,19 @@ key sits in a local `.env` (`PRIVATE_KEY`). Anyone who copies that file controls
 This runbook moves ownership to a Safe multisig and keeps hot keys limited to jobs that cannot move
 funds.
 
-## What the owner key controls today (Robinhood Chain, read on-chain 2026-10-18)
+## Status 2026-12-08: the launch stack is owned by the Safe
+
+Every chain was redeployed behind the Safe `0xCdE0e8c83D44ACd96636567027637CaC065A043a` (2-of-3,
+the same address on Robinhood Chain, Arc and Elysium). The Safe accepted ownership of every factory,
+graduator, buyback and vesting vault, is the immutable admin of every hook (pause, guardian,
+`setFactory`), and is the protocol fee recipient. The deployer `0xBc42…f0F4` holds no role. Current
+addresses: `packages/shared-types/src/chains/` and `docs/RELEASE-REDEPLOY.md`.
+
+The section below describes the previous, EOA-owned testing stack. Those contracts are retired: the
+app no longer points at them, and the old limit-order contracts are kept only so open orders can be
+filled or cancelled (`limitOrdersPrevious`).
+
+## What the owner key controlled (Robinhood Chain, read on-chain 2026-10-18)
 
 The v4 stacks were deployed with the EOA as owner (`ALLOW_EOA_OWNER=true`) for testing, on
 Robinhood Chain and on Arc (LaunchpadV2FactoryArc `0xd7Bf86061CC5637b2b854d61007f8fD7CD6f0980`,

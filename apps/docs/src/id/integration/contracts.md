@@ -8,13 +8,13 @@ Untuk menjaga transparansi dan keamanan, seluruh smart contract launchpad Goton 
 
 | Nama Kontrak                          | Alamat                                       | Fungsi                                                                       |
 | :------------------------------------ | :------------------------------------------- | :--------------------------------------------------------------------------- |
-| **Launchpad Factory (Bonding Curve)** | `0x0b85876120e797Ca19655C0B81a0C25573f3Fc18` | Meluncurkan token & mengelola kurva bonding aktif                            |
-| **Graduator (Uniswap V4)**            | `0xaEF6Fff944007b94a51F37e82cf5235fDBF9b771` | Memindahkan curve yang selesai ke pool v4 terkunci; siapa pun bisa memanggil |
-| **Goton V4 Hook**                     | `0xb5C88A6101e6b979Ad63Bf5e6302dF8F031360Cc` | Fee pool, anti-snipe dan oracle TWAP                                         |
-| **Goton V4 Router**                   | `0x5F88CE2BeD0f2639133b5EeB8b8fFE1fD50BA2dc` | Swap di pool yang sudah graduate                                             |
-| **Goton V4 Buyback**                  | `0x240547f435Fe98B8B3F14036936D3a3e0EE87213` | Buyback dan burn yang dijaga TWAP                                            |
-| **Limit Orders**                      | `0x2f3212D06104eEbb5bA4FA934B9B55b906dC3F61` | Order limit, take-profit dan stop-loss dengan escrow                         |
-| **Team Splitter Factory**             | `0xF2187BdcDcdB0999Bf1143b18089dc37c09f7Ef4` | Membuat splitter tim dengan bagian tetap untuk fee kreator                   |
+| **Launchpad Factory (Bonding Curve)** | `0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64` | Meluncurkan token & mengelola kurva bonding aktif                            |
+| **Graduator (Uniswap V4)**            | `0xA7d15A5Cd49a4a9764Ef23193c54f2e9479eE377` | Memindahkan curve yang selesai ke pool v4 terkunci; siapa pun bisa memanggil |
+| **Goton V4 Hook**                     | `0x02c618481f48159AA40C7D081B387056D0df20CC` | Fee pool, anti-snipe dan oracle TWAP                                         |
+| **Goton V4 Router**                   | `0xdB96B5d3AEcC96643D2b95BeC4ebce6ab6ca54ff` | Swap di pool yang sudah graduate                                             |
+| **Goton V4 Buyback**                  | `0x9b37b4B247036797A9f58b2cdC22dC9CeD0005e7` | Buyback dan burn yang dijaga TWAP                                            |
+| **Limit Orders**                      | `0x64E912BfA84FB6166c2e6BdAc7720346C7837BF0` | Order limit, take-profit dan stop-loss dengan escrow                         |
+| **Team Splitter Factory**             | `0xE59745F05aA40103bA8d87891b53A28FCbB3B1EB` | Membuat splitter tim dengan bagian tetap untuk fee kreator                   |
 | **Liquidity Locker (Uniswap V4)**     | `0x7A1AD6AD30B1c9e276eD80a853E8dA897fE5D63E` | Mengunci NFT posisi LP secara permanen                                       |
 | **Uniswap V3 Factory**                | `0x1f7d7550B1b028f7571E69A784071F0205FD2EfA` | Registri pool terdesentralisasi kanonikal                                    |
 | **Position Manager**                  | `0x73991a25C818Bf1f1128dEAaB1492D45638DE0D3` | Pengelola posisi likuiditas terkonsentrasi                                   |
@@ -27,12 +27,12 @@ Untuk menjaga transparansi dan keamanan, seluruh smart contract launchpad Goton 
 
 | Nama Kontrak                       | Alamat                                       | Fungsi                                                     |
 | :--------------------------------- | :------------------------------------------- | :--------------------------------------------------------- |
-| **Launchpad Factory (Uniswap V4)** | `0xd7Bf86061CC5637b2b854d61007f8fD7CD6f0980` | Meluncurkan token langsung ke pool v4 terkunci             |
-| **Goton V4 Hook**                  | `0xb5C88A6101e6b979Ad63Bf5e6302dF8F031360Cc` | Fee pool, anti-snipe dan oracle TWAP                       |
-| **Goton V4 Router**                | `0xD8Ec94F07f590F8Ceb620A8D17Bb555fBde366f1` | Swap dibayar dengan USDC native                            |
-| **Goton V4 Buyback**               | `0xb0C5fCBf9D0326cA2Ed0b2C49c5E754f36c78AFd` | Buyback dan burn yang dijaga TWAP                          |
-| **Limit Orders**                   | `0x3983F223E7Ef0B3c24b3a8F76Db96ed4Bf349Ee6` | Order limit, take-profit dan stop-loss dengan escrow       |
-| **Team Splitter Factory**          | `0x1F64014D2fA9B8Dd277E2Fbd6581553916175C09` | Membuat splitter tim dengan bagian tetap untuk fee kreator |
+| **Launchpad Factory (Uniswap V4)** | `0x73487Dc20dbD4086e3a679f98634BaA6B273C4b0` | Meluncurkan token langsung ke pool v4 terkunci             |
+| **Goton V4 Hook**                  | `0x02c618481f48159AA40C7D081B387056D0df20CC` | Fee pool, anti-snipe dan oracle TWAP                       |
+| **Goton V4 Router**                | `0xf08b4B11568d4ca962e8C71A1B28d6051b405E51` | Swap dibayar dengan USDC native                            |
+| **Goton V4 Buyback**               | `0x740E4b321e9f8ba929f56Bc7edf19e47D7C45134` | Buyback dan burn yang dijaga TWAP                          |
+| **Limit Orders**                   | `0xc88A4B7B67d8e6f68288253150A9A5F1CB071A46` | Order limit, take-profit dan stop-loss dengan escrow       |
+| **Team Splitter Factory**          | `0x44BC06A5e2cF10494E3b950f88E79DBCaCb8f0dD` | Membuat splitter tim dengan bagian tetap untuk fee kreator |
 | **Uniswap V4 PoolManager**         | `0x8366a39CC670B4001A1121B8F6A443A643e40951` | Singleton v4 resmi                                         |
 | **Token Quote (USDC)**             | `0x3600000000000000000000000000000000000000` | USDC ERC-20 resmi sebagai pasangan (6 desimal)             |
 | **Factory Lama (pra-v4)**          | `0xf94d16c9E90fCd55b75D318d0104269146612abF` | Peluncuran sebelumnya; tidak ada token baru                |
