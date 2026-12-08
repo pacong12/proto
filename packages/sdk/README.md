@@ -162,8 +162,8 @@ The ABIs and the chain table are copies, so the published package does not depen
 workspace package. `test/sync.spec.ts` fails as soon as they drift from `@goton/contracts-abi` or
 the `@goton/shared-types` defaults.
 
-The package is marked `private` until the first release. To publish, remove `"private": true`, then
-run `npm publish` from `packages/sdk`.
+To release a new version, bump `version` in `package.json`, then run `npm publish` from
+`packages/sdk` (it builds and tests first).
 
 ## License
 
