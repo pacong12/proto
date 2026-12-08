@@ -629,6 +629,10 @@ const messages: Record<string, string> = {
   taxAboveZeroMaxTen: '0% 초과 (최대 10%)',
   profileNotFoundTitle: '프로필을 찾을 수 없습니다',
   profileNotFoundBody: '이 이름과 일치하는 사용자나 지갑이 없습니다.',
+  tokenNotFoundTitle: '토큰을 찾을 수 없습니다',
+  tokenNotFoundBody:
+    '이 토큰이 존재하지 않거나 방금 발행되어 인덱싱 중입니다. 주소를 확인하거나 goton에서 거래 중인 토큰을 둘러보세요.',
+  tokenNotFoundHome: '토큰 둘러보기',
   postLoadFailed: '이 게시물을 불러오지 못했습니다',
   postLoadFailedDesc: '연결을 확인한 후 다시 시도하세요.',
   tryAgain: '다시 시도',

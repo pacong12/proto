@@ -609,6 +609,10 @@ const messages: Record<string, string> = {
   taxAboveZeroMaxTen: '高于 0%（最高 10%）',
   profileNotFoundTitle: '未找到个人资料',
   profileNotFoundBody: '没有与此名称匹配的用户或钱包。',
+  tokenNotFoundTitle: '未找到代币',
+  tokenNotFoundBody:
+    '该代币不存在，或刚刚发行、仍在索引中。请检查地址，或浏览 goton 上已上线的代币。',
+  tokenNotFoundHome: '浏览代币',
   postLoadFailed: '无法加载此帖子',
   postLoadFailedDesc: '请检查网络连接后重试。',
   tryAgain: '重试',
