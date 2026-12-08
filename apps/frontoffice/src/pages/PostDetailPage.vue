@@ -79,7 +79,7 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <span
                   class="font-bold text-foreground text-sm sm:text-base hover:underline cursor-pointer truncate"
-                  @click="router.push(`/${getUserIdentity(post.authorAddress).slug}`)"
+                  @click="router.push(profilePath(post.authorAddress))"
                 >
                   {{ getUserIdentity(post.authorAddress).displayName }}
                 </span>
@@ -368,7 +368,7 @@
               <div class="flex items-center gap-1.5 text-xs text-muted-foreground">
                 <span
                   class="font-bold text-foreground text-xs hover:underline cursor-pointer"
-                  @click="router.push(`/${getUserIdentity(rep.authorAddress).slug}`)"
+                  @click="router.push(profilePath(rep.authorAddress))"
                 >
                   {{ getUserIdentity(rep.authorAddress).displayName }}
                 </span>
@@ -418,6 +418,7 @@
 </template>
 
 <script setup lang="ts">
+import { profilePath } from '@/composables/useProfiles';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from '@/lib/i18n';

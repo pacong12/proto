@@ -241,6 +241,7 @@
         v-model:open="editModalOpen"
         :profile-address="targetAccount"
         :initial-data="profileData"
+        :initial-handle="targetHandle"
         @save="saveProfile"
         @erase="eraseSocialData"
       />
@@ -312,7 +313,13 @@ import { walletAddress } from '@/lib/wallet-store';
 import { getSessionHeaders, signEraseDataRequest } from '@/lib/session';
 import { resolveSafeUrl } from '@/lib/safe-url';
 import { resolveUserAddress, getUserIdentity, registerUserIdentity } from '@/lib/username';
-import { loadProfile, setProfile } from '@/composables/useProfiles';
+import {
+  getHandle,
+  loadProfile,
+  profilePath,
+  setHandle,
+  setProfile,
+} from '@/composables/useProfiles';
 import { Button } from '@/components/ui/button';
 import { Empty } from '@/components/ui/empty';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
@@ -520,6 +527,11 @@ async function loadLocalProfile() {
   try {
     const saved = await loadProfile(address, true);
     if (targetAccount.value !== address) return;
+    // A wallet with a custom username is shown at it, whatever name the visitor came by.
+    const handle = getHandle(address);
+    if (handle && routeParam.value && routeParam.value.toLowerCase() !== handle) {
+      router.replace(`/${handle}`);
+    }
     const legacy = isOwnProfile.value ? readLegacyProfile(address) : null;
     profileData.value = saved ?? legacy ?? { ...EMPTY_PROFILE };
   } catch {
@@ -529,10 +541,29 @@ async function loadLocalProfile() {
   }
 }
 
-async function saveProfile(data: ProfileStorageData) {
+/** The profile's custom username, once its profile has loaded. */
+const targetHandle = computed(() => getHandle(targetAccount.value));
+
+async function saveProfile(data: ProfileStorageData, handle?: string | null) {
   const address = targetAccount.value;
   if (!address) return;
   actionError.value = null;
+  if (handle !== undefined && handle !== getHandle(address)) {
+    try {
+      const res = await apiFetch<{ success: boolean; data: { handle: string | null } }>(
+        `/api/profiles/${address}/handle`,
+        {
+          method: 'PUT',
+          headers: { 'Content-Type': 'application/json', ...(await getSessionHeaders(address)) },
+          body: JSON.stringify({ handle }),
+        },
+      );
+      setHandle(address, res.data.handle);
+      if (targetAccount.value === address) router.replace(profilePath(address));
+    } catch (err) {
+      actionError.value = (err as Error).message || 'Failed to change username';
+    }
+  }
   try {
     const res = await apiFetch<{ success: boolean; data: { profile: ProfileStorageData } }>(
       `/api/profiles/${address}`,
@@ -582,9 +613,11 @@ async function eraseSocialData() {
 const copiedShare = ref(false);
 function shareProfile() {
   if (typeof window === 'undefined' || !targetAccount.value) return;
-  const identity = getUserIdentity(targetAccount.value);
   // Credit the connected viewer who is sharing, not the profile owner (self-ref is a no-op later).
-  const url = withReferral(`${window.location.origin}/${identity.slug}`, connectedAccount.value);
+  const url = withReferral(
+    `${window.location.origin}${profilePath(targetAccount.value)}`,
+    connectedAccount.value,
+  );
   navigator.clipboard.writeText(url);
   copiedShare.value = true;
   setTimeout(() => {
@@ -795,7 +828,6 @@ watch(
       }
 
       // Canonical URL rewrite: replace /profile or /u/0x... with /:Username
-      const identity = getUserIdentity(target);
       if (
         path === '/profile' ||
         path === '/u' ||
@@ -803,7 +835,7 @@ watch(
         (typeof path === 'string' && (path.startsWith('/profile/0x') || path.startsWith('/u/0x')))
       ) {
         // The slug carries the tag: a bare name is shared by many wallets.
-        router.replace(`/${identity.slug}`);
+        router.replace(profilePath(String(target)));
       }
     }
   },

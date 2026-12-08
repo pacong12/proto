@@ -385,6 +385,7 @@
 </template>
 
 <script setup lang="ts">
+import { profilePath } from '@/composables/useProfiles';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { motion } from 'motion-v';
@@ -457,7 +458,7 @@ function rankTextClass(rank: number): string {
 
 function navigateToDeployer(deployerAddress: string) {
   if (!deployerAddress) return;
-  router.push(`/${getUserIdentity(deployerAddress).slug}`);
+  router.push(profilePath(deployerAddress));
 }
 
 const memestockTabs = computed(() => [

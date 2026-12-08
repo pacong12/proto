@@ -246,6 +246,7 @@
 </template>
 
 <script setup lang="ts">
+import { profilePath } from '@/composables/useProfiles';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowUpRight, Star } from 'lucide-vue-next';
@@ -337,7 +338,7 @@ const showProgress = computed(() => props.paginatedTokens.some(hasCurve));
 
 function navigateToDeployer(deployerAddress: string) {
   if (!deployerAddress) return;
-  router.push(`/${getUserIdentity(deployerAddress).slug}`);
+  router.push(profilePath(deployerAddress));
 }
 
 /** Rank across pages, so page 2 starts at 16. */
