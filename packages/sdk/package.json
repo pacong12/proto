@@ -2,7 +2,6 @@
   "name": "@goton/sdk",
   "version": "0.1.0",
   "description": "TypeScript SDK for Goton: launch and trade tokens on Robinhood Chain, Arc and Elysium, and read the public API.",
-  "private": true,
   "license": "MIT",
   "type": "module",
   "main": "./dist/index.js",
@@ -15,10 +14,14 @@
   },
   "files": [
     "dist",
+    "src",
     "README.md",
     "LICENSE"
   ],
   "sideEffects": false,
+  "engines": {
+    "node": ">=18"
+  },
   "keywords": [
     "goton",
     "launchpad",
@@ -40,7 +43,8 @@
     "sync-abis": "bun run scripts/sync-abis.ts && prettier --write src/abis.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings=0",
-    "test": "vitest run"
+    "test": "vitest run",
+    "prepublishOnly": "npm run build && npm test"
   },
   "peerDependencies": {
     "viem": "^2.57.10"
