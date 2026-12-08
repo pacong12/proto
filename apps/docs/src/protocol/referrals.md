@@ -8,7 +8,7 @@ Every profile has a **Refer friends** card with a personal invite link. When som
 
 Open your own profile and find the **Refer friends** card. It shows:
 
-- **Your invite link** — `https://goton.fun/?ref=<your-username>`, using your wallet's username (e.g. `aerobrassgriffin-79c8`). A wallet address works too; the username is just friendlier to read and share.
+- **Your invite link** — `https://goton.fun/?ref=<your-username>`, using your [custom username](/protocol/profiles#custom-username) when you have one (e.g. `gotonfun`), otherwise your generated username (e.g. `aerobrassgriffin-79c8`). A wallet address works too; the username is just friendlier to read and share. Shared on X, the link previews your invite card.
 - **Referred** — how many wallets you have referred so far.
 - **Copy link** — copies the link to your clipboard.
 

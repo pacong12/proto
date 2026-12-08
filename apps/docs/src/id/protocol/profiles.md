@@ -36,6 +36,8 @@ Anda juga bisa memilih username sendiri, yang menjadi URL profil Anda: `goton.fu
 - **Bisa diganti sekali setiap 30 hari.** Menghapusnya juga dihitung sebagai penggantian.
 - **Nama yang dicadangkan ditolak**: halaman app (seperti `launchpad` atau `create`), kata yang menyerupai staf (seperti `admin` atau `support`), nama yang mirip alamat (`0x…`), dan nama berbentuk pseudonym otomatis, supaya tidak ada yang bisa menyamar sebagai dompet lain.
 - Pseudonym Anda dan URL-nya **tetap berfungsi**. Membukanya, atau membuka URL alamat, akan membawa pengunjung ke username kustom Anda.
+- **Username yang dilepas ditahan untuk Anda selama 90 hari.** Setelah Anda mengganti atau menghapusnya, link yang memakainya (URL profil dan link undangan Anda) tetap mengarah ke Anda, dan tidak ada dompet lain yang bisa mengklaimnya sampai 90 hari berlalu.
+- Username kustom Anda dipakai di semua tempat dompet Anda muncul: feed, post, holder, trade, link undangan, dan kartu PnL.
 
 ---
 
