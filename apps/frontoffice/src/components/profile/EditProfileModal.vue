@@ -195,6 +195,35 @@
 
         <!-- 3. Identity Text Inputs -->
         <div class="space-y-1.5">
+          <Label for="username" class="text-xs font-medium">{{ t('username') }}</Label>
+          <div class="flex items-center rounded-xl border border-input bg-transparent text-xs">
+            <span class="pl-3 text-muted-foreground select-none">goton.fun/</span>
+            <input
+              id="username"
+              v-model="handleInput"
+              :placeholder="t('usernamePlaceholder')"
+              maxlength="21"
+              autocomplete="off"
+              autocapitalize="off"
+              spellcheck="false"
+              class="flex-1 min-w-0 bg-transparent py-2 pr-3 outline-none"
+            />
+          </div>
+          <p
+            :class="[
+              'text-xs',
+              handleStatus.tone === 'error'
+                ? 'text-destructive'
+                : handleStatus.tone === 'ok'
+                  ? 'text-emerald-500'
+                  : 'text-muted-foreground',
+            ]"
+          >
+            {{ handleStatus.text }}
+          </p>
+        </div>
+
+        <div class="space-y-1.5">
           <Label for="display-name" class="text-xs font-medium">{{ t('displayName') }}</Label>
           <Input
             id="display-name"
@@ -281,7 +310,7 @@
             variant="default"
             size="sm"
             class="cursor-pointer font-bold rounded-xl px-5"
-            :disabled="isUploadingAvatar || isUploadingBanner"
+            :disabled="isUploadingAvatar || isUploadingBanner || handleBlocksSave"
           >
             <Loader2
               v-if="isUploadingAvatar || isUploadingBanner"
@@ -316,18 +345,22 @@ import { Avatar, Jazzicon } from '@/components/ui/avatar';
 import { compressAndConvertToWebp } from '@/lib/image-optimizer';
 import { uploadFile } from '@/lib/api-client';
 import type { ProfileStorageData } from './types';
+import { checkHandle, normalizeHandle } from '@goton/shared-types';
+import { apiFetch } from '@/lib/api-client';
 
 const props = defineProps<{
   open: boolean;
   profileAddress: string | null;
   initialData: ProfileStorageData;
+  /** The wallet's current custom username, or null. */
+  initialHandle?: string | null;
 }>();
 
 const { t } = useI18n();
 
 const emit = defineEmits<{
   (e: 'update:open', val: boolean): void;
-  (e: 'save', data: ProfileStorageData): void;
+  (e: 'save', data: ProfileStorageData, handle: string | null): void;
   (e: 'erase'): void;
 }>();
 
@@ -363,6 +396,88 @@ watch(
     form.value = { ...val };
   },
   { deep: true, immediate: true },
+);
+
+// Custom username: checked locally first, then against the API (taken, or a brand name the
+// team's wallets may take).
+const handleInput = ref(props.initialHandle ?? '');
+type HandleState = 'unchanged' | 'empty' | 'checking' | 'available' | 'taken' | 'invalid' | 'error';
+const handleState = ref<HandleState>('unchanged');
+const handleMessage = ref('');
+let handleTimer: ReturnType<typeof setTimeout> | undefined;
+let handleRequest = 0;
+
+watch(
+  () => [props.open, props.initialHandle] as const,
+  ([open]) => {
+    if (open) handleInput.value = props.initialHandle ?? '';
+  },
+);
+
+watch(handleInput, (raw) => {
+  clearTimeout(handleTimer);
+  const handle = normalizeHandle(raw);
+  const current = props.initialHandle ?? '';
+  handleMessage.value = '';
+  if (handle === current) {
+    handleState.value = 'unchanged';
+    return;
+  }
+  if (!handle) {
+    handleState.value = 'empty';
+    return;
+  }
+  const local = checkHandle(handle);
+  if (!local.ok && local.reason !== 'brand') {
+    handleState.value = 'invalid';
+    handleMessage.value = local.message;
+    return;
+  }
+  handleState.value = 'checking';
+  const id = ++handleRequest;
+  handleTimer = setTimeout(async () => {
+    try {
+      const viewer = props.profileAddress ? `?viewer=${props.profileAddress}` : '';
+      const res = await apiFetch<{
+        success: boolean;
+        data: { available: boolean; reason: string | null; message: string | null };
+      }>(`/api/handles/${encodeURIComponent(handle)}${viewer}`);
+      if (id !== handleRequest) return;
+      if (res.data.available) {
+        handleState.value = 'available';
+      } else {
+        handleState.value = res.data.reason === 'taken' ? 'taken' : 'invalid';
+        handleMessage.value = res.data.message ?? '';
+      }
+    } catch {
+      if (id !== handleRequest) return;
+      handleState.value = 'error';
+    }
+  }, 350);
+});
+
+const handleStatus = computed<{ tone: 'muted' | 'ok' | 'error'; text: string }>(() => {
+  switch (handleState.value) {
+    case 'checking':
+      return { tone: 'muted', text: t('usernameChecking') };
+    case 'available':
+      return { tone: 'ok', text: t('usernameAvailable') };
+    case 'taken':
+      return { tone: 'error', text: t('usernameTaken') };
+    case 'invalid':
+      return { tone: 'error', text: handleMessage.value };
+    case 'error':
+      return { tone: 'error', text: t('usernameCheckFailed') };
+    case 'empty':
+      return { tone: 'muted', text: t('usernameRemoved') };
+    default:
+      return { tone: 'muted', text: t('usernameHint') };
+  }
+});
+
+/** Saving waits for a changed username to be confirmed available. */
+const handleBlocksSave = computed(() =>
+  ['checking', 'taken', 'invalid', 'error'].includes(handleState.value),
 );
 
 const editResolvedAvatar = computed(() => resolveSafeUrl(form.value.avatarUrl));
@@ -497,7 +612,8 @@ function removeBanner() {
 }
 
 function handleSave() {
-  emit('save', { ...form.value });
+  const handle = normalizeHandle(handleInput.value);
+  emit('save', { ...form.value }, handle || null);
   emit('update:open', false);
 }
 </script>

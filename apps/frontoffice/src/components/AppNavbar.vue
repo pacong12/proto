@@ -43,7 +43,7 @@ import {
   SelectSeparator,
 } from '@/components/ui/select';
 import { getUserIdentity } from '@/lib/username';
-import { getProfile, loadProfile } from '@/composables/useProfiles';
+import { getProfile, loadProfile, profilePath } from '@/composables/useProfiles';
 import { resolveSafeUrl } from '@/lib/safe-url';
 
 defineEmits<{
@@ -79,7 +79,7 @@ watch(
 
 const userProfileUrl = computed(() => {
   if (account.value) {
-    return `/${getUserIdentity(account.value).slug}`;
+    return profilePath(account.value);
   }
   return '/launchpad';
 });
@@ -89,7 +89,7 @@ function isRouteActive(path: string) {
     return route.path === '/launchpad' || route.path === '/' || route.path === '/explore';
   }
   if (path === '/profile') {
-    const userPath = account.value ? `/${getUserIdentity(account.value).slug}` : '';
+    const userPath = account.value ? profilePath(account.value) : '';
     return (
       route.path.startsWith('/profile') ||
       route.path.startsWith('/u') ||

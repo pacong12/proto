@@ -147,6 +147,7 @@
 </template>
 
 <script setup lang="ts">
+import { profilePath } from '@/composables/useProfiles';
 import { resolveSafeUrl } from '@/lib/safe-url';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useAutoRefresh } from '@/composables/useAutoRefresh';
@@ -173,7 +174,6 @@ import { rankCallers } from '@/lib/top-callers';
 import { getChainIcon, getChainShortName } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
 import { SUPPORTED_CHAINS } from '@goton/shared-types';
-import { getUserIdentity } from '@/lib/username';
 import { toast } from '@/components/ui/sonner';
 import type { FeedCalloutItem } from '@goton/shared-types';
 
@@ -351,7 +351,7 @@ function navigateToToken(address: string): void {
 
 function navigateToCaller(address: string): void {
   if (address) {
-    router.push(`/${getUserIdentity(address).slug}`);
+    router.push(profilePath(address));
   }
 }
 

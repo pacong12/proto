@@ -27,6 +27,18 @@ URL berbentuk alamat ditulis ulang ke bentuk `/<username>` yang rapi. Nama, slug
 
 ---
 
+## Username Kustom
+
+Anda juga bisa memilih username sendiri, yang menjadi URL profil Anda: `goton.fun/<username>`. Atur di **Edit Profile → Username** saat dompet Anda terhubung.
+
+- **3 sampai 20 karakter**: huruf kecil, angka, `_` dan `-`, diawali dan diakhiri huruf atau angka.
+- **Satu per dompet, unik di seluruh Goton.** Huruf besar dan kecil dianggap sama: `Nova` dan `nova` adalah nama yang sama.
+- **Bisa diganti sekali setiap 30 hari.** Menghapusnya juga dihitung sebagai penggantian.
+- **Nama yang dicadangkan ditolak**: halaman app (seperti `launchpad` atau `create`), kata yang menyerupai staf (seperti `admin` atau `support`), nama yang mirip alamat (`0x…`), dan nama berbentuk pseudonym otomatis, supaya tidak ada yang bisa menyamar sebagai dompet lain.
+- Pseudonym Anda dan URL-nya **tetap berfungsi**. Membukanya, atau membuka URL alamat, akan membawa pengunjung ke username kustom Anda.
+
+---
+
 ## Mengedit Profil Anda
 
 Di profil **Anda sendiri** (dengan dompet terhubung), **Edit Profile** memungkinkan Anda menyesuaikan identitas kreator publik:

@@ -135,7 +135,11 @@
 
         <p class="text-sm text-muted-foreground flex items-center gap-1.5 flex-wrap">
           <span
-            >@{{ profileAddress ? getUserIdentity(profileAddress).name : 'not-connected' }}</span
+            >@{{
+              profileAddress
+                ? (getHandle(profileAddress) ?? getUserIdentity(profileAddress).name)
+                : 'not-connected'
+            }}</span
           >
           <span
             v-if="profileAddress"
@@ -229,7 +233,7 @@
         <ul v-else class="max-h-80 overflow-y-auto -mx-2">
           <li v-for="row in listRows" :key="row.address">
             <RouterLink
-              :to="`/${getUserIdentity(row.address).slug}`"
+              :to="profilePath(row.address)"
               class="flex items-center gap-3 px-2 py-2 rounded-xl hover:bg-muted transition"
               @click="listOpen = false"
             >
@@ -251,6 +255,7 @@
 </template>
 
 <script setup lang="ts">
+import { getHandle, profilePath } from '@/composables/useProfiles';
 import { ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { motion } from 'motion-v';

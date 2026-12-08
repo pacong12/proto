@@ -301,6 +301,16 @@ const messages: Record<string, string> = {
   recommendedBannerSize: 'Empfohlen 1200x400',
   profilePhoto: 'Profilfoto',
   displayName: 'Anzeigename',
+  username: 'Benutzername',
+  usernamePlaceholder: 'deinname',
+  usernameHint:
+    '3 bis 20 Zeichen: Kleinbuchstaben, Zahlen, _ und -. Du kannst ihn alle 30 Tage einmal ändern.',
+  usernameChecking: 'Verfügbarkeit wird geprüft...',
+  usernameAvailable: 'Verfügbar',
+  usernameTaken: 'Dieser Benutzername ist vergeben.',
+  usernameCheckFailed: 'Der Benutzername konnte nicht geprüft werden. Versuche es erneut.',
+  usernameRemoved:
+    'Dein eigener Benutzername wird entfernt; dein generierter Name funktioniert weiter.',
   bioDescription: 'Biografie / Beschreibung',
   saveProfile: 'Profil Speichern',
   communityTakeover: 'Community-Übernahme (CTO)',

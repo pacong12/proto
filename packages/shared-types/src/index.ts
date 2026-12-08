@@ -1,5 +1,6 @@
 export * from './domain/token';
 export * from './domain/username';
+export * from './domain/handle';
 export * from './domain/address';
 export * from './domain/intents';
 export * from './domain/envelope';

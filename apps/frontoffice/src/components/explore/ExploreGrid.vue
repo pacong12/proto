@@ -176,6 +176,7 @@
 </template>
 
 <script setup lang="ts">
+import { profilePath } from '@/composables/useProfiles';
 import { useRouter } from 'vue-router';
 import { Star } from 'lucide-vue-next';
 import { motion } from 'motion-v';
@@ -219,6 +220,6 @@ const tokenStore = useTokenStore();
 
 function navigateToDeployer(deployerAddress: string) {
   if (!deployerAddress) return;
-  router.push(`/${getUserIdentity(deployerAddress).slug}`);
+  router.push(profilePath(deployerAddress));
 }
 </script>

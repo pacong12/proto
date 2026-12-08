@@ -300,6 +300,16 @@ const messages: Record<string, string> = {
   recommendedBannerSize: 'Recomendado 1200x400',
   profilePhoto: 'Foto de Perfil',
   displayName: 'Nombre para Mostrar',
+  username: 'Nombre de usuario',
+  usernamePlaceholder: 'tunombre',
+  usernameHint:
+    'De 3 a 20 caracteres: minúsculas, números, _ y -. Puedes cambiarlo una vez cada 30 días.',
+  usernameChecking: 'Comprobando disponibilidad...',
+  usernameAvailable: 'Disponible',
+  usernameTaken: 'Este nombre de usuario ya está en uso.',
+  usernameCheckFailed: 'No se pudo comprobar el nombre de usuario. Inténtalo de nuevo.',
+  usernameRemoved:
+    'Tu nombre de usuario personalizado se eliminará; tu nombre generado seguirá funcionando.',
   bioDescription: 'Biografía / Descripción',
   saveProfile: 'Guardar Perfil',
   communityTakeover: 'Toma de Comunidad (CTO)',
