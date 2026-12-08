@@ -22,7 +22,7 @@
           <Jazzicon :address="caller.address" :size="26" class="rounded-full shrink-0" />
           <div class="min-w-0 flex-1 leading-tight">
             <span class="block text-xs font-bold text-foreground truncate">
-              {{ getUserIdentity(caller.address).displayName }}
+              {{ userIdentity(caller.address).label }}
             </span>
             <span class="block text-xs text-muted-foreground truncate">
               {{ t('callsCount', { count: String(caller.calls) }) }}
@@ -46,11 +46,11 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { Trophy } from 'lucide-vue-next';
 import { useI18n } from '@/lib/i18n';
 import { Jazzicon } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { getUserIdentity } from '@/lib/username';
 import { formatCompactUsd } from '@/lib/utils';
 import type { TopCaller } from '@/lib/top-callers';
 

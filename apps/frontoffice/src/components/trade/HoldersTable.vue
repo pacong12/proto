@@ -42,10 +42,10 @@
                 </span>
                 <RouterLink
                   v-else
-                  :to="'/' + getUserIdentity(holder.address).name"
+                  :to="userIdentity(holder.address).path"
                   class="text-foreground font-medium hover:underline"
                 >
-                  {{ getUserIdentity(holder.address).displayName }}
+                  {{ userIdentity(holder.address).label }}
                 </RouterLink>
                 <button
                   type="button"
@@ -116,6 +116,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { ref, computed, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Loader2, Copy, Check, ExternalLink } from 'lucide-vue-next';
@@ -133,7 +134,6 @@ import { Progress } from '@/components/ui/progress';
 import { Badge, TraderTagBadge } from '@/components/ui/badge';
 import { Jazzicon } from '@/components/ui/avatar';
 import { formatTokenNumber } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { classifyHolder, type HolderContext } from '@/lib/holders';
 import { isAddress, type TokenHolder } from '@goton/shared-types';
 

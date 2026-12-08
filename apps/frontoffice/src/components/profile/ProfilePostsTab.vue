@@ -40,7 +40,7 @@
             <div class="min-w-0 leading-tight">
               <div class="flex items-center gap-1.5">
                 <span class="font-bold text-foreground text-xs truncate">
-                  {{ getUserIdentity(call.authorAddress).displayName }}
+                  {{ userIdentity(call.authorAddress).label }}
                 </span>
                 <TraderTagBadge v-if="isWhaleCaller(call)" tag="whale" size="sm" />
               </div>
@@ -212,6 +212,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import {
   Loader2,
   MessageSquare,
@@ -225,7 +226,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { TraderTagBadge } from '@/components/ui/badge';
 import { Empty } from '@/components/ui/empty';
-import { getUserIdentity } from '@/lib/username';
 import {
   DropdownMenu,
   DropdownMenuTrigger,

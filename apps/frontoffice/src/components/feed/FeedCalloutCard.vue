@@ -17,7 +17,7 @@
               class="font-bold text-foreground text-sm sm:text-base hover:underline cursor-pointer"
               @click.stop="$emit('navigateToCaller', call.authorAddress)"
             >
-              {{ getUserIdentity(call.authorAddress).displayName }}
+              {{ userIdentity(call.authorAddress).label }}
             </span>
 
             <!-- Caller Whale Badge with GMGN/Web3Icons SVG -->
@@ -58,7 +58,7 @@
           class="rounded-full shrink-0"
         />
         <span class="font-bold text-foreground truncate min-w-0">
-          {{ getUserIdentity(call.quotedCallout.authorAddress).displayName }}
+          {{ userIdentity(call.quotedCallout.authorAddress).label }}
         </span>
         <span v-if="call.quotedCallout.tokenSymbol" class="text-primary font-bold shrink-0">
           ${{ call.quotedCallout.tokenSymbol }}
@@ -186,6 +186,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { resolveSafeUrl } from '@/lib/safe-url';
 import { useRouter } from 'vue-router';
 import { motion } from 'motion-v';
@@ -213,7 +214,6 @@ import CashtagText, { type CashtagToken } from './CashtagText.vue';
 import FeedCalloutTokenPanel from './FeedCalloutTokenPanel.vue';
 import { isWhaleCaller } from '@/composables/useFeed';
 import { formatRelativeTime } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import type { FeedCalloutItem } from '@goton/shared-types';
 
 interface Props {

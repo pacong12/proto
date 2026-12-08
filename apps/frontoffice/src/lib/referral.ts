@@ -1,6 +1,6 @@
 import { isAddress } from '@goton/shared-types';
 import { apiFetch } from './api-client';
-import { getUserIdentity } from './username';
+import { userIdentity } from '@/composables/useProfiles';
 
 const KEY = 'proto:referrer';
 
@@ -28,13 +28,14 @@ export function captureReferral(search: string = window.location.search): void {
 }
 
 /**
- * The URL-safe referral code for a wallet: its username slug (e.g. `aerobrassgriffin-79c8`), which
- * both the client and `/api/users/resolve` map back to the address. Null for a missing/invalid
- * wallet.
+ * The URL-safe referral code for a wallet: its custom username when it has one, else its generated
+ * slug (e.g. `aerobrassgriffin-79c8`). Both map back to the address through `/api/users/resolve`;
+ * a released custom username keeps pointing at this wallet while it is held (90 days), and the
+ * generated slug always does. Null for a missing/invalid wallet.
  */
 export function referralCode(wallet?: string | null): string | null {
   if (!wallet || !isAddress(wallet)) return null;
-  return getUserIdentity(wallet).slug;
+  return userIdentity(wallet).path.slice(1);
 }
 
 /**

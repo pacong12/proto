@@ -173,11 +173,11 @@
             <span v-if="currentToken.deployer" class="inline-flex items-center gap-1">
               <span>by</span>
               <RouterLink
-                :to="'/' + getUserIdentity(currentToken.deployer).name"
+                :to="userIdentity(currentToken.deployer).path"
                 class="hover:text-foreground hover:underline transition text-foreground font-bold"
                 :title="currentToken.deployer"
               >
-                {{ getUserIdentity(currentToken.deployer).name }}
+                {{ userIdentity(currentToken.deployer).at }}
               </RouterLink>
             </span>
             <span class="text-muted-foreground/50">·</span>
@@ -278,6 +278,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { RouterLink } from 'vue-router';
 import {
   ChevronLeft,
@@ -300,7 +301,6 @@ import { useCommunityRedirect } from '@/composables/useCommunityRedirect';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
 import PriceAlertPopover from './PriceAlertPopover.vue';
 import { shortenAddress, formatRelativeTime, getChainIcon } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import type { LaunchedTokenEntity, TokenMarketData, NetworkConfig } from '@goton/shared-types';
 
 interface Props {

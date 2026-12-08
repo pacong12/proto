@@ -237,10 +237,10 @@
                           v-if="item.token.deployer"
                           type="button"
                           class="truncate min-w-0 cursor-pointer hover:text-foreground transition-colors"
-                          :title="`View profile: ${getUserIdentity(item.token.deployer).displayName}`"
+                          :title="`View profile: ${userIdentity(item.token.deployer).label}`"
                           @click.stop="navigateToDeployer(item.token.deployer)"
                         >
-                          {{ getUserIdentity(item.token.deployer).displayName }}
+                          {{ userIdentity(item.token.deployer).label }}
                         </button>
                         <span class="shrink-0 whitespace-nowrap">{{
                           formatRelativeTime(item.token.createdAt)
@@ -385,7 +385,7 @@
 </template>
 
 <script setup lang="ts">
-import { profilePath } from '@/composables/useProfiles';
+import { profilePath, userIdentity } from '@/composables/useProfiles';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { motion } from 'motion-v';
@@ -412,7 +412,6 @@ import TaxTooltip from '@/components/ui/TaxTooltip.vue';
 import AnimatedNumber from '@/components/ui/AnimatedNumber.vue';
 import type { LaunchedTokenEntity, TokenMarketData } from '@goton/shared-types';
 import { formatCompactUsd, formatRelativeTime, getChainIcon } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { useWallet } from '@/composables/useWallet';
 import { useTokenStore } from '@/composables/useTokenStore';
 import { usePinnedTokens } from '@/composables/usePinnedTokens';

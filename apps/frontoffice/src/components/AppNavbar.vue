@@ -42,8 +42,7 @@ import {
   SelectLabel,
   SelectSeparator,
 } from '@/components/ui/select';
-import { getUserIdentity } from '@/lib/username';
-import { getProfile, loadProfile, profilePath } from '@/composables/useProfiles';
+import { getProfile, loadProfile, profilePath, userIdentity } from '@/composables/useProfiles';
 import { resolveSafeUrl } from '@/lib/safe-url';
 
 defineEmits<{
@@ -123,10 +122,10 @@ watch(
 const myProfile = computed(() => getProfile(account.value));
 const navAvatarUrl = computed(() => resolveSafeUrl(myProfile.value?.avatarUrl));
 const navName = computed(
-  () => myProfile.value?.displayName?.trim() || getUserIdentity(account.value).name,
+  () => myProfile.value?.displayName?.trim() || userIdentity(account.value).at,
 );
 const navDisplayName = computed(
-  () => myProfile.value?.displayName?.trim() || getUserIdentity(account.value).displayName,
+  () => myProfile.value?.displayName?.trim() || userIdentity(account.value).label,
 );
 
 /**

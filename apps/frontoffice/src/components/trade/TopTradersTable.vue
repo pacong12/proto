@@ -37,10 +37,10 @@
               <div class="flex items-center gap-1.5 flex-wrap">
                 <Jazzicon :address="trader.address" :size="16" class="shrink-0 rounded-full" />
                 <RouterLink
-                  :to="'/' + getUserIdentity(trader.address).name"
+                  :to="userIdentity(trader.address).path"
                   class="text-foreground font-medium hover:underline truncate max-w-[130px] sm:max-w-none"
                 >
-                  {{ getUserIdentity(trader.address).displayName }}
+                  {{ userIdentity(trader.address).label }}
                 </RouterLink>
                 <button
                   type="button"
@@ -139,6 +139,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { ref, computed, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Loader2, Copy, Check } from 'lucide-vue-next';
@@ -155,7 +156,6 @@ import { Pagination } from '@/components/ui/pagination';
 import { Jazzicon } from '@/components/ui/avatar';
 import { TraderTagBadge, type TraderTagType } from '@/components/ui/badge';
 import { formatCompactUsd, formatTokenNumber } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { calculateRealizedPnl, calculateTraderTotalPnl } from '@goton/math-sdk';
 
 export interface TopTraderRow {
