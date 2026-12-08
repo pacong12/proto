@@ -81,12 +81,12 @@
                   class="font-bold text-foreground text-sm sm:text-base hover:underline cursor-pointer truncate"
                   @click="router.push(profilePath(post.authorAddress))"
                 >
-                  {{ getUserIdentity(post.authorAddress).displayName }}
+                  {{ userIdentity(post.authorAddress).label }}
                 </span>
                 <TraderTagBadge v-if="isWhaleCaller(post)" tag="whale" size="sm" />
               </div>
               <span class="text-xs text-muted-foreground block truncate">
-                @{{ getUserIdentity(post.authorAddress).name }} &middot;
+                @{{ userIdentity(post.authorAddress).at }} &middot;
                 {{ shortenAddress(post.authorAddress, 6, 4) }}
               </span>
             </div>
@@ -113,7 +113,7 @@
               class="rounded-full shrink-0"
             />
             <span class="font-bold text-foreground truncate min-w-0">
-              {{ getUserIdentity(post.quotedCallout.authorAddress).displayName }}
+              {{ userIdentity(post.quotedCallout.authorAddress).label }}
             </span>
             <span v-if="post.quotedCallout.tokenSymbol" class="text-primary font-bold shrink-0">
               ${{ post.quotedCallout.tokenSymbol }}
@@ -370,9 +370,9 @@
                   class="font-bold text-foreground text-xs hover:underline cursor-pointer"
                   @click="router.push(profilePath(rep.authorAddress))"
                 >
-                  {{ getUserIdentity(rep.authorAddress).displayName }}
+                  {{ userIdentity(rep.authorAddress).label }}
                 </span>
-                <span>@{{ getUserIdentity(rep.authorAddress).name }}</span>
+                <span>@{{ userIdentity(rep.authorAddress).at }}</span>
                 <span>&middot;</span>
                 <span class="hover:underline">{{ formatRelativeTime(rep.createdAt) }}</span>
               </div>
@@ -418,7 +418,7 @@
 </template>
 
 <script setup lang="ts">
-import { profilePath } from '@/composables/useProfiles';
+import { profilePath, userIdentity } from '@/composables/useProfiles';
 import { ref, computed, onMounted, watch } from 'vue';
 import { useRoute, useRouter } from 'vue-router';
 import { useI18n } from '@/lib/i18n';
@@ -453,7 +453,6 @@ import { useWallet } from '@/composables/useWallet';
 import { useTokenStore } from '@/composables/useTokenStore';
 import { useFeed, isWhaleCaller, calloutNetwork } from '@/composables/useFeed';
 import { shortenAddress, formatRelativeTime, formatMarketCap } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { clipText } from '@goton/shared-types';
 import { toast } from '@/components/ui/sonner';
 import type { FeedCalloutItem } from '@goton/shared-types';
@@ -539,7 +538,7 @@ async function loadPost(): Promise<void> {
       replies.value = data.data.replies || [];
       // Each post its own title and description, not the site's default on every post.
       setPageSeo(route.path, {
-        title: `${getUserIdentity(data.data.authorAddress).displayName}: ${clipText(data.data.content, 60)}`,
+        title: `${userIdentity(data.data.authorAddress).label}: ${clipText(data.data.content, 60)}`,
         description: clipText(data.data.content, 155),
       });
       // Reloading after a quote is not another view.

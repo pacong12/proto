@@ -68,12 +68,12 @@
         <ul v-else class="space-y-1">
           <li v-for="r in recent" :key="r.referee">
             <RouterLink
-              :to="`/${r.identity.slug}`"
+              :to="r.identity.path"
               class="flex items-center gap-2.5 rounded-lg px-1.5 py-1 hover:bg-muted transition"
             >
               <Jazzicon :address="r.referee" :size="22" class="rounded-full shrink-0" />
               <span class="text-sm text-foreground truncate min-w-0 flex-1">
-                {{ r.identity.displayName }}
+                {{ r.identity.label }}
               </span>
               <span class="text-xs text-muted-foreground shrink-0">
                 {{ formatRelativeTime(r.createdAt) }}
@@ -90,6 +90,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { openXIntent } from '@/lib/share-x';
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
@@ -103,7 +104,6 @@ import { Jazzicon } from '@/components/ui/avatar';
 import { useI18n } from '@/lib/i18n';
 import { SITE } from '@/lib/site';
 import { formatRelativeTime } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { fetchReferralStats, withReferral, type ReferralStats } from '@/lib/referral';
 
 /** The owner's invite button: copy the referral link, see who it brought in. */
@@ -147,7 +147,7 @@ function postOnX() {
 const recent = computed(() =>
   stats.value.referees.slice(0, RECENT_LIMIT).map((r) => ({
     ...r,
-    identity: getUserIdentity(r.referee),
+    identity: userIdentity(r.referee),
   })),
 );
 

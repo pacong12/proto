@@ -30,7 +30,7 @@ const CHART_MARKERS = 40;
 export interface PnlServiceDeps {
   trades: Required<Pick<TradeStorePort, 'getTradesByTrader'>> &
     Pick<TradeStorePort, 'getTraderTokens'>;
-  profiles: Pick<SocialStorePort, 'getProfile'>;
+  profiles: Pick<SocialStorePort, 'getProfile' | 'getHandle'>;
   getTokenByAddress: Pick<GetTokenByAddressUseCase, 'execute'>;
   getCandlesticks: Pick<GetCandlesticksUseCase, 'execute'>;
   renderer: PnlCardRendererPort;
@@ -134,10 +134,13 @@ export class PnlService {
   }
 
   private async trader(wallet: string): Promise<PnlTrader> {
-    const profile = await this.deps.profiles.getProfile?.(wallet);
+    const [profile, handle] = await Promise.all([
+      this.deps.profiles.getProfile?.(wallet),
+      this.deps.profiles.getHandle?.(wallet).catch(() => null),
+    ]);
     return {
       wallet: wallet.toLowerCase() as `0x${string}`,
-      traderName: profile?.displayName || getUserIdentity(wallet).name,
+      traderName: profile?.displayName || handle || getUserIdentity(wallet).name,
     };
   }
 

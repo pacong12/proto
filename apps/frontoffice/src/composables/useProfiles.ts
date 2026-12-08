@@ -34,12 +34,61 @@ export function setHandle(address: string, handle: string | null): void {
   handles.set(key(address), handle);
 }
 
+// Wallets whose custom username is being fetched, in batches of up to 100 (GET /api/handles).
+const pendingHandles = new Set<string>();
+let flushTimer: ReturnType<typeof setTimeout> | undefined;
+const HANDLE_BATCH = 100;
+
+function queueHandle(k: string): void {
+  if (handles.has(k) || pendingHandles.has(k) || !/^0x[a-f0-9]{40}$/.test(k)) return;
+  pendingHandles.add(k);
+  flushTimer ??= setTimeout(flushHandles, 0);
+}
+
+async function flushHandles(): Promise<void> {
+  flushTimer = undefined;
+  const batch = [...pendingHandles].slice(0, HANDLE_BATCH);
+  batch.forEach((a) => pendingHandles.delete(a));
+  if (pendingHandles.size > 0) flushTimer = setTimeout(flushHandles, 0);
+  try {
+    const res = await apiFetch<{ success: boolean; data: Record<string, string | null> }>(
+      `/api/handles?addresses=${batch.join(',')}`,
+    );
+    for (const a of batch) handles.set(a, res.data?.[a] ?? null);
+  } catch {
+    // Unknown stays unknown: generated names show meanwhile, and a later render retries.
+  }
+}
+
+export interface DisplayIdentity {
+  /** Name to show: the custom username, else the generated name with its tag. */
+  label: string;
+  /** Name after an "@": the custom username, else the generated name without its tag. */
+  at: string;
+  /** Profile URL path: /<custom username>, else /<generated slug> (always resolves). */
+  path: string;
+}
+
 /**
- * The wallet's profile URL path: its custom username when it has one (and its profile has
- * loaded), otherwise its generated name, which always resolves.
+ * How the app names and links a wallet. Prefers its custom username, which is fetched in the
+ * background the first time a wallet is shown; the generated name stands in until then.
  */
+export function userIdentity(address?: string | null): DisplayIdentity {
+  const id = getUserIdentity(address);
+  if (!address) return { label: id.displayName, at: id.name, path: `/${id.slug}` };
+  const k = key(address);
+  queueHandle(k);
+  const handle = handles.get(k) ?? null;
+  return {
+    label: handle ?? id.displayName,
+    at: handle ?? id.name,
+    path: `/${handle ?? id.slug}`,
+  };
+}
+
+/** The wallet's profile URL path (see userIdentity). */
 export function profilePath(address: string): string {
-  return `/${getHandle(address) ?? getUserIdentity(address).slug}`;
+  return userIdentity(address).path;
 }
 
 /** Loads a wallet's profile from the API once; later calls reuse it unless forced. */

@@ -36,6 +36,8 @@ You can also pick your own username, which becomes your profile URL: `goton.fun/
 - **Changeable once every 30 days.** Removing it counts as a change.
 - **Reserved names are refused**: the app's own pages (such as `launchpad` or `create`), staff-like words (such as `admin` or `support`), names that look like an address (`0x…`), and names in the shape of a generated pseudonym, so nobody can pose as another wallet.
 - Your pseudonym and its URL **keep working**. Visiting it, or an address URL, takes visitors to your custom username.
+- **A released username is held for you for 90 days.** After you change or remove it, links that use it (your profile URL and your invite link) keep pointing at you, and no other wallet can claim it until the 90 days are over.
+- Your custom username is used everywhere your wallet appears: the feed, posts, holders, trades, invite links and PnL cards.
 
 ---
 

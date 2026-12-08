@@ -19,9 +19,7 @@
         class="flex items-center justify-between gap-2 text-xs"
       >
         <span class="min-w-0 truncate">
-          <span class="font-semibold text-foreground">{{
-            getUserIdentity(m.address).displayName
-          }}</span>
+          <span class="font-semibold text-foreground">{{ userIdentity(m.address).label }}</span>
           <span class="text-muted-foreground"> · {{ (m.shareBps / 100).toFixed(2) }}%</span>
         </span>
         <span class="text-right tabular-nums text-muted-foreground shrink-0">
@@ -50,6 +48,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { ref, watch } from 'vue';
 import { type NetworkConfig } from '@goton/shared-types';
 import { Button } from '@/components/ui/button';
@@ -57,7 +56,6 @@ import { toast } from '@/components/ui/sonner';
 import { useI18n } from '@/lib/i18n';
 import { formatRawAmount } from '@/lib/limit-orders';
 import { shortenAddress } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { readTeamPayouts, releaseTeamAsset, type TeamPayouts } from '@/composables/useTeamFees';
 
 const props = defineProps<{

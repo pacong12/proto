@@ -110,10 +110,10 @@
                     v-if="item.token.deployer"
                     type="button"
                     class="truncate min-w-0 cursor-pointer hover:text-foreground transition-colors"
-                    :title="`View profile: ${getUserIdentity(item.token.deployer).displayName}`"
+                    :title="`View profile: ${userIdentity(item.token.deployer).label}`"
                     @click.stop="navigateToDeployer(item.token.deployer)"
                   >
-                    {{ getUserIdentity(item.token.deployer).displayName }}
+                    {{ userIdentity(item.token.deployer).label }}
                   </button>
                   <span class="shrink-0 whitespace-nowrap">{{
                     formatRelativeTime(item.token.createdAt)
@@ -246,7 +246,7 @@
 </template>
 
 <script setup lang="ts">
-import { profilePath } from '@/composables/useProfiles';
+import { profilePath, userIdentity } from '@/composables/useProfiles';
 import { computed, onMounted, ref, watch } from 'vue';
 import { useRouter } from 'vue-router';
 import { ArrowUpRight, Star } from 'lucide-vue-next';
@@ -263,7 +263,6 @@ import { Pagination } from '@/components/ui/pagination';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
 import TaxTooltip from '@/components/ui/TaxTooltip.vue';
 import { formatRelativeTime, formatCompactUsd, formatPriceUsd, getChainIcon } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { useTokenStore } from '@/composables/useTokenStore';
 import { useWallet } from '@/composables/useWallet';
 import { apiFetch } from '@/lib/api-client';

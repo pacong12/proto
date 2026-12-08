@@ -312,13 +312,14 @@ import { setPageSeo } from '@/lib/seo';
 import { walletAddress } from '@/lib/wallet-store';
 import { getSessionHeaders, signEraseDataRequest } from '@/lib/session';
 import { resolveSafeUrl } from '@/lib/safe-url';
-import { resolveUserAddress, getUserIdentity, registerUserIdentity } from '@/lib/username';
+import { resolveUserAddress, registerUserIdentity } from '@/lib/username';
 import {
   getHandle,
   loadProfile,
   profilePath,
   setHandle,
   setProfile,
+  userIdentity,
 } from '@/composables/useProfiles';
 import { Button } from '@/components/ui/button';
 import { Empty } from '@/components/ui/empty';
@@ -478,7 +479,7 @@ watch(
     }
     setPageSeo(
       route.path,
-      account ? { ...route.meta.seo, title: getUserIdentity(account).displayName } : route.meta.seo,
+      account ? { ...route.meta.seo, title: userIdentity(account).label } : route.meta.seo,
     );
   },
   { immediate: true },

@@ -54,10 +54,10 @@
           <div class="flex items-center gap-2">
             <Jazzicon :address="cmt.authorAddress" :size="18" />
             <RouterLink
-              :to="'/' + getUserIdentity(cmt.authorAddress).name"
+              :to="userIdentity(cmt.authorAddress).path"
               class="text-xs font-bold text-foreground hover:underline"
             >
-              {{ getUserIdentity(cmt.authorAddress).displayName }}
+              {{ userIdentity(cmt.authorAddress).label }}
             </RouterLink>
             <Badge
               v-if="cmt.authorAddress.toLowerCase() === currentToken.deployer?.toLowerCase()"
@@ -203,6 +203,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { RouterLink } from 'vue-router';
 import { Megaphone, Loader2, MessageCircle, Heart, BarChart2, Share2 } from 'lucide-vue-next';
 import { Button } from '@/components/ui/button';
@@ -213,7 +214,6 @@ import { Jazzicon } from '@/components/ui/avatar';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
 import { CashtagText } from '@/components/feed';
 import { formatRelativeTime, formatMarketCap } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { useI18n } from '@/lib/i18n';
 import type { LaunchedTokenEntity, TokenMarketData, TokenCommentEntity } from '@goton/shared-types';
 

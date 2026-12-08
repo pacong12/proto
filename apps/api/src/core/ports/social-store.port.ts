@@ -52,7 +52,16 @@ export interface SocialStorePort {
    * Sets (or, with null, removes) a wallet's custom username. Setting the handle it already has is
    * a no-op. Any other change waits `cooldownMs` after the wallet's previous change.
    */
-  setHandle?(address: string, handle: string | null, cooldownMs: number): Promise<SetHandleResult>;
+  setHandle?(
+    address: string,
+    handle: string | null,
+    cooldownMs: number,
+    holdMs?: number,
+  ): Promise<SetHandleResult>;
+  /** Custom usernames of many wallets at once (lowercase address to handle; null for none). */
+  getHandles?(addresses: string[]): Promise<Record<string, string | null>>;
+  /** The previous owner of a handle released less than `holdMs` ago, or null. */
+  findHandleHolder?(handle: string, holdMs: number): Promise<string | null>;
   /** GRC-04: erase off-chain social data tied to a wallet. */
   deleteUserData?(address: string): Promise<{
     comments: number;
@@ -68,4 +77,5 @@ export interface SocialStorePort {
 export type SetHandleResult =
   | { status: 'ok'; handle: string | null }
   | { status: 'taken' }
+  | { status: 'held' }
   | { status: 'cooldown'; retryAt: number };

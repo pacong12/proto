@@ -13,6 +13,13 @@ export const HANDLE_MAX_LENGTH = 20;
 export const HANDLE_CHANGE_COOLDOWN_MS = 30 * 24 * 60 * 60 * 1000;
 
 /**
+ * How long a released handle (changed, removed or erased) stays reserved for its previous owner.
+ * Meanwhile links that name it, profile URLs and referral codes, keep resolving to that wallet,
+ * and no other wallet can take it.
+ */
+export const HANDLE_RELEASE_HOLD_MS = 90 * 24 * 60 * 60 * 1000;
+
+/**
  * Names no wallet may take: the app's own pages and aliases, the edge worker's paths, and words
  * that would let a handle pass as staff or as the protocol.
  */

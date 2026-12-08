@@ -60,10 +60,10 @@
                       <button
                         type="button"
                         class="hover:text-foreground transition-colors hover:underline underline-offset-2 cursor-pointer truncate max-w-[120px]"
-                        :title="`View profile: ${getUserIdentity(item.token.deployer).displayName}`"
+                        :title="`View profile: ${userIdentity(item.token.deployer).label}`"
                         @click.stop="navigateToDeployer(item.token.deployer)"
                       >
-                        {{ getUserIdentity(item.token.deployer).displayName }}
+                        {{ userIdentity(item.token.deployer).label }}
                       </button>
                     </template>
                   </div>
@@ -176,7 +176,7 @@
 </template>
 
 <script setup lang="ts">
-import { profilePath } from '@/composables/useProfiles';
+import { profilePath, userIdentity } from '@/composables/useProfiles';
 import { useRouter } from 'vue-router';
 import { Star } from 'lucide-vue-next';
 import { motion } from 'motion-v';
@@ -187,7 +187,6 @@ import { Pagination } from '@/components/ui/pagination';
 import TaxTooltip from '@/components/ui/TaxTooltip.vue';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
 import { formatRelativeTime, formatCompactUsd, getChainIcon, formatMarketCap } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { useTokenStore } from '@/composables/useTokenStore';
 import { hasCurve } from './curve';
 import type { LaunchedTokenEntity, TokenMarketData } from '@goton/shared-types';

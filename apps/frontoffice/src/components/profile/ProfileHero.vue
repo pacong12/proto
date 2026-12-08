@@ -128,19 +128,13 @@
           >
             {{
               profileData.displayName ||
-              (profileAddress ? getUserIdentity(profileAddress).displayName : 'Anonymous Creator')
+              (profileAddress ? userIdentity(profileAddress).label : 'Anonymous Creator')
             }}
           </h1>
         </div>
 
         <p class="text-sm text-muted-foreground flex items-center gap-1.5 flex-wrap">
-          <span
-            >@{{
-              profileAddress
-                ? (getHandle(profileAddress) ?? getUserIdentity(profileAddress).name)
-                : 'not-connected'
-            }}</span
-          >
+          <span>@{{ profileAddress ? userIdentity(profileAddress).at : 'not-connected' }}</span>
           <span
             v-if="profileAddress"
             class="rounded-full bg-muted px-2 py-0.5 font-mono text-[11px] text-muted-foreground"
@@ -240,7 +234,7 @@
               <Jazzicon :address="row.address" :size="32" class="rounded-full shrink-0" />
               <div class="min-w-0">
                 <span class="block text-sm font-bold text-foreground truncate">
-                  {{ row.identity.displayName }}
+                  {{ userIdentity(row.address).label }}
                 </span>
                 <span class="block text-xs text-muted-foreground">
                   {{ shortenAddress(row.address) }}
@@ -255,7 +249,7 @@
 </template>
 
 <script setup lang="ts">
-import { getHandle, profilePath } from '@/composables/useProfiles';
+import { profilePath, userIdentity } from '@/composables/useProfiles';
 import { ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { motion } from 'motion-v';
@@ -266,7 +260,6 @@ import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Jazzicon } from '@/components/ui/avatar';
 import { shortenAddress } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import type { ProfileStorageData } from './types';
 import ProfileReferralCard from './ProfileReferralCard.vue';
 import type { NetworkConfig } from '@goton/shared-types';

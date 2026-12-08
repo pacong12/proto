@@ -119,10 +119,10 @@
               <div class="flex items-center gap-1.5 text-foreground">
                 <Jazzicon :address="trade.trader" :size="14" class="shrink-0 rounded-full" />
                 <RouterLink
-                  :to="'/' + getUserIdentity(trade.trader).name"
+                  :to="userIdentity(trade.trader).path"
                   class="text-foreground font-medium hover:underline truncate max-w-[120px] sm:max-w-none"
                 >
-                  {{ getUserIdentity(trade.trader).displayName }}
+                  {{ userIdentity(trade.trader).label }}
                 </RouterLink>
                 <TraderTagBadge
                   v-if="deployer && trade.trader.toLowerCase() === deployer.toLowerCase()"
@@ -180,6 +180,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { ref, computed, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Loader2, Copy, Check, ExternalLink } from 'lucide-vue-next';
@@ -201,7 +202,6 @@ import {
   formatSubscriptPrice,
   formatTradeUsd,
 } from '@/lib/utils';
-import { getUserIdentity } from '@/lib/username';
 import { FALLBACK_ETH_PRICE_USD } from '@goton/shared-types';
 import { useFreshKeys } from '@/composables/motion';
 

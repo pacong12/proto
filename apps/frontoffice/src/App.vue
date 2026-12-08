@@ -179,6 +179,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { defineAsyncComponent, onMounted, onUnmounted, ref, watch, computed } from 'vue';
 import { useRouter, useRoute, RouterLink, RouterView } from 'vue-router';
 import { ExternalLink, BookOpen } from 'lucide-vue-next';
@@ -194,7 +195,6 @@ import { useWallet } from './composables/useWallet';
 import { useOrderNotifications } from './composables/useOrderNotifications';
 import { captureReferral, attributeReferral } from './lib/referral';
 import { useAlertNotifications } from './composables/useAlertNotifications';
-import { getUserIdentity } from './lib/username';
 import { acceptTerms, cookieSettingsOpen, termsAccepted, termsPromptOpen } from './lib/consent';
 
 const WalletModal = defineAsyncComponent(() => import('./components/WalletModal.vue'));
@@ -215,7 +215,7 @@ const docsUrl = computed(() => resolveDocsUrl());
 
 const userProfileUrl = computed(() => {
   if (walletAddress.value) {
-    return `/${getUserIdentity(walletAddress.value).name}`;
+    return userIdentity(walletAddress.value).path;
   }
   return '/launchpad';
 });
