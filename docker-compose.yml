@@ -80,6 +80,8 @@ services:
       - ELYSIUM_LIMIT_ORDERS_PREVIOUS=${ELYSIUM_LIMIT_ORDERS_PREVIOUS:-}
       # Optional: comma-separated slugs (e.g. robinhood,arc) to serve only those networks.
       - ENABLED_CHAINS=${ENABLED_CHAINS:-}
+      # Wallets allowed to claim brand usernames such as gotonfun (comma-separated addresses).
+      - BRAND_HANDLE_OWNERS=${BRAND_HANDLE_OWNERS:-}
       # Protocol config
       - PROTOCOL_FEE_RECIPIENT=${PROTOCOL_FEE_RECIPIENT:-0x555C0456641d5ff4Fb47E24D6472b4a16aC1b0c2}
       # Optional: CoinGecko API key for higher rate limits
