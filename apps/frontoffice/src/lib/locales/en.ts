@@ -640,6 +640,10 @@ const messages: Record<string, string> = {
   taxAboveZeroMaxTen: 'Above 0% (Max 10%)',
   profileNotFoundTitle: 'Profile not found',
   profileNotFoundBody: 'No user or wallet matches this name.',
+  tokenNotFoundTitle: 'Token not found',
+  tokenNotFoundBody:
+    'This token does not exist, or it was launched moments ago and is still being indexed. Check the address, or explore the tokens live on goton.',
+  tokenNotFoundHome: 'Explore tokens',
   postLoadFailed: 'Could not load this post',
   postLoadFailedDesc: 'Check your connection and try again.',
   tryAgain: 'Try again',

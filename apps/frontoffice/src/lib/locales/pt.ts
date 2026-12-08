@@ -642,6 +642,10 @@ const messages: Record<string, string> = {
   taxAboveZeroMaxTen: 'Acima de 0% (máx. 10%)',
   profileNotFoundTitle: 'Perfil não encontrado',
   profileNotFoundBody: 'Nenhum usuário ou carteira corresponde a este nome.',
+  tokenNotFoundTitle: 'Token não encontrado',
+  tokenNotFoundBody:
+    'Este token não existe ou acabou de ser lançado e ainda está sendo indexado. Confira o endereço ou explore os tokens ativos na goton.',
+  tokenNotFoundHome: 'Explorar tokens',
   postLoadFailed: 'Não foi possível carregar esta publicação',
   postLoadFailedDesc: 'Verifique sua conexão e tente novamente.',
   tryAgain: 'Tentar novamente',

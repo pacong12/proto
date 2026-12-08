@@ -636,6 +636,10 @@ const messages: Record<string, string> = {
   taxAboveZeroMaxTen: '0% 超（最大 10%）',
   profileNotFoundTitle: 'プロフィールが見つかりません',
   profileNotFoundBody: 'この名前に一致するユーザーやウォレットはありません。',
+  tokenNotFoundTitle: 'トークンが見つかりません',
+  tokenNotFoundBody:
+    'このトークンは存在しないか、発行直後でインデックス中です。アドレスを確認するか、goton で公開中のトークンをご覧ください。',
+  tokenNotFoundHome: 'トークンを見る',
   postLoadFailed: 'この投稿を読み込めませんでした',
   postLoadFailedDesc: '接続を確認して、もう一度お試しください。',
   tryAgain: '再試行',

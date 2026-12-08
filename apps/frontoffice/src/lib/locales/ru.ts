@@ -643,6 +643,10 @@ const messages: Record<string, string> = {
   taxAboveZeroMaxTen: 'Выше 0% (макс. 10%)',
   profileNotFoundTitle: 'Профиль не найден',
   profileNotFoundBody: 'Нет пользователя или кошелька с таким именем.',
+  tokenNotFoundTitle: 'Токен не найден',
+  tokenNotFoundBody:
+    'Этот токен не существует или только что запущен и ещё индексируется. Проверьте адрес или посмотрите токены на goton.',
+  tokenNotFoundHome: 'Смотреть токены',
   postLoadFailed: 'Не удалось загрузить этот пост',
   postLoadFailedDesc: 'Проверьте подключение и повторите попытку.',
   tryAgain: 'Повторить',

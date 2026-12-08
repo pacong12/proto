@@ -648,6 +648,10 @@ const messages: Record<string, string> = {
   taxAboveZeroMaxTen: 'Plus de 0 % (max. 10 %)',
   profileNotFoundTitle: 'Profil introuvable',
   profileNotFoundBody: 'Aucun utilisateur ni portefeuille ne correspond à ce nom.',
+  tokenNotFoundTitle: 'Token introuvable',
+  tokenNotFoundBody:
+    "Ce token n'existe pas, ou il vient d'être lancé et est encore en cours d'indexation. Vérifiez l'adresse ou explorez les tokens en ligne sur goton.",
+  tokenNotFoundHome: 'Explorer les tokens',
   postLoadFailed: 'Impossible de charger cette publication',
   postLoadFailedDesc: 'Vérifiez votre connexion et réessayez.',
   tryAgain: 'Réessayer',

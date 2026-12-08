@@ -10,20 +10,14 @@
       <span class="text-sm font-medium">Loading token data...</span>
     </div>
 
-    <!-- Token not found state -->
-    <div
+    <!-- Token not found: the same 404 page as an unknown URL, pointing back to the launchpad. -->
+    <NotFoundPage
       v-else-if="tokenNotFound"
-      class="flex flex-col items-center justify-center py-32 gap-4 text-center px-4"
-    >
-      <AlertCircle class="w-10 h-10 text-muted-foreground" />
-      <div class="space-y-1">
-        <p class="text-base font-semibold text-foreground">Token not found</p>
-        <p class="text-xs text-muted-foreground">{{ props.tokenAddress }}</p>
-        <p class="text-xs text-muted-foreground">
-          This token has not been indexed yet or does not exist on this network.
-        </p>
-      </div>
-    </div>
+      :title="t('tokenNotFoundTitle')"
+      :body="t('tokenNotFoundBody')"
+      home-to="/launchpad"
+      :home-label="t('tokenNotFoundHome')"
+    />
 
     <template v-else>
       <!-- ============================================================
@@ -419,7 +413,8 @@ import { openXIntent } from '@/lib/share-x';
 import { resolveSafeUrl } from '@/lib/safe-url';
 import { ref, computed, onMounted, onUnmounted, watch } from 'vue';
 import { useI18n } from '@/lib/i18n';
-import { AlertCircle, Loader2 } from 'lucide-vue-next';
+import { Loader2 } from 'lucide-vue-next';
+import NotFoundPage from '@/pages/NotFoundPage.vue';
 import { SLIPPAGE_WARN_THRESHOLD } from '@/composables/useSwap';
 import { useWallet } from '@/composables/useWallet';
 import { usePnlShare } from '@/composables/usePnlShare';
@@ -808,7 +803,7 @@ async function loadTokenData(address: `0x${string}`) {
   } else {
     tokenNotFound.value = true;
     // Otherwise the page kept the last page's title and canonical, indexable.
-    setPageSeo(`/token/${address}`, { title: 'Token not found', noindex: true });
+    setPageSeo(`/token/${address}`, { title: t('tokenNotFoundTitle'), noindex: true });
     // Nothing else to load for an address nobody launched (chart, trades, holders, ...).
     tokenLoading.value = false;
     return;

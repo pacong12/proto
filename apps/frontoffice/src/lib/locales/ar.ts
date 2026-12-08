@@ -626,6 +626,10 @@ const messages: Record<string, string> = {
   taxAboveZeroMaxTen: 'أعلى من 0% (الحد الأقصى 10%)',
   profileNotFoundTitle: 'لم يُعثر على الملف الشخصي',
   profileNotFoundBody: 'لا يوجد مستخدم أو محفظة بهذا الاسم.',
+  tokenNotFoundTitle: 'لم يتم العثور على الرمز',
+  tokenNotFoundBody:
+    'هذا الرمز غير موجود، أو تم إطلاقه للتو ولا يزال قيد الفهرسة. تحقق من العنوان أو استكشف الرموز المتاحة على goton.',
+  tokenNotFoundHome: 'استكشف الرموز',
   postLoadFailed: 'تعذّر تحميل هذا المنشور',
   postLoadFailedDesc: 'تحقق من اتصالك وحاول مرة أخرى.',
   tryAgain: 'حاول مرة أخرى',

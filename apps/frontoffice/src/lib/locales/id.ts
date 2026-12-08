@@ -640,6 +640,10 @@ const messages: Record<string, string> = {
   taxAboveZeroMaxTen: 'Di atas 0% (Maks 10%)',
   profileNotFoundTitle: 'Profil tidak ditemukan',
   profileNotFoundBody: 'Tidak ada pengguna atau wallet dengan nama ini.',
+  tokenNotFoundTitle: 'Token tidak ditemukan',
+  tokenNotFoundBody:
+    'Token ini tidak ada, atau baru saja diluncurkan dan masih diindeks. Periksa alamatnya, atau jelajahi token yang sudah live di goton.',
+  tokenNotFoundHome: 'Jelajahi token',
   postLoadFailed: 'Postingan ini gagal dimuat',
   postLoadFailedDesc: 'Periksa koneksi Anda, lalu coba lagi.',
   tryAgain: 'Coba lagi',
