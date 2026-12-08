@@ -497,6 +497,15 @@ export class SqliteDatabase {
         changed_at INTEGER NOT NULL
       );
     `);
+    // Released handles stay with their previous owner for a while (HANDLE_RELEASE_HOLD_MS), so
+    // shared profile and referral links cannot be taken over by whoever claims the name next.
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS handle_holds (
+        handle TEXT PRIMARY KEY COLLATE NOCASE,
+        address TEXT NOT NULL COLLATE NOCASE,
+        released_at INTEGER NOT NULL
+      );
+    `);
   }
 
   runInTransaction<T>(fn: () => T): T {

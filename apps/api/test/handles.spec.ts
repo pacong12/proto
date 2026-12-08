@@ -129,3 +129,75 @@ describe('custom usernames: API', () => {
     expect((await res.json()).error.code).toBe('HANDLE_COOLDOWN');
   });
 });
+
+describe('custom usernames: release hold', () => {
+  afterEach(() => vi.useRealTimers());
+  const HOLD = 90 * DAY;
+
+  it('keeps a released name for its previous owner, then frees it', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-01T00:00:00Z') });
+    const repo = new SqliteTokenRepository(':memory:');
+    const alice = wallet(40);
+    const mallory = wallet(41);
+    await repo.setHandle(alice, 'alpha', 30 * DAY, HOLD);
+
+    vi.setSystemTime(new Date('2027-01-05T00:00:00Z'));
+    expect(await repo.setHandle(alice, 'alpha2', 30 * DAY, HOLD)).toEqual({
+      status: 'ok',
+      handle: 'alpha2',
+    });
+    // Old links keep resolving to Alice, and nobody else can take the old name.
+    expect(await repo.findAddressByIdentity('alpha')).toBe(alice);
+    expect(await repo.setHandle(mallory, 'alpha', 30 * DAY, HOLD)).toEqual({ status: 'held' });
+
+    vi.setSystemTime(new Date('2027-04-06T00:00:00Z'));
+    expect(await repo.findAddressByIdentity('alpha')).toBeNull();
+    expect(await repo.setHandle(mallory, 'alpha', 30 * DAY, HOLD)).toEqual({
+      status: 'ok',
+      handle: 'alpha',
+    });
+  });
+
+  it('lets the previous owner take a held name back', async () => {
+    vi.useFakeTimers({ now: new Date('2026-12-01T00:00:00Z') });
+    const repo = new SqliteTokenRepository(':memory:');
+    const bob = wallet(42);
+    await repo.setHandle(bob, 'bravo', 30 * DAY, HOLD);
+    vi.setSystemTime(new Date('2027-01-05T00:00:00Z'));
+    await repo.setHandle(bob, null, 30 * DAY, HOLD);
+    vi.setSystemTime(new Date('2027-02-10T00:00:00Z'));
+    expect(await repo.setHandle(bob, 'bravo', 30 * DAY, HOLD)).toEqual({
+      status: 'ok',
+      handle: 'bravo',
+    });
+    expect(await repo.findHandleHolder('bravo', HOLD)).toBeNull();
+  });
+
+  it('holds a name released by a data erasure', async () => {
+    const repo = new SqliteTokenRepository(':memory:');
+    const carol = wallet(43);
+    await repo.setHandle(carol, 'charlie', 30 * DAY, HOLD);
+    await repo.deleteUserData(carol);
+    expect(await repo.findAddressByIdentity('charlie')).toBe(carol);
+    expect(await repo.setHandle(wallet(44), 'charlie', 30 * DAY, HOLD)).toEqual({
+      status: 'held',
+    });
+  });
+});
+
+describe('custom usernames: batch lookup', () => {
+  it('returns the handles of many wallets, null for the rest', async () => {
+    const a = wallet(50);
+    const b = wallet(51);
+    expect((await putHandle(a, 'batchone', a)).status).toBe(200);
+    const res = await (await get(`/api/handles?addresses=${a},${b}`)).json();
+    expect(res.data).toEqual({ [a]: 'batchone', [b]: null });
+  });
+
+  it('rejects a missing, oversized or malformed list', async () => {
+    expect((await get('/api/handles?addresses=')).status).toBe(400);
+    expect((await get('/api/handles?addresses=notanaddress')).status).toBe(400);
+    const many = Array.from({ length: 101 }, (_, i) => wallet(1000 + i)).join(',');
+    expect((await get(`/api/handles?addresses=${many}`)).status).toBe(400);
+  });
+});

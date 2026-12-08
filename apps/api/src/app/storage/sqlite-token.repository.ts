@@ -101,6 +101,9 @@ export class SqliteTokenRepository implements TokenRepositoryPort {
   findAddressByHandle: SqliteSocialStore['findAddressByHandle'] = (...args) =>
     this.social.findAddressByHandle(...args);
   setHandle: SqliteSocialStore['setHandle'] = (...args) => this.social.setHandle(...args);
+  getHandles: SqliteSocialStore['getHandles'] = (...args) => this.social.getHandles(...args);
+  findHandleHolder: SqliteSocialStore['findHandleHolder'] = (...args) =>
+    this.social.findHandleHolder(...args);
   saveComment: SqliteSocialStore['saveComment'] = (...args) => this.social.saveComment(...args);
   getComments: SqliteSocialStore['getComments'] = (...args) => this.social.getComments(...args);
   getFeedCallouts: SqliteSocialStore['getFeedCallouts'] = (...args) =>

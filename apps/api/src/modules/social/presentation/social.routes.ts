@@ -16,6 +16,7 @@ import {
   checkHandle,
   normalizeHandle,
   HANDLE_CHANGE_COOLDOWN_MS,
+  HANDLE_RELEASE_HOLD_MS,
   ok,
   err,
 } from '@goton/shared-types';
@@ -513,6 +514,23 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
     },
   );
 
+  // GET /api/handles?addresses=0x..,0x.. — custom usernames of up to 100 wallets at once.
+  router.on('GET', '/api/handles', async ({ url, replyError, replyEnvelope }) => {
+    const addresses = (url.searchParams.get('addresses') ?? '')
+      .split(',')
+      .map((a) => a.trim())
+      .filter(Boolean);
+    if (addresses.length === 0 || addresses.length > 100 || !addresses.every(isAddress)) {
+      return replyError(
+        'INVALID_PARAM',
+        'addresses must be 1 to 100 comma-separated addresses',
+        400,
+      );
+    }
+    const handles = (await repository.getHandles?.(addresses)) ?? {};
+    return replyEnvelope(ok(handles));
+  });
+
   // GET /api/handles/:handle — whether a custom username is free for `viewer` to take.
   router.on(
     'GET',
@@ -530,7 +548,11 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
           }),
         );
       }
-      const owner = (await repository.findAddressByHandle?.(check.handle)) ?? null;
+      // Held for its previous owner counts as taken for everyone else.
+      const owner =
+        (await repository.findAddressByHandle?.(check.handle)) ??
+        (await repository.findHandleHolder?.(check.handle, HANDLE_RELEASE_HOLD_MS)) ??
+        null;
       const mine = Boolean(owner && viewer && owner.toLowerCase() === viewer.toLowerCase());
       return replyEnvelope(
         ok({
@@ -568,8 +590,13 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
         if (!check.ok) return replyError('INVALID_HANDLE', check.message, 400);
         next = check.handle;
       }
-      const result = await repository.setHandle(address, next, HANDLE_CHANGE_COOLDOWN_MS);
-      if (result.status === 'taken') {
+      const result = await repository.setHandle(
+        address,
+        next,
+        HANDLE_CHANGE_COOLDOWN_MS,
+        HANDLE_RELEASE_HOLD_MS,
+      );
+      if (result.status === 'taken' || result.status === 'held') {
         return replyError('HANDLE_TAKEN', 'This username is taken.', 409);
       }
       if (result.status === 'cooldown') {

@@ -12,12 +12,12 @@ export interface InviteCard {
   avatar: string | null;
   /** How many wallets their link has brought in. */
   referred: number;
-  /** Their invite link (the app with ?ref=<their slug>), for the QR code. */
+  /** Their invite link (the app with ?ref=<their username>), for the QR code. */
   inviteUrl: string;
 }
 
 export interface InviteCardDeps {
-  profiles: Pick<SocialStorePort, 'getProfile'>;
+  profiles: Pick<SocialStorePort, 'getProfile' | 'getHandle'>;
   referrals: Pick<ReferralStorePort, 'getReferralStats'>;
   images: { pngDataUrl(uri: string): Promise<string | null> };
   render(card: InviteCard): Uint8Array | Promise<Uint8Array>;
@@ -30,18 +30,20 @@ export class InviteCardService {
 
   async card(wallet: string): Promise<InviteCard> {
     const address = wallet.toLowerCase();
-    const [profile, stats] = await Promise.all([
+    const [profile, stats, handle] = await Promise.all([
       this.deps.profiles.getProfile?.(address).catch(() => null) ?? null,
       this.deps.referrals.getReferralStats?.(address, 1).catch(() => null) ?? null,
+      this.deps.profiles.getHandle?.(address).catch(() => null) ?? null,
     ]);
     const identity = getUserIdentity(address);
     const avatar = profile?.avatarUrl ? await this.deps.images.pngDataUrl(profile.avatarUrl) : null;
     return {
       wallet: address,
-      name: profile?.displayName?.trim() || identity.name,
+      name: profile?.displayName?.trim() || handle || identity.name,
       avatar,
       referred: stats?.count ?? 0,
-      inviteUrl: `${this.deps.site.appUrl}/?ref=${encodeURIComponent(identity.slug)}`,
+      // The custom username when set: a released one stays with this wallet while it is held.
+      inviteUrl: `${this.deps.site.appUrl}/?ref=${encodeURIComponent(handle || identity.slug)}`,
     };
   }
 

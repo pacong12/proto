@@ -15,6 +15,7 @@ function publicMethods(store: { prototype: object }): string[] {
     'getSingleCallout',
     'identityAddresses',
     'handleQueries',
+    'holdReleasedHandle',
   ]);
   return Object.getOwnPropertyNames(store.prototype).filter((name) => !privateHelpers.has(name));
 }

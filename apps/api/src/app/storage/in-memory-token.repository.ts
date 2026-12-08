@@ -10,6 +10,7 @@ import {
 } from '@goton/shared-types';
 import type { TokenRepositoryPort, TradeFlow } from '../../core/ports/token.repository.port';
 import type { SetHandleResult } from '../../core/ports/social-store.port';
+import { HANDLE_RELEASE_HOLD_MS } from '@goton/shared-types';
 import {
   aggregateCandlesticks,
   chartEndTime,
@@ -39,6 +40,18 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
 
   private handles = new Map<string, string>();
   private handleChanges = new Map<string, number>();
+  private handleHolds = new Map<string, { address: string; releasedAt: number }>();
+
+  async findHandleHolder(handle: string, holdMs: number): Promise<string | null> {
+    const hold = this.handleHolds.get(handle.toLowerCase().trim().replace(/^@/, ''));
+    return hold && hold.releasedAt > Date.now() - holdMs ? hold.address : null;
+  }
+
+  async getHandles(addresses: string[]): Promise<Record<string, string | null>> {
+    return Object.fromEntries(
+      addresses.map((a) => [a.toLowerCase(), this.handles.get(a.toLowerCase()) ?? null]),
+    );
+  }
 
   async getHandle(address: string): Promise<string | null> {
     return this.handles.get(address.toLowerCase()) ?? null;
@@ -54,6 +67,7 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
     address: string,
     handle: string | null,
     cooldownMs: number,
+    holdMs = 0,
   ): Promise<SetHandleResult> {
     const user = address.toLowerCase();
     const next = handle ? handle.toLowerCase() : null;
@@ -67,10 +81,14 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
     if (next) {
       const owner = await this.findAddressByHandle(next);
       if (owner && owner !== user) return { status: 'taken' };
+      const holder = await this.findHandleHolder(next, holdMs);
+      if (holder && holder !== user) return { status: 'held' };
       this.handles.set(user, next);
+      this.handleHolds.delete(next);
     } else {
       this.handles.delete(user);
     }
+    if (current) this.handleHolds.set(current, { address: user, releasedAt: now });
     this.handleChanges.set(user, now);
     return { status: 'ok', handle: next };
   }
@@ -254,6 +272,8 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
 
     const byHandle = await this.findAddressByHandle(q);
     if (byHandle) return byHandle;
+    const holder = await this.findHandleHolder(q, HANDLE_RELEASE_HOLD_MS);
+    if (holder) return holder;
 
     const addrs = new Set<string>();
     for (const t of this.tokens.values()) addrs.add(t.deployer.toLowerCase());
