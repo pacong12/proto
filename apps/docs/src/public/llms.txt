@@ -21,6 +21,7 @@ Every token has a supply of 1,000,000,000 (18 decimals), no mint function and li
 - [For AI agents](%DOCS_URL%/integration/agents): reading data and trading with an agent's own wallet
 - [Agent skill file](%DOCS_URL%/skills/goton/SKILL.md): a downloadable SKILL.md
 - [Public API](%DOCS_URL%/integration/api): read-only JSON API
+- [TypeScript SDK](%DOCS_URL%/integration/sdk): @goton/sdk on npm, for launching, trading and reading data with viem
 - [Verified smart contracts](%DOCS_URL%/integration/contracts)
 - [Network setup](%DOCS_URL%/integration/network)
 

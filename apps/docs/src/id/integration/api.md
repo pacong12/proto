@@ -4,6 +4,8 @@ Aplikasi goton.fun membaca semua datanya dari API JSON publik yang hanya-baca di
 
 Semua alamat berformat hex (`0x…`, 40 karakter). `chainId` bernilai `4663` untuk Robinhood Chain dan `5042` untuk Arc Network. Endpoint dibatasi lajunya (rate limit), dan respons di-cache selama beberapa detik.
 
+Membangun dengan TypeScript? [SDK TypeScript](./sdk.md) membungkus endpoint ini dan menambahkan fitur trading serta peluncuran token.
+
 ---
 
 ## Token
