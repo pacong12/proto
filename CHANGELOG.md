@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.0](https://github.com/pacong12/proto/compare/v0.15.0...v0.16.0) (2026-12-08)
+
+
+### Features
+
+* **frontoffice:** show and link custom usernames everywhere ([#329](https://github.com/pacong12/proto/issues/329)) ([84af9c4](https://github.com/pacong12/proto/commit/84af9c48214c4b48a2fa63c900022f7d8fe6d5d8))
+
 ## [0.15.0](https://github.com/pacong12/proto/compare/v0.14.0...v0.15.0) (2026-12-08)
 
 
