@@ -104,6 +104,7 @@ Herdr server is fully configured and ready for parallel agent orchestration:
 - `observability`: Logging, Prometheus metrics, cache, and DevOps dashboard
 - `security`: Security policies, gate checks, and audit fixes
 - `shared-types`: Common TypeScript definitions and network configurations
+- `sdk`: Public TypeScript SDK (`packages/sdk`, published as `@goton/sdk`)
 - `infra`: Docker, Docker Compose, Nginx, and deployment configs
 - `deps`: Dependency upgrades and lockfile syncs
 - `docs`: Project documentation and guides

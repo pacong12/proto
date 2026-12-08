@@ -127,6 +127,17 @@
         "typescript": "^6.0.3",
       },
     },
+    "packages/sdk": {
+      "name": "@goton/sdk",
+      "version": "0.1.0",
+      "devDependencies": {
+        "typescript": "^6.0.3",
+        "viem": "^2.57.10",
+      },
+      "peerDependencies": {
+        "viem": "^2.57.10",
+      },
+    },
     "packages/shared-types": {
       "name": "@goton/shared-types",
       "version": "0.1.0",
@@ -321,6 +332,8 @@
     "@goton/frontoffice": ["@goton/frontoffice@workspace:apps/frontoffice"],
 
     "@goton/math-sdk": ["@goton/math-sdk@workspace:packages/math-sdk"],
+
+    "@goton/sdk": ["@goton/sdk@workspace:packages/sdk"],
 
     "@goton/shared-types": ["@goton/shared-types@workspace:packages/shared-types"],
 
