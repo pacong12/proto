@@ -8,6 +8,7 @@ import {
   pageMeta,
   pnlPageMeta,
   invitePageMeta,
+  profilePageMeta,
   type ListedToken,
   type SeoToken,
 } from './seo';
@@ -617,6 +618,7 @@ export async function withPageMeta(response: Response, url: URL, env: Env): Prom
     let token: SeoToken | null = null;
     let pnl: PnlShare | null = null;
     let inviter: { address: string; name: string } | null = null;
+    let profileUser: { address: string; name: string } | null = null;
     let listed: ListedToken[] = [];
     if (route.kind === 'token') {
       const { status, data } = await backendGet<{ token: ApiToken; marketData?: ApiMarketData }>(
@@ -636,8 +638,18 @@ export async function withPageMeta(response: Response, url: URL, env: Env): Prom
       const { status } = await backendGet(env, `/api/callouts/${route.id}`);
       if (status === 404) notFound = true;
     } else if (route.kind === 'user') {
-      const { status } = await backendGet(env, `/api/users/${route.identifier}`);
+      const { status, data } = await backendGet<{
+        address: string;
+        handle?: string | null;
+        identity?: { name?: string };
+      }>(env, `/api/users/${route.identifier}`);
       if (status === 404) notFound = true;
+      else if (data?.address) {
+        profileUser = {
+          address: data.address,
+          name: data.handle || data.identity?.name || route.identifier,
+        };
+      }
     } else if (canonicalPath(url.pathname) === '/' && url.searchParams.get('ref')) {
       // An invite link: preview the inviter's invite card instead of the generic artwork.
       const ref = url.searchParams.get('ref')!.trim();
@@ -673,7 +685,9 @@ export async function withPageMeta(response: Response, url: URL, env: Env): Prom
       ? pnlPageMeta(url.origin, url.pathname, pnl)
       : inviter
         ? invitePageMeta(url.origin, url.pathname, inviter)
-        : pageMeta(url.origin, url.pathname, token);
+        : profileUser
+          ? profilePageMeta(url.origin, url.pathname, profileUser)
+          : pageMeta(url.origin, url.pathname, token);
     const docsUrl = env.DOCS_URL || 'https://docs.goton.fun';
     const content = pageContent(url.origin, docsUrl, url.pathname, meta, token, listed);
     const out = applyContent(applyMeta(html, meta), content);

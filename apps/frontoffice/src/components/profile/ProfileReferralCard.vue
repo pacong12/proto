@@ -104,7 +104,7 @@ import { Jazzicon } from '@/components/ui/avatar';
 import { useI18n } from '@/lib/i18n';
 import { SITE } from '@/lib/site';
 import { formatRelativeTime } from '@/lib/utils';
-import { fetchReferralStats, withReferral, type ReferralStats } from '@/lib/referral';
+import { fetchReferralStats, referralCode, withReferral, type ReferralStats } from '@/lib/referral';
 
 /** The owner's invite button: copy the referral link, see who it brought in. */
 const props = defineProps<{ wallet: string }>();
@@ -115,8 +115,10 @@ const stats = ref<ReferralStats>({ count: 0, referees: [] });
 const copied = ref(false);
 
 const link = computed(() => withReferral(`${SITE.appUrl}/`, props.wallet));
+// The username in the URL makes browsers fetch a new card when it changes (cached for hours).
 const cardUrl = computed(
-  () => `${API_BASE_URL}/api/referrals/${props.wallet.toLowerCase()}/card.png`,
+  () =>
+    `${API_BASE_URL}/api/referrals/${props.wallet.toLowerCase()}/card.png?v=${encodeURIComponent(referralCode(props.wallet) ?? '')}`,
 );
 const saving = ref(false);
 /** The card image: its preview and Save are dropped when the API cannot draw it. */

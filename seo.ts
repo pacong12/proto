@@ -203,6 +203,25 @@ export function pnlPageMeta(origin: string, pathname: string, share: PnlShare): 
 }
 
 /**
+ * Meta of a profile page (/<username>): the wallet's name and its card (the invite card, which
+ * carries its name and photo) as the preview.
+ */
+export function profilePageMeta(
+  origin: string,
+  pathname: string,
+  user: { address: string; name: string },
+): PageMeta {
+  const path = canonicalPath(pathname);
+  return {
+    ...defaultMeta(origin, path),
+    title: `${user.name} on goton`,
+    description: `${user.name}'s launches, trades and calls on goton, the token launchpad on Robinhood Chain, Arc and Elysium.`,
+    image: `${origin}/api/referrals/${user.address.toLowerCase()}/card.png?v=${encodeURIComponent(user.name)}`,
+    card: 'summary_large_image',
+  };
+}
+
+/**
  * Meta of an invite link (the home page with ?ref=<username>): the inviter's invite card is the
  * preview image, served by the API through this origin, so a shared invite shows who invites.
  */
@@ -217,7 +236,8 @@ export function invitePageMeta(
     title: `Join ${inviter.name} on goton`,
     description:
       'Launch and trade fixed-supply tokens on Robinhood Chain, Arc and Elysium. Liquidity locks itself, and fees go back to creators and holders.',
-    image: `${origin}/api/referrals/${inviter.address.toLowerCase()}/card.png`,
+    // Versioned by name so X fetches a new card after a change instead of its cached one.
+    image: `${origin}/api/referrals/${inviter.address.toLowerCase()}/card.png?v=${encodeURIComponent(inviter.name)}`,
     card: 'summary_large_image',
   };
 }

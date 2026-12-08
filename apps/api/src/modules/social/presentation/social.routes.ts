@@ -104,8 +104,15 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
       if (req.method === 'GET' && (action === 'followers' || action === 'following')) {
         const limit = Math.min(Math.max(1, Number(url.searchParams.get('limit')) || 100), 500);
         const rows = await repository.listFollows(address, action, limit);
+        const handles = (await repository.getHandles?.(rows.map((r) => r.address))) ?? {};
         return replyJson(
-          ok(rows.map((r) => ({ ...r, identity: getUserIdentity(r.address) }))),
+          ok(
+            rows.map((r) => ({
+              ...r,
+              identity: getUserIdentity(r.address),
+              handle: handles[r.address.toLowerCase()] ?? null,
+            })),
+          ),
           200,
         );
       }

@@ -3,6 +3,10 @@
 # Disallow rules below for that crawler.
 User-agent: *
 Allow: /
+# Link-preview images (X, Telegram, Discord fetch them through robots.txt): the invite and PnL
+# cards. Longer, more specific rules win over Disallow: /api/ below.
+Allow: /api/referrals/
+Allow: /api/pnl/
 Disallow: /api/
 Disallow: /dex/
 Disallow: /devops

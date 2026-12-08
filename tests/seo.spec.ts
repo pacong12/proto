@@ -467,9 +467,26 @@ describe('edge worker SEO', () => {
     expect(String(fetchMock.mock.calls[0]?.[0])).toBe('https://api.test/api/users/gotonfun');
     expect(html).toContain('<title>Join gotonfun on goton</title>');
     expect(html).toContain(
-      `<meta property="og:image" content="${ORIGIN}/api/referrals/${WALLET.toLowerCase()}/card.png" />`,
+      `<meta property="og:image" content="${ORIGIN}/api/referrals/${WALLET.toLowerCase()}/card.png?v=gotonfun" />`,
     );
     expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+  });
+
+  it('previews a profile page with its name and card', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () =>
+        Response.json({
+          success: true,
+          data: { address: WALLET.toLowerCase(), handle: 'gotonfun', identity: { name: 'Nova' } },
+        }),
+      ),
+    );
+    const html = await (await worker.fetch(new Request(`${ORIGIN}/gotonfun`), env())).text();
+    expect(html).toContain('<title>gotonfun on goton</title>');
+    expect(html).toContain(
+      `<meta property="og:image" content="${ORIGIN}/api/referrals/${WALLET.toLowerCase()}/card.png?v=gotonfun" />`,
+    );
   });
 
   it('keeps the default preview for an unknown or malformed invite code', async () => {

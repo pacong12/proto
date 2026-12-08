@@ -36,7 +36,7 @@
               />
               <div class="min-w-0 leading-tight">
                 <span class="font-bold text-foreground text-xs hover:underline cursor-pointer">
-                  {{ shortenAddress(targetCall.authorAddress, 6, 4) }}
+                  {{ userIdentity(targetCall.authorAddress).label }}
                 </span>
                 <span class="text-xs text-muted-foreground block">Caller</span>
               </div>
@@ -62,7 +62,7 @@
               <div class="flex items-center gap-1.5">
                 <Jazzicon :address="targetCall.quotedCallout.authorAddress" :size="16" />
                 <span class="font-bold text-foreground">
-                  {{ shortenAddress(targetCall.quotedCallout.authorAddress, 6, 4) }}
+                  {{ userIdentity(targetCall.quotedCallout.authorAddress).label }}
                 </span>
                 <span v-if="targetCall.quotedCallout.tokenSymbol" class="text-primary font-bold">
                   ${{ targetCall.quotedCallout.tokenSymbol }}
@@ -200,7 +200,7 @@
               <div class="flex items-center gap-2">
                 <Jazzicon :address="rep.authorAddress" :size="20" class="rounded-full" />
                 <span class="font-bold text-foreground">
-                  {{ shortenAddress(rep.authorAddress, 6, 4) }}
+                  {{ userIdentity(rep.authorAddress).label }}
                 </span>
               </div>
               <span class="text-xs text-muted-foreground">
@@ -269,6 +269,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { useEscapeClose } from '@/composables/useEscapeClose';
 import { getSessionHeaders } from '@/lib/session';
 import { ref, watch } from 'vue';
@@ -281,7 +282,7 @@ import { Empty } from '@/components/ui/empty';
 import { Jazzicon } from '@/components/ui/avatar';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
 import CashtagText from './CashtagText.vue';
-import { shortenAddress, formatRelativeTime } from '@/lib/utils';
+import { formatRelativeTime } from '@/lib/utils';
 import { toast } from '@/components/ui/sonner';
 import type { FeedCalloutItem, LaunchedTokenEntity } from '@goton/shared-types';
 

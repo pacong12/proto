@@ -39,7 +39,7 @@
               <div class="flex items-center gap-2">
                 <Jazzicon :address="call.authorAddress" :size="20" />
                 <span class="font-bold text-foreground">
-                  {{ shortenAddress(call.authorAddress, 6, 4) }}
+                  {{ userIdentity(call.authorAddress).label }}
                 </span>
                 <Badge
                   variant="secondary"
@@ -224,7 +224,7 @@
               <div
                 class="flex items-center justify-between text-xs text-muted-foreground relative z-10 pt-1"
               >
-                <span>by {{ shortenAddress(call.authorAddress, 6, 4) }}</span>
+                <span>by {{ userIdentity(call.authorAddress).label }}</span>
                 <span>{{ currentHostDisplay }}/launchpad</span>
               </div>
             </div>
@@ -262,6 +262,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { clipWords, openXIntent } from '@/lib/share-x';
 import { AnimatePresence, motion } from 'motion-v';
 import { useEscapeClose } from '@/composables/useEscapeClose';
@@ -283,7 +284,7 @@ import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
 import { Jazzicon } from '@/components/ui/avatar';
-import { shortenAddress, formatRelativeTime, formatMarketCap } from '@/lib/utils';
+import { formatRelativeTime, formatMarketCap } from '@/lib/utils';
 import { useI18n } from '@/lib/i18n';
 import { toast } from '@/components/ui/sonner';
 import { SITE } from '@/lib/site';
@@ -438,7 +439,7 @@ async function exportPnlCardCanvas(): Promise<string | null> {
   // Footer
   ctx.fillStyle = '#52525b';
   ctx.font = '12px monospace';
-  ctx.fillText(`Caller: ${shortenAddress(call.authorAddress)}`, 30, 310);
+  ctx.fillText(`Caller: ${userIdentity(call.authorAddress).label}`, 30, 310);
   ctx.fillText(`${currentHostDisplay.value}/launchpad`, 410, 310);
 
   return canvas.toDataURL('image/png');

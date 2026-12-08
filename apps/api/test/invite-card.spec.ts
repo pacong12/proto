@@ -6,9 +6,13 @@ import { inviteCardSvg } from '../src/modules/referrals/infrastructure/invite-ca
 
 const WALLET = '0x00000000000000000000000000000000000c0ffe';
 
-function service(profile: { displayName: string; avatarUrl: string } | null, count: number) {
+function service(
+  profile: { displayName: string; avatarUrl: string } | null,
+  count: number,
+  handle: string | null = null,
+) {
   return new InviteCardService({
-    profiles: { getProfile: async () => profile as never },
+    profiles: { getProfile: async () => profile as never, getHandle: async () => handle },
     referrals: { getReferralStats: async () => ({ count, referees: [] }) },
     images: { pngDataUrl: async () => 'data:image/png;base64,AAAA' },
     render: () => new Uint8Array(),
@@ -22,10 +26,26 @@ describe('InviteCardService', () => {
     expect(card).toEqual({
       wallet: WALLET,
       name: 'Muting',
+      handle: null,
       avatar: 'data:image/png;base64,AAAA',
       referred: 3,
       inviteUrl: `https://goton.fun/?ref=${getUserIdentity(WALLET).slug}`,
     });
+  });
+
+  it('shows and links the custom username', async () => {
+    const named = await service(
+      { displayName: 'GOTON OFFICIAL', avatarUrl: '' },
+      0,
+      'gotonfun',
+    ).card(WALLET);
+    expect(named).toMatchObject({
+      name: 'GOTON OFFICIAL',
+      handle: 'gotonfun',
+      inviteUrl: 'https://goton.fun/?ref=gotonfun',
+    });
+    // Without a display name the username is the name.
+    expect((await service(null, 0, 'gotonfun').card(WALLET)).name).toBe('gotonfun');
   });
 
   it('falls back to the wallet pseudonym and its jazzicon without a profile', async () => {
@@ -39,6 +59,7 @@ describe('inviteCardSvg', () => {
   const card: InviteCard = {
     wallet: WALLET,
     name: '<b>&evil',
+    handle: null,
     avatar: null,
     referred: 1,
     inviteUrl: 'https://goton.fun/?ref=x',
@@ -60,6 +81,21 @@ describe('inviteCardSvg', () => {
     expect(withPhoto).toContain('href="data:image/png;base64,AAAA"');
     const without = inviteCardSvg(card, 'data:,', 'goton.fun');
     expect(without).toContain(`fill="${generateJazzicon(WALLET).backgroundColor}"`);
+  });
+
+  it('puts the custom username next to the invite line', () => {
+    const svg = inviteCardSvg(
+      { ...card, name: 'GOTON OFFICIAL', handle: 'gotonfun' },
+      'data:,',
+      'goton.fun',
+    );
+    expect(svg).toContain('@gotonfun · invites you to Goton');
+    const same = inviteCardSvg(
+      { ...card, name: 'gotonfun', handle: 'gotonfun' },
+      'data:,',
+      'goton.fun',
+    );
+    expect(same).not.toContain('@gotonfun');
   });
 
   it('leaves the joined line out at zero', () => {
