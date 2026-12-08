@@ -4,6 +4,8 @@ The goton.fun app reads everything from a public, read-only JSON API at `https:/
 
 All addresses are hex (`0x…`, 40 characters). `chainId` is `4663` for Robinhood Chain, `5042` for Arc Network and `99901` for Elysium. Endpoints are rate limited; responses are cached for a few seconds.
 
+Building in TypeScript? The [TypeScript SDK](./sdk.md) wraps these endpoints and adds trading and launching.
+
 ---
 
 ## Tokens

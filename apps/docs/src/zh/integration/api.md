@@ -4,6 +4,8 @@ goton.fun 应用的所有数据都来自 `https://goton.fun` 上的公开只读 
 
 所有地址均为十六进制（`0x…`，40 个字符）。Robinhood Chain 的 `chainId` 为 `4663`，Arc Network 为 `5042`。接口有频率限制，响应会缓存几秒。
 
+使用 TypeScript 开发？[TypeScript SDK](./sdk.md) 封装了这些接口，并提供交易和发行功能。
+
 ---
 
 ## 代币
