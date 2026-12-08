@@ -48,6 +48,7 @@ export default {
         'shared-types',
         'contracts-abi',
         'math-sdk',
+        'sdk',
         'infra',
         'deps',
         'docs',
