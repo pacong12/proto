@@ -7,6 +7,7 @@ import {
   pageContent,
   pageMeta,
   pnlPageMeta,
+  invitePageMeta,
   type ListedToken,
   type SeoToken,
 } from './seo';
@@ -615,6 +616,7 @@ export async function withPageMeta(response: Response, url: URL, env: Env): Prom
     let notFound = route.kind === 'not-found';
     let token: SeoToken | null = null;
     let pnl: PnlShare | null = null;
+    let inviter: { address: string; name: string } | null = null;
     let listed: ListedToken[] = [];
     if (route.kind === 'token') {
       const { status, data } = await backendGet<{ token: ApiToken; marketData?: ApiMarketData }>(
@@ -636,6 +638,22 @@ export async function withPageMeta(response: Response, url: URL, env: Env): Prom
     } else if (route.kind === 'user') {
       const { status } = await backendGet(env, `/api/users/${route.identifier}`);
       if (status === 404) notFound = true;
+    } else if (canonicalPath(url.pathname) === '/' && url.searchParams.get('ref')) {
+      // An invite link: preview the inviter's invite card instead of the generic artwork.
+      const ref = url.searchParams.get('ref')!.trim();
+      if (/^[a-zA-Z0-9_.@-]{1,64}$/.test(ref)) {
+        const { data } = await backendGet<{
+          address: string;
+          handle?: string | null;
+          identity?: { name?: string };
+        }>(env, `/api/users/${encodeURIComponent(ref.replace(/^@/, ''))}`);
+        if (data?.address) {
+          inviter = {
+            address: data.address,
+            name: data.handle || data.identity?.name || 'a friend',
+          };
+        }
+      }
     } else if (canonicalPath(url.pathname) === '/launchpad') {
       // Links to the latest launches, so crawlers find token pages from the home page too.
       const page = await backendJson<Array<{ token: ApiToken }>>(env, '/api/tokens?limit=30');
@@ -653,7 +671,9 @@ export async function withPageMeta(response: Response, url: URL, env: Env): Prom
     }
     const meta = pnl
       ? pnlPageMeta(url.origin, url.pathname, pnl)
-      : pageMeta(url.origin, url.pathname, token);
+      : inviter
+        ? invitePageMeta(url.origin, url.pathname, inviter)
+        : pageMeta(url.origin, url.pathname, token);
     const docsUrl = env.DOCS_URL || 'https://docs.goton.fun';
     const content = pageContent(url.origin, docsUrl, url.pathname, meta, token, listed);
     const out = applyContent(applyMeta(html, meta), content);

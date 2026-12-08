@@ -202,6 +202,26 @@ export function pnlPageMeta(origin: string, pathname: string, share: PnlShare): 
   };
 }
 
+/**
+ * Meta of an invite link (the home page with ?ref=<username>): the inviter's invite card is the
+ * preview image, served by the API through this origin, so a shared invite shows who invites.
+ */
+export function invitePageMeta(
+  origin: string,
+  pathname: string,
+  inviter: { address: string; name: string },
+): PageMeta {
+  const path = canonicalPath(pathname);
+  return {
+    ...defaultMeta(origin, path),
+    title: `Join ${inviter.name} on goton`,
+    description:
+      'Launch and trade fixed-supply tokens on Robinhood Chain, Arc and Elysium. Liquidity locks itself, and fees go back to creators and holders.',
+    image: `${origin}/api/referrals/${inviter.address.toLowerCase()}/card.png`,
+    card: 'summary_large_image',
+  };
+}
+
 const escapeAttr = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 

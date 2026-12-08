@@ -454,6 +454,37 @@ describe('edge worker SEO', () => {
     expect(html).toContain('content="noindex, follow"');
   });
 
+  it('previews an invite link with the inviter’s invite card', async () => {
+    const fetchMock = vi.fn(async (_input: RequestInfo | URL) =>
+      Response.json({
+        success: true,
+        data: { address: WALLET.toLowerCase(), handle: 'gotonfun', identity: { name: 'Nova' } },
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+    const res = await worker.fetch(new Request(`${ORIGIN}/?ref=gotonfun`), env());
+    const html = await res.text();
+    expect(String(fetchMock.mock.calls[0]?.[0])).toBe('https://api.test/api/users/gotonfun');
+    expect(html).toContain('<title>Join gotonfun on goton</title>');
+    expect(html).toContain(
+      `<meta property="og:image" content="${ORIGIN}/api/referrals/${WALLET.toLowerCase()}/card.png" />`,
+    );
+    expect(html).toContain('<meta name="twitter:card" content="summary_large_image" />');
+  });
+
+  it('keeps the default preview for an unknown or malformed invite code', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn(async () => Response.json({ success: false }, { status: 404 })),
+    );
+    const unknown = await (await worker.fetch(new Request(`${ORIGIN}/?ref=nobody`), env())).text();
+    expect(unknown).toContain(`content="${ORIGIN}/opengraph-image.png"`);
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    await worker.fetch(new Request(`${ORIGIN}/?ref=%3Cscript%3E`), env());
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('answers a PnL page without a position with a 404', async () => {
     vi.stubGlobal(
       'fetch',
