@@ -27,6 +27,18 @@ An address URL is rewritten to the clean `/<username>` form. A typed name, slug 
 
 ---
 
+## Custom Username
+
+You can also pick your own username, which becomes your profile URL: `goton.fun/<username>`. Set it under **Edit Profile → Username** while your wallet is connected.
+
+- **3 to 20 characters**: lowercase letters, numbers, `_` and `-`, starting and ending with a letter or number.
+- **One per wallet, unique across Goton.** Capitalisation does not matter: `Nova` and `nova` are the same name.
+- **Changeable once every 30 days.** Removing it counts as a change.
+- **Reserved names are refused**: the app's own pages (such as `launchpad` or `create`), staff-like words (such as `admin` or `support`), names that look like an address (`0x…`), and names in the shape of a generated pseudonym, so nobody can pose as another wallet.
+- Your pseudonym and its URL **keep working**. Visiting it, or an address URL, takes visitors to your custom username.
+
+---
+
 ## Editing Your Profile
 
 On your **own** profile (with your wallet connected), **Edit Profile** lets you customise your public creator identity:
