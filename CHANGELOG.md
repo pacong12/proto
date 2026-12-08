@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.15.0](https://github.com/pacong12/proto/compare/v0.14.0...v0.15.0) (2026-12-08)
+
+
+### Features
+
+* **api:** let wallets claim a custom username ([#326](https://github.com/pacong12/proto/issues/326)) ([ddb73f9](https://github.com/pacong12/proto/commit/ddb73f901fb98572568a29dc32403bec57802d1c))
+* **sdk:** add @goton/sdk for launching, trading and reading Goton tokens ([#323](https://github.com/pacong12/proto/issues/323)) ([0adbde5](https://github.com/pacong12/proto/commit/0adbde51b2cdc7d045744338e5c7e4bc6d557675))
+
+
+### Bug Fixes
+
+* **infra:** pass BRAND_HANDLE_OWNERS to the API container ([#328](https://github.com/pacong12/proto/issues/328)) ([f438913](https://github.com/pacong12/proto/commit/f43891320f4b9c0d9e85543a33487b6a57306e6f))
+
 ## [0.14.0](https://github.com/pacong12/proto/compare/v0.13.0...v0.14.0) (2026-12-07)
 
 
