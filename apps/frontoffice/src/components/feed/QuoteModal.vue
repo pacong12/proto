@@ -51,7 +51,7 @@
             <div class="flex items-center gap-2">
               <Jazzicon :address="targetCall.authorAddress" :size="18" />
               <span class="font-bold text-foreground">
-                {{ shortenAddress(targetCall.authorAddress, 6, 4) }}
+                {{ userIdentity(targetCall.authorAddress).label }}
               </span>
               <span v-if="targetCall.tokenSymbol" class="text-primary font-bold">
                 ${{ targetCall.tokenSymbol }}
@@ -104,6 +104,7 @@
 </template>
 
 <script setup lang="ts">
+import { userIdentity } from '@/composables/useProfiles';
 import { useEscapeClose } from '@/composables/useEscapeClose';
 import { ref, watch } from 'vue';
 import { Quote, X, AlertCircle, Loader2 } from 'lucide-vue-next';
@@ -112,7 +113,7 @@ import { useFeed } from '@/composables/useFeed';
 import { apiFetch } from '@/lib/api-client';
 import { Button } from '@/components/ui/button';
 import { Jazzicon } from '@/components/ui/avatar';
-import { shortenAddress, formatRelativeTime } from '@/lib/utils';
+import { formatRelativeTime } from '@/lib/utils';
 import { toast } from '@/components/ui/sonner';
 import type { FeedCalloutItem } from '@goton/shared-types';
 
