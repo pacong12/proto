@@ -81,7 +81,7 @@ export function inviteCardSvg(
   ${joined}
   ${avatar(card)}
   <text x="168" y="186" font-size="34" font-weight="700" fill="${C.text}">${escapeXml(clip(card.name, 24))}</text>
-  <text x="168" y="220" font-size="22" fill="${C.muted}">invites you to Goton</text>
+  <text x="168" y="220" font-size="22" fill="${C.muted}">${card.handle && card.handle !== card.name ? `@${escapeXml(clip(card.handle, 20))} · ` : ''}invites you to Goton</text>
   <text x="56" y="312" font-size="58" font-weight="700" fill="${C.text}">Launch and trade</text>
   <text x="56" y="378" font-size="58" font-weight="700" fill="url(#headline)">memecoins on-chain.</text>
   ${perk('Liquidity locked forever', 0)}

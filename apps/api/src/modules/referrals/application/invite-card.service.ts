@@ -6,8 +6,10 @@ import type { SocialStorePort } from '../../../core/ports/social-store.port';
 export interface InviteCard {
   /** The inviter's wallet (lowercase), for their jazzicon when they have no photo. */
   wallet: string;
-  /** The inviter's saved display name, else their wallet pseudonym. */
+  /** The inviter's saved display name, else their custom username, else their pseudonym. */
   name: string;
+  /** Their custom username, shown under the name; null without one. */
+  handle: string | null;
   /** Their profile photo as a PNG data URL, or null to draw their jazzicon. */
   avatar: string | null;
   /** How many wallets their link has brought in. */
@@ -40,6 +42,7 @@ export class InviteCardService {
     return {
       wallet: address,
       name: profile?.displayName?.trim() || handle || identity.name,
+      handle: handle ?? null,
       avatar,
       referred: stats?.count ?? 0,
       // The custom username when set: a released one stays with this wallet while it is held.
