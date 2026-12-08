@@ -45,6 +45,8 @@ describe('User data erasure (GRC-04)', () => {
       telegram: '',
     });
 
+    await repo.setHandle(ALICE, 'alice', 1000);
+
     const deleted = await repo.deleteUserData(ALICE.toUpperCase().replace('0X', '0x'));
     expect(deleted).toEqual({
       comments: 2,
@@ -53,7 +55,11 @@ describe('User data erasure (GRC-04)', () => {
       sentiment: 1,
       profile: 1,
       follows: 2,
+      handle: 1,
     });
+    // The username is released, but erasing does not reset the wait before the next change.
+    expect(await repo.getHandle(ALICE)).toBeNull();
+    expect(await repo.setHandle(ALICE, 'alice2', 1000)).toMatchObject({ status: 'cooldown' });
 
     const remaining = await repo.getComments(TOKEN);
     expect(remaining.map((c) => c.id)).toEqual(['bob-post']);

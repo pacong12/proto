@@ -44,6 +44,15 @@ export interface SocialStorePort {
   // Sentiment voting
   getProfile?(address: string): Promise<CreatorProfile | null>;
   saveProfile?(address: string, profile: CreatorProfile): Promise<void>;
+  /** The wallet's custom username, or null when it has none. */
+  getHandle?(address: string): Promise<string | null>;
+  /** The wallet holding a custom username (case-insensitive), or null. */
+  findAddressByHandle?(handle: string): Promise<string | null>;
+  /**
+   * Sets (or, with null, removes) a wallet's custom username. Setting the handle it already has is
+   * a no-op. Any other change waits `cooldownMs` after the wallet's previous change.
+   */
+  setHandle?(address: string, handle: string | null, cooldownMs: number): Promise<SetHandleResult>;
   /** GRC-04: erase off-chain social data tied to a wallet. */
   deleteUserData?(address: string): Promise<{
     comments: number;
@@ -52,5 +61,11 @@ export interface SocialStorePort {
     sentiment: number;
     profile: number;
     follows: number;
+    handle: number;
   }>;
 }
+
+export type SetHandleResult =
+  | { status: 'ok'; handle: string | null }
+  | { status: 'taken' }
+  | { status: 'cooldown'; retryAt: number };

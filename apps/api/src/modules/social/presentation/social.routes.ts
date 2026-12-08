@@ -13,6 +13,9 @@ import {
   legacySignaturesAccepted,
   sanitizeCreatorProfile,
   type CreatorProfile,
+  checkHandle,
+  normalizeHandle,
+  HANDLE_CHANGE_COOLDOWN_MS,
   ok,
   err,
 } from '@goton/shared-types';
@@ -44,7 +47,8 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
       return replyJson(err('USER_NOT_FOUND', 'User identity could not be resolved'), 404);
     }
     const identity = getUserIdentity(resolvedAddress);
-    return replyJson(ok({ address: resolvedAddress, identity }), 200);
+    const handle = (await repository.getHandle?.(resolvedAddress)) ?? null;
+    return replyJson(ok({ address: resolvedAddress, identity, handle }), 200);
   });
 
   router.use(async ({ req, url, replyJson, replyError }) => {
@@ -146,7 +150,8 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
     }
 
     const identity = getUserIdentity(address);
-    return replyJson(ok({ address, identity }), 200);
+    const handle = (await repository.getHandle?.(address)) ?? null;
+    return replyJson(ok({ address, identity, handle }), 200);
   });
 
   // GET /api/feed or /api/callouts — global community callouts across all tokens
@@ -471,8 +476,17 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
     'GET',
     /^\/api\/profiles\/(0x[a-fA-F0-9]{40})$/,
     async ({ replyEnvelope }, profileMatch) => {
-      const profile = (await repository.getProfile?.(profileMatch[1])) ?? null;
-      return replyEnvelope(ok({ address: profileMatch[1].toLowerCase(), profile }));
+      const [profile, handle] = await Promise.all([
+        repository.getProfile?.(profileMatch[1]),
+        repository.getHandle?.(profileMatch[1]),
+      ]);
+      return replyEnvelope(
+        ok({
+          address: profileMatch[1].toLowerCase(),
+          profile: profile ?? null,
+          handle: handle ?? null,
+        }),
+      );
     },
   );
 
@@ -496,6 +510,77 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
         }
         return replyError('PROFILE_ERROR', 'Failed to save profile', 400);
       }
+    },
+  );
+
+  // GET /api/handles/:handle — whether a custom username is free for `viewer` to take.
+  router.on(
+    'GET',
+    /^\/api\/handles\/(@?[a-zA-Z0-9_.-]{1,40})$/,
+    async ({ url, replyEnvelope }, handleMatch) => {
+      const viewer = url.searchParams.get('viewer') || undefined;
+      const check = checkHandleFor(handleMatch[1], viewer);
+      if (!check.ok) {
+        return replyEnvelope(
+          ok({
+            handle: normalizeHandle(handleMatch[1]),
+            available: false,
+            reason: check.reason,
+            message: check.message,
+          }),
+        );
+      }
+      const owner = (await repository.findAddressByHandle?.(check.handle)) ?? null;
+      const mine = Boolean(owner && viewer && owner.toLowerCase() === viewer.toLowerCase());
+      return replyEnvelope(
+        ok({
+          handle: check.handle,
+          available: !owner || mine,
+          reason: owner && !mine ? 'taken' : null,
+          message: owner && !mine ? 'This username is taken.' : null,
+        }),
+      );
+    },
+  );
+
+  // PUT /api/profiles/:address/handle — sets or removes the wallet's custom username.
+  router.on(
+    'PUT',
+    /^\/api\/profiles\/(0x[a-fA-F0-9]{40})\/handle$/,
+    async ({ req, replyError, replyEnvelope }, handleMatch) => {
+      const address = handleMatch[1];
+      const sessionError = requireSocialSession(req, address, 'change this username', true);
+      if (sessionError)
+        return replyError(sessionError.code, sessionError.message, sessionError.status);
+      if (!repository.setHandle) return replyError('NOT_SUPPORTED', 'Usernames unavailable', 501);
+      let body: { handle?: string | null } = {};
+      try {
+        body = await parseJsonBody<typeof body>(req, 1024);
+      } catch (e) {
+        if (e instanceof PayloadTooLargeError) {
+          return replyError('PAYLOAD_TOO_LARGE', 'Payload exceeds maximum allowed size', 413);
+        }
+        return replyError('INVALID_HANDLE', 'Invalid request body', 400);
+      }
+      let next: string | null = null;
+      if (body.handle !== null && body.handle !== undefined && String(body.handle).trim() !== '') {
+        const check = checkHandleFor(String(body.handle), address);
+        if (!check.ok) return replyError('INVALID_HANDLE', check.message, 400);
+        next = check.handle;
+      }
+      const result = await repository.setHandle(address, next, HANDLE_CHANGE_COOLDOWN_MS);
+      if (result.status === 'taken') {
+        return replyError('HANDLE_TAKEN', 'This username is taken.', 409);
+      }
+      if (result.status === 'cooldown') {
+        return replyError(
+          'HANDLE_COOLDOWN',
+          `You can change your username again on ${new Date(result.retryAt).toISOString().slice(0, 10)}.`,
+          429,
+          { 'Retry-After': String(Math.max(1, Math.ceil((result.retryAt - Date.now()) / 1000))) },
+        );
+      }
+      return replyEnvelope(ok({ address: address.toLowerCase(), handle: result.handle }));
     },
   );
 
@@ -700,4 +785,31 @@ async function authorizeErasure(
         message: 'Signature does not match the wallet address',
         status: 403,
       };
+}
+
+/**
+ * Wallets allowed to take the protocol's own names (BRAND_HANDLES), from BRAND_HANDLE_OWNERS: a
+ * comma-separated list of addresses. Unset, no wallet can take them.
+ */
+function brandHandleOwners(): Set<string> {
+  return new Set(
+    (process.env.BRAND_HANDLE_OWNERS ?? '')
+      .split(',')
+      .map((a) => a.trim().toLowerCase())
+      .filter((a) => isAddress(a)),
+  );
+}
+
+/** checkHandle, with brand names allowed for the protocol's own wallets. */
+function checkHandleFor(raw: string, address?: string): ReturnType<typeof checkHandle> {
+  const check = checkHandle(raw);
+  if (
+    !check.ok &&
+    check.reason === 'brand' &&
+    address &&
+    brandHandleOwners().has(address.toLowerCase())
+  ) {
+    return { ok: true, handle: normalizeHandle(raw) };
+  }
+  return check;
 }

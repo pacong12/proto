@@ -9,6 +9,7 @@ import {
   type CreatorProfile,
 } from '@goton/shared-types';
 import type { TokenRepositoryPort, TradeFlow } from '../../core/ports/token.repository.port';
+import type { SetHandleResult } from '../../core/ports/social-store.port';
 import {
   aggregateCandlesticks,
   chartEndTime,
@@ -34,6 +35,44 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
 
   async saveProfile(address: string, profile: CreatorProfile): Promise<void> {
     this.profiles.set(address.toLowerCase(), profile);
+  }
+
+  private handles = new Map<string, string>();
+  private handleChanges = new Map<string, number>();
+
+  async getHandle(address: string): Promise<string | null> {
+    return this.handles.get(address.toLowerCase()) ?? null;
+  }
+
+  async findAddressByHandle(handle: string): Promise<string | null> {
+    const q = handle.toLowerCase().trim().replace(/^@/, '');
+    for (const [address, h] of this.handles) if (h === q) return address;
+    return null;
+  }
+
+  async setHandle(
+    address: string,
+    handle: string | null,
+    cooldownMs: number,
+  ): Promise<SetHandleResult> {
+    const user = address.toLowerCase();
+    const next = handle ? handle.toLowerCase() : null;
+    const current = this.handles.get(user) ?? null;
+    if (current === next) return { status: 'ok', handle: current };
+    const now = Date.now();
+    const last = this.handleChanges.get(user);
+    if (last !== undefined && now - last < cooldownMs) {
+      return { status: 'cooldown', retryAt: last + cooldownMs };
+    }
+    if (next) {
+      const owner = await this.findAddressByHandle(next);
+      if (owner && owner !== user) return { status: 'taken' };
+      this.handles.set(user, next);
+    } else {
+      this.handles.delete(user);
+    }
+    this.handleChanges.set(user, now);
+    return { status: 'ok', handle: next };
   }
 
   async findByAddress(address: `0x${string}`): Promise<LaunchedTokenEntity | null> {
@@ -212,6 +251,9 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
     const q = nameOrSlug.toLowerCase().trim().replace(/^@/, '');
     if (!q) return null;
     if (/^0x[a-f0-9]{40}$/i.test(q)) return q.toLowerCase();
+
+    const byHandle = await this.findAddressByHandle(q);
+    if (byHandle) return byHandle;
 
     const addrs = new Set<string>();
     for (const t of this.tokens.values()) addrs.add(t.deployer.toLowerCase());

@@ -1,7 +1,7 @@
 import { burnAdjustedMarketCapSql } from '../../../core/sqlite/burned-supply';
 import type { Database } from 'bun:sqlite';
 import type { SqliteDatabase } from '../../../core/sqlite/sqlite-database';
-import type { SocialStorePort } from '../../../core/ports/social-store.port';
+import type { SetHandleResult, SocialStorePort } from '../../../core/ports/social-store.port';
 import { TokenCommentEntity, buildIdentityIndex, type CreatorProfile } from '@goton/shared-types';
 
 /** Comments, callouts, follows and profiles. */
@@ -30,11 +30,81 @@ export class SqliteSocialStore implements SocialStorePort {
       .run(address.toLowerCase(), JSON.stringify(profile), Date.now());
   }
 
+  // Prepared once: every profile URL lookup checks handles first, and preparing per lookup is the
+  // cost the identity index exists to avoid.
+  private handleStatements: {
+    byAddress: ReturnType<Database['prepare']>;
+    byHandle: ReturnType<Database['prepare']>;
+  } | null = null;
+
+  private handleQueries() {
+    this.handleStatements ??= {
+      byAddress: this.db.prepare('SELECT handle FROM handles WHERE address = ? LIMIT 1'),
+      byHandle: this.db.prepare('SELECT address FROM handles WHERE handle = ? LIMIT 1'),
+    };
+    return this.handleStatements;
+  }
+
+  async getHandle(address: string): Promise<string | null> {
+    const row = this.handleQueries().byAddress.get(address.toLowerCase()) as
+      { handle: string } | undefined;
+    return row?.handle ?? null;
+  }
+
+  async findAddressByHandle(handle: string): Promise<string | null> {
+    const row = this.handleQueries().byHandle.get(handle.toLowerCase().trim().replace(/^@/, '')) as
+      { address: string } | undefined;
+    return row?.address ?? null;
+  }
+
+  async setHandle(
+    address: string,
+    handle: string | null,
+    cooldownMs: number,
+  ): Promise<SetHandleResult> {
+    const user = address.toLowerCase();
+    const next = handle ? handle.toLowerCase() : null;
+    return this.database.runInTransaction((): SetHandleResult => {
+      const current =
+        (
+          this.db.prepare('SELECT handle FROM handles WHERE address = ?').get(user) as
+            { handle: string } | undefined
+        )?.handle ?? null;
+      if (current === next) return { status: 'ok', handle: current };
+
+      const now = Date.now();
+      const last = this.db
+        .prepare('SELECT changed_at FROM handle_changes WHERE address = ?')
+        .get(user) as { changed_at: number } | undefined;
+      if (last && now - last.changed_at < cooldownMs) {
+        return { status: 'cooldown', retryAt: last.changed_at + cooldownMs };
+      }
+
+      if (next) {
+        const owner = this.db.prepare('SELECT address FROM handles WHERE handle = ?').get(next) as
+          { address: string } | undefined;
+        if (owner && owner.address.toLowerCase() !== user) return { status: 'taken' };
+        this.db
+          .prepare('INSERT OR REPLACE INTO handles (address, handle, updated_at) VALUES (?, ?, ?)')
+          .run(user, next, now);
+      } else {
+        this.db.prepare('DELETE FROM handles WHERE address = ?').run(user);
+      }
+      this.db
+        .prepare('INSERT OR REPLACE INTO handle_changes (address, changed_at) VALUES (?, ?)')
+        .run(user, now);
+      return { status: 'ok', handle: next };
+    });
+  }
+
   async findAddressByIdentity(nameOrSlug: string): Promise<string | null> {
     const q = nameOrSlug.toLowerCase().trim().replace(/^@/, '');
     if (!q) return null;
     if (/^0x[a-f0-9]{40}$/i.test(q)) return q.toLowerCase();
 
+    // A custom username wins over a generated name: handles cannot take the generated shape.
+    const byHandle = await this.findAddressByHandle(q);
+    if (byHandle) return byHandle.toLowerCase();
     return this.identityAddresses().get(q) ?? null;
   }
 
@@ -661,6 +731,7 @@ export class SqliteSocialStore implements SocialStorePort {
     sentiment: number;
     profile: number;
     follows: number;
+    handle: number;
   }> {
     return this.database.runInTransaction(() => {
       const user = address.toLowerCase();
@@ -722,7 +793,9 @@ export class SqliteSocialStore implements SocialStorePort {
       const follows = changes(
         this.db.prepare(`DELETE FROM follows WHERE follower = ? OR followee = ?`).run(user, user),
       );
-      return { comments, likes, reposts, sentiment, profile, follows };
+      // The username is released; its change history stays (see handle_changes).
+      const handle = changes(this.db.prepare(`DELETE FROM handles WHERE address = ?`).run(user));
+      return { comments, likes, reposts, sentiment, profile, follows, handle };
     });
   }
 }

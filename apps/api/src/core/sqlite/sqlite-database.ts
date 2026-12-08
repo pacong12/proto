@@ -481,6 +481,22 @@ export class SqliteDatabase {
         updated_at INTEGER NOT NULL
       );
     `);
+    // Custom usernames: one per wallet, unique across wallets regardless of case.
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS handles (
+        address TEXT PRIMARY KEY COLLATE NOCASE,
+        handle TEXT NOT NULL UNIQUE COLLATE NOCASE,
+        updated_at INTEGER NOT NULL
+      );
+    `);
+    // When each wallet last changed its handle. Kept when the wallet erases its data, so erasing
+    // cannot skip the cooldown between changes.
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS handle_changes (
+        address TEXT PRIMARY KEY COLLATE NOCASE,
+        changed_at INTEGER NOT NULL
+      );
+    `);
   }
 
   runInTransaction<T>(fn: () => T): T {
