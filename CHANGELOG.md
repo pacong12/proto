@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.17.0](https://github.com/pacong12/proto/compare/v0.16.0...v0.17.0) (2026-12-08)
+
+
+### Features
+
+* **frontoffice:** show the 404 page for a token that does not exist ([#333](https://github.com/pacong12/proto/issues/333)) ([b8f0f06](https://github.com/pacong12/proto/commit/b8f0f0681ba8aaadd776b414af643faa4e946fcf))
+
+
+### Bug Fixes
+
+* **frontoffice:** show card images on X and finish the username rollout ([#331](https://github.com/pacong12/proto/issues/331)) ([b70b6d3](https://github.com/pacong12/proto/commit/b70b6d34a576bf07bd249862629eaee23768b341))
+
 ## [0.16.0](https://github.com/pacong12/proto/compare/v0.15.0...v0.16.0) (2026-12-08)
 
 
