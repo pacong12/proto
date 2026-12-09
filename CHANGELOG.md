@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.18.1](https://github.com/pacong12/proto/compare/v0.18.0...v0.18.1) (2026-12-09)
+
+
+### Miscellaneous Chores
+
+* **release:** release the GeckoTerminal docs section as 0.18.1 ([#338](https://github.com/pacong12/proto/issues/338)) ([cc40507](https://github.com/pacong12/proto/commit/cc4050771f4eb1a759d43d1b81d1960a79652673))
+
 ## [0.18.0](https://github.com/pacong12/proto/compare/v0.17.0...v0.18.0) (2026-12-09)
 
 
