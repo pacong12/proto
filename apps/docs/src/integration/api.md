@@ -54,3 +54,13 @@ Goton implements the [DEX Screener Adapter](https://dexscreener.notion.site/DEX-
 | `GET /dex/{chain}/events?fromBlock=&toBlock=` | Swap events in an inclusive block range, oldest first                          |
 
 A token trades in two pairs over its life. Before graduation the pair id is its **bonding curve address** (`0x` + 40 hex); its Uniswap v4 pool, after graduation on Robinhood Chain or from launch on Arc and Elysium, is identified by its **v4 poolId** (`0x` + 64 hex), since v4 pools live inside the PoolManager. Amounts are decimalized, `priceNative` is the token's price in the quote, and `blockTimestamp` is in seconds.
+
+## Market Data Elsewhere
+
+goton tokens trade in Uniswap v4 pools on networks that [GeckoTerminal](https://www.geckoterminal.com) tracks, so charts, liquidity and trades for those pools are also visible there:
+
+- [Robinhood Chain pools on GeckoTerminal](https://www.geckoterminal.com/robinhood/pools)
+- [Arc pools on GeckoTerminal](https://www.geckoterminal.com/arc/pools)
+- [Elysium pools on GeckoTerminal](https://www.geckoterminal.com/elysium/pools)
+
+A Robinhood Chain token appears there once it graduates from its bonding curve into its v4 pool; Arc and Elysium tokens trade in their v4 pool from launch. The official $GOTON token is `0xa8b876c36178e98f3142dde60c40c64fb0f8fbc9` on Robinhood Chain; any other token named goton is not ours.
