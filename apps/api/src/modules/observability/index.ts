@@ -1,5 +1,6 @@
 // Public API of the observability module.
 export * from './domain/ports/telemetry.port';
+export * from './domain/client-error';
 export * from '../../core/logging/structured-logger';
 export * from './infrastructure/redis-cache.adapter';
 export * from './infrastructure/in-memory-cache.adapter';

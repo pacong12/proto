@@ -8,6 +8,7 @@ import { initAnalytics } from './lib/analytics';
 import { applyRouteSeo } from './lib/seo';
 import { preloadAppKitForReturningUser } from './lib/appkit-loader';
 import { followReducedMotion } from './lib/reduced-motion';
+import { installGlobalErrorReporting, reportClientError } from './lib/client-errors';
 
 followReducedMotion();
 
@@ -16,10 +17,13 @@ const app = createApp(App);
 app.config.errorHandler = (err, _instance, info) => {
   const error = err as Error;
   console.error('[Goton App Error]', error?.message || String(err), error?.stack, info);
+  reportClientError('vue', err);
 };
 router.onError((err) => {
   console.error('[Router Error]', err?.message, err?.stack);
+  reportClientError('router', err);
 });
+installGlobalErrorReporting();
 
 // Per-route title, description, canonical URL (production domain) and social tags.
 router.afterEach((to) => applyRouteSeo(to));
