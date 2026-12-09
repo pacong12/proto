@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.18.0](https://github.com/pacong12/proto/compare/v0.17.0...v0.18.0) (2026-12-09)
+
+
+### Features
+
+* **frontoffice:** say the token page is still looking while it retries ([#334](https://github.com/pacong12/proto/issues/334)) ([cba70d0](https://github.com/pacong12/proto/commit/cba70d06d54f87aa3e83ad9b4e1b18f3873b5ab3))
+* **observability:** structured API logs and frontoffice error reports ([#335](https://github.com/pacong12/proto/issues/335)) ([d029448](https://github.com/pacong12/proto/commit/d0294487be5ceec0a594216a29f986333bcf6e17))
+
 ## [0.17.0](https://github.com/pacong12/proto/compare/v0.16.0...v0.17.0) (2026-12-08)
 
 
