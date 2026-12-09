@@ -1,6 +1,7 @@
 import fs from 'fs';
 import path from 'path';
 import type { FileStorePort, StoredFile } from '../domain/ports/ipfs-storage.port';
+import { logger, errorContext } from '../../../core/logging/structured-logger';
 
 function getUploadDir(): string {
   const dir = process.env.UPLOADS_DIR || path.resolve(process.cwd(), 'uploads');
@@ -25,7 +26,7 @@ export class LocalFileStore implements FileStorePort {
         JSON.stringify({ mimeType, fileName, timestamp: Date.now() }),
       );
     } catch (err) {
-      console.warn('[IPFS] Failed to persist file locally:', err);
+      logger.warn('[IPFS] Failed to persist file locally', errorContext(err));
     }
   }
 
@@ -47,7 +48,7 @@ export class LocalFileStore implements FileStorePort {
       }
       return { data, mimeType };
     } catch (err) {
-      console.warn(`[IPFS] Error reading local file ${cid}:`, err);
+      logger.warn('[IPFS] Error reading local file', { cid, ...errorContext(err) });
       return null;
     }
   }

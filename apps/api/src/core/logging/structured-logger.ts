@@ -1,9 +1,4 @@
-import {
-  LoggerPort,
-  LogContext,
-  LogLevel,
-  StructuredLogEntry,
-} from '../../../core/ports/logger.port';
+import { LoggerPort, LogContext, LogLevel, StructuredLogEntry } from '../ports/logger.port';
 
 export class StructuredLoggerService implements LoggerPort {
   private readonly serviceName: string;
@@ -57,3 +52,9 @@ export class StructuredLoggerService implements LoggerPort {
 }
 
 export const logger = new StructuredLoggerService();
+
+/** The `error` field of a log context for a caught value: name and message only, no stack. */
+export function errorContext(err: unknown): Pick<LogContext, 'error'> {
+  const e = err instanceof Error ? err : new Error(String(err));
+  return { error: { name: e.name, message: e.message.split('\n')[0] } };
+}

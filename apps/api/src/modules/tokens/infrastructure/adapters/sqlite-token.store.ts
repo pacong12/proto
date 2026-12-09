@@ -4,6 +4,7 @@ import type { SqliteDatabase } from '../../../../core/sqlite/sqlite-database';
 import type { TokenStorePort } from '../../../../core/ports/token-store.port';
 import { LaunchedTokenEntity, TokenMarketData } from '@goton/shared-types';
 import { TokenRow, MarketDataRow, mapRowToToken } from '../../../../core/sqlite/sqlite-rows';
+import { logger, errorContext } from '../../../../core/logging/structured-logger';
 
 /** Tokens, market data, holders, sentiment, buybacks and the indexer cursor. */
 export class SqliteTokenStore implements TokenStorePort {
@@ -244,9 +245,7 @@ export class SqliteTokenStore implements TokenStorePort {
         )
         .run(networkName, blockNumber.toString(), Date.now());
     } catch (err) {
-      console.warn(
-        `[SqliteTokenRepository] Could not persist indexer block: ${(err as Error).message}`,
-      );
+      logger.warn('[SqliteTokenRepository] Could not persist indexer block', errorContext(err));
     }
   }
 

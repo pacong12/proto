@@ -1,6 +1,7 @@
 import { limitOrderContracts, limitOrderKey, originalLimitOrders } from '@goton/shared-types';
 import { LIMIT_ORDER_EVENTS, FILL_LEGS } from './indexer-events';
 import { ChainIndexerPart } from './indexer-context';
+import { logger, errorContext } from '../../../core/logging/structured-logger';
 
 /** GotonLimitOrders: placed, filled and cancelled orders, in every deployment that holds some. */
 export class LimitOrderIndexer extends ChainIndexerPart {
@@ -65,10 +66,7 @@ export class LimitOrderIndexer extends ChainIndexerPart {
       }
       return logs.length;
     } catch (e) {
-      console.warn(
-        `[EventPoller:${this.network.name}] limit order poll error:`,
-        (e as Error).message,
-      );
+      logger.warn(`[EventPoller:${this.network.name}] limit order poll error`, errorContext(e));
       throw e;
     }
   }

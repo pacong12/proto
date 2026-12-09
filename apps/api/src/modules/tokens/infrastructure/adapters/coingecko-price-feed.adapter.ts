@@ -5,6 +5,7 @@ import {
   type NetworkConfig,
 } from '@goton/shared-types';
 import { PriceFeedPort } from '../../../../core/ports/price-feed.port';
+import { logger, errorContext } from '../../../../core/logging/structured-logger';
 
 export interface CoinGeckoConfig {
   apiKey?: string;
@@ -54,8 +55,9 @@ export class CoinGeckoPriceFeedAdapter implements PriceFeedPort {
     } catch (err) {
       // If we already have a live price cached from a previous successful fetch, reuse it
       if (cached) {
-        console.warn(
-          `[CoinGeckoPriceFeed] Primary fetch failed, using cached live price: ${(err as Error).message}`,
+        logger.warn(
+          '[CoinGeckoPriceFeed] Primary fetch failed, using cached live price',
+          errorContext(err),
         );
         return cached.price;
       }
@@ -66,7 +68,7 @@ export class CoinGeckoPriceFeedAdapter implements PriceFeedPort {
         this.cache.set(source.coingeckoId, { price, at: now });
         return price;
       } catch (cbErr) {
-        console.warn(`[CoinGeckoPriceFeed] Secondary feed failed: ${(cbErr as Error).message}`);
+        logger.warn('[CoinGeckoPriceFeed] Secondary feed failed', errorContext(cbErr));
       }
 
       const symbol = source.coinbasePair.split('-')[0];

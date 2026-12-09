@@ -1,6 +1,7 @@
 import { Database } from 'bun:sqlite';
 import path from 'node:path';
 import fs from 'node:fs';
+import { logger } from '../logging/structured-logger';
 
 const BACKUP_PREFIX = 'proto-';
 const BACKUP_SUFFIX = '.sqlite';
@@ -55,7 +56,7 @@ export function listBackups(dbPath: string): string[] {
  */
 export function openCheckedDatabase(
   dbPath: string,
-  log: (msg: string) => void = console.error,
+  log: (msg: string) => void = (msg) => logger.error(msg),
   busyTimeoutMs = BUSY_TIMEOUT_MS,
 ): Database {
   if (dbPath === ':memory:') return new Database(dbPath);

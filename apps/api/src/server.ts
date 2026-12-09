@@ -153,4 +153,4 @@ process.on('uncaughtException', (err) => {
   logger.error('[Server] Uncaught exception (non-fatal):', { message: err.message });
 });
 
-console.info(`Goton API Server & Indexer running at http://localhost:${PORT}`);
+logger.info(`Goton API Server & Indexer running at http://localhost:${PORT}`);

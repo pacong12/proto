@@ -18,6 +18,7 @@ import {
   LIMIT_ORDER_EVENTS,
 } from './indexer-events';
 import { ChainIndexerPart } from './indexer-context';
+import { logger, errorContext } from '../../../core/logging/structured-logger';
 
 /** Curve trades, V1 and V4 pool swaps, and curve trade history backfills. */
 export class TradeIndexer extends ChainIndexerPart {
@@ -53,7 +54,7 @@ export class TradeIndexer extends ChainIndexerPart {
       const tokenByCurve = new Map(v2Tokens.map((t) => [curveOf(t).toLowerCase(), t]));
       return await this.saveTradeLogs(logs, tokenByCurve, quotePriceUsd);
     } catch (e) {
-      console.warn(`[EventPoller:${this.network.name}] V2 trade poll error:`, (e as Error).message);
+      logger.warn(`[EventPoller:${this.network.name}] V2 trade poll error`, errorContext(e));
       // Rethrow so pollEvents keeps the cursor and retries this range.
       throw e;
     }
@@ -164,7 +165,7 @@ export class TradeIndexer extends ChainIndexerPart {
       }
       return count;
     } catch (e) {
-      console.warn(`[EventPoller:${this.network.name}] V1 swap poll error:`, (e as Error).message);
+      logger.warn(`[EventPoller:${this.network.name}] V1 swap poll error`, errorContext(e));
       // Rethrow so pollEvents keeps the cursor and retries this range.
       throw e;
     }
@@ -276,7 +277,7 @@ export class TradeIndexer extends ChainIndexerPart {
       }
       return count;
     } catch (e) {
-      console.warn(`[EventPoller:${this.network.name}] V4 swap poll error:`, (e as Error).message);
+      logger.warn(`[EventPoller:${this.network.name}] V4 swap poll error`, errorContext(e));
       throw e;
     }
   }
