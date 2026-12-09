@@ -1,5 +1,12 @@
 import crypto from 'crypto';
-import { safeStringify, safeTokenCompare } from '../../../core';
+import {
+  PayloadTooLargeError,
+  logger,
+  parseJsonBody,
+  safeStringify,
+  safeTokenCompare,
+} from '../../../core';
+import { sanitizeClientError } from '../domain/client-error';
 import type { Router } from '../../../core/http/router';
 import type { AppContainer } from '../../../app/container';
 
@@ -79,6 +86,23 @@ export function registerObservabilityRoutes(router: Router, deps: AppContainer):
         },
       }),
   );
+
+  // Uncaught errors from the frontoffice, so a page that breaks on someone's phone shows up in the
+  // API log. Reports are anonymous and redacted (no addresses, hashes or query strings), and the
+  // route has its own rate-limit tier.
+  router.on('POST', '/api/client-errors', async ({ req, headers, replyError }) => {
+    try {
+      const report = sanitizeClientError(await parseJsonBody<unknown>(req, 8_192));
+      if (!report) return replyError('INVALID_REPORT', 'Malformed error report', 400);
+      logger.warn('[Client] uncaught error', { ...report });
+      return new Response(null, { status: 204, headers });
+    } catch (e) {
+      if (e instanceof PayloadTooLargeError) {
+        return replyError('PAYLOAD_TOO_LARGE', 'Payload exceeds maximum allowed size', 413);
+      }
+      return replyError('INVALID_REPORT', 'Malformed error report', 400);
+    }
+  });
 
   // Health probe: return minimal status only — no memory stats visible to public.
   // Memory diagnostics are available on the authenticated /api/devops/telemetry endpoint.

@@ -8,11 +8,16 @@ import {
 } from './indexer-events';
 import { ChainIndexerPart } from './indexer-context';
 import { publishLaunchEvent } from '../../../core/launch-events';
+import { logger, errorContext } from '../../../core/logging/structured-logger';
 
 /** Token launches (V1, V2 curves, V4 pools) and curve graduations. */
 export class LaunchIndexer extends ChainIndexerPart {
   /** Tells open launchpad streams (GET /api/tokens/stream) the token list changed. */
   private announce(type: 'launch' | 'graduation', address: Address): void {
+    logger.info(`[Indexer:${this.network.name}] token ${type} indexed`, {
+      token: address.toLowerCase(),
+      chainId: this.network.chainId,
+    });
     publishLaunchEvent({
       type,
       address: address.toLowerCase() as `0x${string}`,
@@ -50,10 +55,7 @@ export class LaunchIndexer extends ChainIndexerPart {
       }
       return logs.length;
     } catch (e) {
-      console.warn(
-        `[EventPoller:${this.network.name}] V1 launch poll error:`,
-        (e as Error).message,
-      );
+      logger.warn(`[EventPoller:${this.network.name}] V1 launch poll error`, errorContext(e));
       // Rethrow so pollEvents keeps the cursor and retries this range.
       throw e;
     }
@@ -118,10 +120,7 @@ export class LaunchIndexer extends ChainIndexerPart {
       }
       return logs.length;
     } catch (e) {
-      console.warn(
-        `[EventPoller:${this.network.name}] V2 launch poll error:`,
-        (e as Error).message,
-      );
+      logger.warn(`[EventPoller:${this.network.name}] V2 launch poll error`, errorContext(e));
       // Rethrow so pollEvents keeps the cursor and retries this range.
       throw e;
     }
@@ -153,10 +152,7 @@ export class LaunchIndexer extends ChainIndexerPart {
       }
       return logs.length;
     } catch (e) {
-      console.warn(
-        `[EventPoller:${this.network.name}] V4 launch poll error:`,
-        (e as Error).message,
-      );
+      logger.warn(`[EventPoller:${this.network.name}] V4 launch poll error`, errorContext(e));
       // Rethrow so pollEvents keeps the cursor and retries this range.
       throw e;
     }
@@ -189,10 +185,7 @@ export class LaunchIndexer extends ChainIndexerPart {
       }
       return logs.length;
     } catch (e) {
-      console.warn(
-        `[EventPoller:${this.network.name}] Graduation poll error:`,
-        (e as Error).message,
-      );
+      logger.warn(`[EventPoller:${this.network.name}] Graduation poll error`, errorContext(e));
       // Rethrow so pollEvents keeps the cursor and retries this range.
       throw e;
     }

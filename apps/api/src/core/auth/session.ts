@@ -1,5 +1,6 @@
 import crypto from 'crypto';
 import { SESSION_TTL_MS } from '@goton/shared-types';
+import { logger } from '../logging/structured-logger';
 
 /**
  * Stateless wallet sessions for social actions (API-09). A session token binds a wallet address
@@ -13,7 +14,7 @@ function sessionSecret(): string {
   if (!cachedSecret) {
     // Without a configured secret, sessions are valid only for this process lifetime.
     cachedSecret = crypto.randomBytes(32).toString('hex');
-    console.warn('[Session] SESSION_SECRET not set; using an ephemeral secret.');
+    logger.warn('[Session] SESSION_SECRET not set; using an ephemeral secret.');
   }
   return cachedSecret;
 }

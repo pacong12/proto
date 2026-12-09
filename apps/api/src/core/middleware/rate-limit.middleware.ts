@@ -2,7 +2,7 @@ import type { CachePort } from '../ports/cache.port';
 import type { LoggerPort } from '../ports/logger.port';
 import { anonymizeIp } from '../privacy';
 
-export type RateLimitTier = 'api' | 'crawler' | 'upload' | 'terminal';
+export type RateLimitTier = 'api' | 'crawler' | 'upload' | 'terminal' | 'client-errors';
 
 export function resolveRateLimitTier(
   pathname: string,
@@ -14,6 +14,9 @@ export function resolveRateLimitTier(
 
   if (isPublicCrawlerPath) {
     return { tier: 'crawler', maxRequests: 600 };
+  }
+  if (pathname === '/api/client-errors') {
+    return { tier: 'client-errors', maxRequests: 20 };
   }
   if (isUploadPath) {
     return { tier: 'upload', maxRequests: 10 };

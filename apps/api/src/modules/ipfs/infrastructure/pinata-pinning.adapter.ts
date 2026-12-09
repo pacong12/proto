@@ -1,4 +1,5 @@
 import type { PinningPort } from '../domain/ports/ipfs-storage.port';
+import { logger, errorContext } from '../../../core/logging/structured-logger';
 
 /** Pins uploads with Pinata when PINATA_JWT is set. */
 export class PinataPinningAdapter implements PinningPort {
@@ -16,15 +17,19 @@ export class PinataPinningAdapter implements PinningPort {
         body: formData,
       });
       if (!response.ok) {
-        console.warn(
-          `Pinata upload failed with status ${response.status}: ${await response.text()}`,
-        );
+        logger.warn('[IPFS] Pinata upload failed', {
+          statusCode: response.status,
+          body: (await response.text()).slice(0, 300),
+        });
         return null;
       }
       const body = (await response.json()) as { IpfsHash?: string };
       return body?.IpfsHash || null;
     } catch (err) {
-      console.warn('Pinata IPFS upload network error, falling back to deterministic CID:', err);
+      logger.warn(
+        '[IPFS] Pinata network error, falling back to deterministic CID',
+        errorContext(err),
+      );
       return null;
     }
   }

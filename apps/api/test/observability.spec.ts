@@ -1,5 +1,5 @@
 import { describe, it, expect, vi } from 'vitest';
-import { StructuredLoggerService } from '../src/modules/observability/infrastructure/structured-logger.service';
+import { StructuredLoggerService, errorContext } from '../src/core/logging/structured-logger';
 import { HttpRequestTracker } from '../src/modules/observability/presentation/http-request-tracker';
 import { DevopsController } from '../src/modules/observability/presentation/devops.controller';
 import { LoggerPort } from '../src/core/ports/logger.port';
@@ -132,5 +132,16 @@ describe('Observability & DevOps Tracking', () => {
     } finally {
       process.env.DEVOPS_AUTH_TOKEN = originalToken;
     }
+  });
+});
+
+describe('errorContext', () => {
+  it('keeps the name and the first line of the message, without a stack', () => {
+    const e = new TypeError('RPC failed\nDetails: very long viem dump');
+    expect(errorContext(e)).toEqual({ error: { name: 'TypeError', message: 'RPC failed' } });
+  });
+
+  it('wraps a thrown non-Error value', () => {
+    expect(errorContext('boom')).toEqual({ error: { name: 'Error', message: 'boom' } });
   });
 });

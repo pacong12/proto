@@ -3,6 +3,7 @@ import path from 'node:path';
 import fs from 'node:fs';
 import { backupDatabase, openCheckedDatabase } from './sqlite-maintenance';
 import { defaultDbPath } from './sqlite-rows';
+import { logger, errorContext } from '../logging/structured-logger';
 
 /** The SQLite connection and schema every store shares. */
 export class SqliteDatabase {
@@ -19,9 +20,7 @@ export class SqliteDatabase {
           fs.mkdirSync(dir, { recursive: true });
         }
       } catch (err) {
-        console.warn(
-          `[SqliteTokenRepository] Could not create directory ${dir}: ${(err as Error).message}`,
-        );
+        logger.warn(`[SqliteTokenRepository] Could not create directory ${dir}`, errorContext(err));
       }
     }
     this.dbPath = resolvedPath;
@@ -150,7 +149,7 @@ export class SqliteDatabase {
       } catch (err) {
         this.db.run('ROLLBACK');
         // Non-fatal: table may already be in correct state
-        console.warn('[SqliteTokenRepository] NOCASE migration failed:', (err as Error).message);
+        logger.warn('[SqliteTokenRepository] NOCASE migration failed', errorContext(err));
       }
     }
 

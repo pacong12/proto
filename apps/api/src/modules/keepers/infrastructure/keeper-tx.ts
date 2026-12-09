@@ -1,4 +1,5 @@
 import type { PublicClient, WalletClient } from 'viem';
+import { logger, errorContext } from '../../../core/logging/structured-logger';
 
 /** Headroom on a keeper transaction's gas estimate, in percent. */
 const GAS_HEADROOM = 25n;
@@ -29,7 +30,7 @@ export async function sendAndWait(
     } as never)
     .catch((e: Error) => {
       // Callers treat most errors as "not fillable yet", so a failed send must be visible here.
-      console.error('[Keeper] transaction not sent:', e.message.split('\n')[0]);
+      logger.error('[Keeper] transaction not sent', errorContext(e));
       throw e;
     });
   try {
@@ -37,8 +38,12 @@ export async function sendAndWait(
       hash: txHash,
       timeout: 120_000,
     });
-    return { txHash, pending: false, reverted: receipt.status === 'reverted' };
+    const reverted = receipt.status === 'reverted';
+    if (reverted) logger.warn('[Keeper] transaction reverted', { txHash });
+    else logger.info('[Keeper] transaction confirmed', { txHash });
+    return { txHash, pending: false, reverted };
   } catch {
+    logger.warn('[Keeper] transaction still pending after 2 minutes', { txHash });
     return { txHash, pending: true, reverted: false };
   }
 }

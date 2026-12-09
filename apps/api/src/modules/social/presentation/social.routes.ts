@@ -614,6 +614,10 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
           { 'Retry-After': String(Math.max(1, Math.ceil((result.retryAt - Date.now()) / 1000))) },
         );
       }
+      logger.info('[Profile] username changed', {
+        address: address.toLowerCase(),
+        handle: result.handle,
+      });
       return replyEnvelope(ok({ address: address.toLowerCase(), handle: result.handle }));
     },
   );

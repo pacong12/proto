@@ -12,6 +12,7 @@ import { TradeIndexer } from './trade.indexer';
 import { HolderIndexer } from './holder.indexer';
 import { LimitOrderIndexer } from './limit-order.indexer';
 import { BuybackIndexer } from './buyback.indexer';
+import { logger, errorContext } from '../../../core/logging/structured-logger';
 
 export {
   TOKEN_LAUNCHED_V2_EVENT,
@@ -179,9 +180,11 @@ export class EventPollerService {
           currentBlock - failedStart > MAX_BLOCK_RANGE
             ? failedStart + MAX_BLOCK_RANGE
             : currentBlock;
-        console.error(
-          `[EventPoller:${this.context.deps.network.name}] skipping blocks ${failedStart}-${skipTo} after ${this.rangeFailures} failed attempts`,
-        );
+        logger.error(`[EventPoller:${this.context.deps.network.name}] skipping blocks`, {
+          from: String(failedStart),
+          to: String(skipTo),
+          attempts: this.rangeFailures,
+        });
         this.context.lastPolledBlock = skipTo;
         this.rangeFailures = 0;
         void this.context.deps.tokenRepository.setLastIndexedBlock?.(
@@ -190,9 +193,12 @@ export class EventPollerService {
         );
       }
       if (rateLimited) {
-        console.warn(`[EventPoller:${this.context.deps.network.name}] RPC 429 — backing off`);
+        logger.warn(`[EventPoller:${this.context.deps.network.name}] RPC 429, backing off`);
       } else {
-        console.error(`[EventPoller:${this.context.deps.network.name}] pollEvents error:`, error);
+        logger.error(
+          `[EventPoller:${this.context.deps.network.name}] pollEvents error`,
+          errorContext(error),
+        );
       }
       // Do NOT advance lastPolledBlock on error; next cycle will retry from the same position.
       // Advancing on failure would permanently skip the failed block range.

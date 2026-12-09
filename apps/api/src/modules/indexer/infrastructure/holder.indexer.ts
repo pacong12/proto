@@ -10,6 +10,7 @@ import {
   LOG_ADDRESS_BATCH,
 } from './indexer-events';
 import { ChainIndexerPart } from './indexer-context';
+import { logger, errorContext } from '../../../core/logging/structured-logger';
 
 /** Token balances: live transfers and each token's holder history. */
 export class HolderIndexer extends ChainIndexerPart {
@@ -51,10 +52,10 @@ export class HolderIndexer extends ChainIndexerPart {
       this.holderBackfill = this.backfillHolders(pending, to)
         .catch((e: unknown) => {
           this.holderRetryAt.set(pending.address.toLowerCase(), Date.now() + HOLDER_RETRY_MS);
-          console.warn(
-            `[EventPoller:${this.network.name}] holder history of ${pending.address} failed, retrying later:`,
-            ((e as Error)?.message ?? String(e)).split('\n')[0],
-          );
+          logger.warn(`[EventPoller:${this.network.name}] holder history failed, retrying later`, {
+            token: pending.address,
+            ...errorContext(e),
+          });
         })
         .finally(() => {
           this.holderBackfill = null;
