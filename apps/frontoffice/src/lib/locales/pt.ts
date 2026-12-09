@@ -646,6 +646,10 @@ const messages: Record<string, string> = {
   tokenNotFoundBody:
     'Este token não existe ou acabou de ser lançado e ainda está sendo indexado. Confira o endereço ou explore os tokens ativos na goton.',
   tokenNotFoundHome: 'Explorar tokens',
+  tokenLoading: 'Carregando dados do token...',
+  tokenSearching: 'Procurando este token…',
+  tokenSearchingHint:
+    'Ele pode ter acabado de ser lançado e ainda estar sendo indexado. Leva até 30 segundos.',
   postLoadFailed: 'Não foi possível carregar esta publicação',
   postLoadFailedDesc: 'Verifique sua conexão e tente novamente.',
   tryAgain: 'Tentar novamente',

@@ -613,6 +613,9 @@ const messages: Record<string, string> = {
   tokenNotFoundBody:
     '该代币不存在，或刚刚发行、仍在索引中。请检查地址，或浏览 goton 上已上线的代币。',
   tokenNotFoundHome: '浏览代币',
+  tokenLoading: '正在加载代币数据...',
+  tokenSearching: '正在查找该代币…',
+  tokenSearchingHint: '它可能刚刚发行，仍在索引中。最多需要 30 秒。',
   postLoadFailed: '无法加载此帖子',
   postLoadFailedDesc: '请检查网络连接后重试。',
   tryAgain: '重试',

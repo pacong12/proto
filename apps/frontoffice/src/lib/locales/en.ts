@@ -644,6 +644,10 @@ const messages: Record<string, string> = {
   tokenNotFoundBody:
     'This token does not exist, or it was launched moments ago and is still being indexed. Check the address, or explore the tokens live on goton.',
   tokenNotFoundHome: 'Explore tokens',
+  tokenLoading: 'Loading token data...',
+  tokenSearching: 'Looking for this token…',
+  tokenSearchingHint:
+    'It may have just launched and still be indexing. This takes up to 30 seconds.',
   postLoadFailed: 'Could not load this post',
   postLoadFailedDesc: 'Check your connection and try again.',
   tryAgain: 'Try again',

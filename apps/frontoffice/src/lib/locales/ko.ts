@@ -633,6 +633,9 @@ const messages: Record<string, string> = {
   tokenNotFoundBody:
     '이 토큰이 존재하지 않거나 방금 발행되어 인덱싱 중입니다. 주소를 확인하거나 goton에서 거래 중인 토큰을 둘러보세요.',
   tokenNotFoundHome: '토큰 둘러보기',
+  tokenLoading: '토큰 데이터를 불러오는 중...',
+  tokenSearching: '이 토큰을 찾는 중…',
+  tokenSearchingHint: '방금 발행되어 인덱싱 중일 수 있습니다. 최대 30초가 걸립니다.',
   postLoadFailed: '이 게시물을 불러오지 못했습니다',
   postLoadFailedDesc: '연결을 확인한 후 다시 시도하세요.',
   tryAgain: '다시 시도',

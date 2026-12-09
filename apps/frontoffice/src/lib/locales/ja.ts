@@ -640,6 +640,9 @@ const messages: Record<string, string> = {
   tokenNotFoundBody:
     'このトークンは存在しないか、発行直後でインデックス中です。アドレスを確認するか、goton で公開中のトークンをご覧ください。',
   tokenNotFoundHome: 'トークンを見る',
+  tokenLoading: 'トークンデータを読み込み中...',
+  tokenSearching: 'このトークンを探しています…',
+  tokenSearchingHint: '発行直後でインデックス中の可能性があります。最大 30 秒かかります。',
   postLoadFailed: 'この投稿を読み込めませんでした',
   postLoadFailedDesc: '接続を確認して、もう一度お試しください。',
   tryAgain: '再試行',
