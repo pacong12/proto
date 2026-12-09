@@ -644,6 +644,10 @@ const messages: Record<string, string> = {
   tokenNotFoundBody:
     'Token ini tidak ada, atau baru saja diluncurkan dan masih diindeks. Periksa alamatnya, atau jelajahi token yang sudah live di goton.',
   tokenNotFoundHome: 'Jelajahi token',
+  tokenLoading: 'Memuat data token...',
+  tokenSearching: 'Mencari token ini…',
+  tokenSearchingHint:
+    'Token ini mungkin baru diluncurkan dan masih diindeks. Paling lama 30 detik.',
   postLoadFailed: 'Postingan ini gagal dimuat',
   postLoadFailedDesc: 'Periksa koneksi Anda, lalu coba lagi.',
   tryAgain: 'Coba lagi',

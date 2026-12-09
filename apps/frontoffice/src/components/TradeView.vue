@@ -6,8 +6,13 @@
       v-if="tokenLoading"
       class="flex items-center justify-center py-32 text-muted-foreground gap-3"
     >
-      <Loader2 class="w-5 h-5 animate-spin text-emerald-500" />
-      <span class="text-sm font-medium">Loading token data...</span>
+      <Loader2 class="w-5 h-5 animate-spin text-emerald-500 shrink-0" />
+      <!-- After the first miss the page keeps looking: a coin launched seconds ago may still be indexing. -->
+      <div v-if="searchingToken" class="text-center sm:text-left">
+        <p class="text-sm font-medium text-foreground">{{ t('tokenSearching') }}</p>
+        <p class="text-xs">{{ t('tokenSearchingHint') }}</p>
+      </div>
+      <span v-else class="text-sm font-medium">{{ t('tokenLoading') }}</span>
     </div>
 
     <!-- Token not found: the same 404 page as an unknown URL, pointing back to the launchpad. -->
@@ -531,6 +536,8 @@ const buyPresets = computed(() => [...buyPresetsOf(tokenNetwork.value)]);
 const tokenNotFound = ref(false);
 const copied = ref(false);
 const tokenLoading = ref(true);
+/** The first lookup missed and the page is still retrying (see NOT_FOUND_WAIT_MS). */
+const searchingToken = ref(false);
 const activeBottomTab = ref<'callouts' | 'trades' | 'top-traders' | 'holders' | 'about'>('trades');
 function copyAddress(addr?: string | Event) {
   if (typeof navigator !== 'undefined') {
@@ -785,16 +792,19 @@ async function loadTokenData(address: `0x${string}`) {
   const load = ++loadSeq;
   tokenLoading.value = true;
   tokenNotFound.value = false;
+  searchingToken.value = false;
 
   // A coin launched seconds ago may not be indexed, or even readable, yet: keep trying for a
   // while before saying it does not exist.
   const started = Date.now();
   let data = await fetchTradeToken(address);
   while (!data && Date.now() - started < NOT_FOUND_WAIT_MS && load === loadSeq) {
+    searchingToken.value = true;
     await new Promise((r) => setTimeout(r, NOT_FOUND_RETRY_MS));
     data = await fetchTradeToken(address);
   }
   if (load !== loadSeq) return; // another coin was opened meanwhile
+  searchingToken.value = false;
   if (data) {
     currentToken.value = data.token;
     currentMarketData.value = data.marketData;

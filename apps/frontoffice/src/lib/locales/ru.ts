@@ -647,6 +647,10 @@ const messages: Record<string, string> = {
   tokenNotFoundBody:
     'Этот токен не существует или только что запущен и ещё индексируется. Проверьте адрес или посмотрите токены на goton.',
   tokenNotFoundHome: 'Смотреть токены',
+  tokenLoading: 'Загрузка данных токена...',
+  tokenSearching: 'Ищем этот токен…',
+  tokenSearchingHint:
+    'Возможно, он только что запущен и ещё индексируется. Это займёт до 30 секунд.',
   postLoadFailed: 'Не удалось загрузить этот пост',
   postLoadFailedDesc: 'Проверьте подключение и повторите попытку.',
   tryAgain: 'Повторить',

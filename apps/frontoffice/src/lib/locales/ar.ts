@@ -630,6 +630,9 @@ const messages: Record<string, string> = {
   tokenNotFoundBody:
     'هذا الرمز غير موجود، أو تم إطلاقه للتو ولا يزال قيد الفهرسة. تحقق من العنوان أو استكشف الرموز المتاحة على goton.',
   tokenNotFoundHome: 'استكشف الرموز',
+  tokenLoading: 'جارٍ تحميل بيانات الرمز...',
+  tokenSearching: 'جارٍ البحث عن هذا الرمز…',
+  tokenSearchingHint: 'ربما تم إطلاقه للتو ولا يزال قيد الفهرسة. قد يستغرق ذلك حتى 30 ثانية.',
   postLoadFailed: 'تعذّر تحميل هذا المنشور',
   postLoadFailedDesc: 'تحقق من اتصالك وحاول مرة أخرى.',
   tryAgain: 'حاول مرة أخرى',
