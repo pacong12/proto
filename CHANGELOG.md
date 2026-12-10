@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.0](https://github.com/pacong12/proto/compare/v0.18.1...v0.19.0) (2026-12-10)
+
+
+### Features
+
+* **trade:** swap routed by Uniswap ([#340](https://github.com/pacong12/proto/issues/340)) ([3da3ff7](https://github.com/pacong12/proto/commit/3da3ff7f7ef2e473d35da5c6922b2f4d36cd1d51))
+
 ## [0.18.1](https://github.com/pacong12/proto/compare/v0.18.0...v0.18.1) (2026-12-09)
 
 
