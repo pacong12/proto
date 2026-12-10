@@ -7,6 +7,8 @@ import {
   isAddress,
   LaunchTokenIntentPayload,
   SwapIntentPayload,
+  ExternalSwapIntentPayload,
+  isDeployed,
 } from '@goton/shared-types';
 
 /** A percentage in [0, max]: NaN, strings and missing values fail (NaN < 0 and NaN > max are both false). */
@@ -123,6 +125,8 @@ export class SecurityPolicy {
             severity: 'CRITICAL',
           });
         }
+      } else if (intent.action === 'EXTERNAL_SWAP') {
+        checks.push(...externalSwapChecks(intent));
       } else {
         checks.push({
           code: 'UNKNOWN_ACTION',
@@ -158,4 +162,61 @@ export class SecurityPolicy {
       suggestedAction: allowed ? 'APPROVE' : 'REJECT',
     };
   }
+}
+
+/** Largest exact-input amount accepted, in base units (far above any real balance). */
+const MAX_EXTERNAL_SWAP_AMOUNT = 10n ** 40n;
+
+/**
+ * Checks of an external swap (Uniswap Trading API): the transaction must go to the chain's Uniswap
+ * Universal Router, swap two different valid tokens, spend a positive amount and keep slippage in
+ * bounds. Fails closed: a chain without a configured router rejects every external swap.
+ */
+function externalSwapChecks(intent: TransactionIntent): SecurityPolicyCheck[] {
+  const payload = intent.payload as ExternalSwapIntentPayload;
+  const checks: SecurityPolicyCheck[] = [];
+  const fail = (code: string, description: string, severity: 'CRITICAL' | 'HIGH') =>
+    checks.push({ code, description, passed: false, severity });
+
+  const router = SUPPORTED_CHAINS[intent.chainId]?.contracts.uniswapTradingRouter;
+  if (!isDeployed(router)) {
+    fail('EXTERNAL_SWAP_UNAVAILABLE', 'External swaps are not available on this chain', 'CRITICAL');
+  } else if (
+    typeof payload.router !== 'string' ||
+    payload.router.toLowerCase() !== router.toLowerCase()
+  ) {
+    fail('UNTRUSTED_ROUTER', 'Swap must be sent to the Uniswap Universal Router', 'CRITICAL');
+  }
+  if (!isAddress(payload.tokenIn) || !isAddress(payload.tokenOut)) {
+    fail('INVALID_SWAP_TOKEN', 'Swap tokens must be valid addresses', 'CRITICAL');
+  } else if (payload.tokenIn.toLowerCase() === payload.tokenOut.toLowerCase()) {
+    fail('SAME_SWAP_TOKEN', 'Swap tokens must differ', 'HIGH');
+  }
+  let amount = -1n;
+  try {
+    if (typeof payload.amountIn === 'string' && /^\d{1,41}$/.test(payload.amountIn)) {
+      amount = BigInt(payload.amountIn);
+    }
+  } catch {
+    amount = -1n;
+  }
+  if (amount <= 0n || amount > MAX_EXTERNAL_SWAP_AMOUNT) {
+    fail('INVALID_SWAP_AMOUNT', 'Swap amount must be a positive integer in base units', 'HIGH');
+  }
+  if (!inPercentRange(payload.slippageTolerancePercent, 50)) {
+    fail(
+      'EXCESSIVE_SLIPPAGE',
+      `Slippage tolerance ${payload.slippageTolerancePercent}% is outside safe bounds (0 - 50%)`,
+      'HIGH',
+    );
+  }
+  if (checks.length === 0) {
+    checks.push({
+      code: 'VALID_EXTERNAL_SWAP',
+      description: 'External swap verified',
+      passed: true,
+      severity: 'INFO',
+    });
+  }
+  return checks;
 }

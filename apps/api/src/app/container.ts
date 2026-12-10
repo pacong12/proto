@@ -33,6 +33,8 @@ import {
 import { DexScreenerService, GeckoTerminalService } from '../modules/dex';
 import { createPnlService } from '../modules/pnl';
 import { createInviteCardService } from '../modules/referrals';
+import { ExternalSwapService, UniswapTradingApiClient, parseIntegratorFee } from '../modules/swap';
+import { readSecret } from '../core/secrets';
 import { resolveSiteUrls } from '@goton/shared-types';
 
 /** Composition root: every service the routes and the background jobs share. */
@@ -85,6 +87,17 @@ export const tradeController = new TradeController(
 
 export const securityGateService = new SecurityGateService();
 export const securityController = new SecurityController(securityGateService);
+
+/** External swaps (Uniswap Trading API): disabled until UNISWAP_API_KEY is set. */
+const uniswapApiKey = readSecret('UNISWAP_API_KEY');
+export const externalSwapService = new ExternalSwapService(
+  uniswapApiKey ? new UniswapTradingApiClient(uniswapApiKey) : null,
+  securityGateService,
+  parseIntegratorFee(
+    process.env.UNISWAP_INTEGRATOR_FEE_BIPS,
+    process.env.UNISWAP_INTEGRATOR_FEE_RECIPIENT,
+  ),
+);
 
 export const ipfsService = createIpfsService();
 export const ipfsController = new IpfsController(ipfsService);

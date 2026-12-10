@@ -2,7 +2,7 @@ import type { CachePort } from '../ports/cache.port';
 import type { LoggerPort } from '../ports/logger.port';
 import { anonymizeIp } from '../privacy';
 
-export type RateLimitTier = 'api' | 'crawler' | 'upload' | 'terminal' | 'client-errors';
+export type RateLimitTier = 'api' | 'crawler' | 'upload' | 'terminal' | 'client-errors' | 'swap';
 
 export function resolveRateLimitTier(
   pathname: string,
@@ -17,6 +17,10 @@ export function resolveRateLimitTier(
   }
   if (pathname === '/api/client-errors') {
     return { tier: 'client-errors', maxRequests: 20 };
+  }
+  // External swaps call the Uniswap Trading API (6 requests a second per key, shared by all users).
+  if (pathname.startsWith('/api/swap/') && method === 'POST') {
+    return { tier: 'swap', maxRequests: 60 };
   }
   if (isUploadPath) {
     return { tier: 'upload', maxRequests: 10 };

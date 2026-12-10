@@ -23,6 +23,7 @@ import { registerPnlRoutes } from './modules/pnl';
 import { registerReferralsRoutes } from './modules/referrals';
 import { registerAlertsRoutes } from './modules/alerts';
 import { PushSender, registerPushRoutes } from './modules/push';
+import { registerSwapRoutes } from './modules/swap';
 
 const { rateLimiter, requestTracker } = container;
 
@@ -51,6 +52,7 @@ registerDexRoutes(router, container);
 registerPnlRoutes(router, container);
 registerReferralsRoutes(router, container);
 registerAlertsRoutes(router, container);
+registerSwapRoutes(router, container);
 registerPushRoutes(router, container, pushSender);
 
 async function routeRequest(req: Request, clientIp: string): Promise<Response> {
