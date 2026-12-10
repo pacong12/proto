@@ -86,6 +86,10 @@ services:
       - PROTOCOL_FEE_RECIPIENT=${PROTOCOL_FEE_RECIPIENT:-0x555C0456641d5ff4Fb47E24D6472b4a16aC1b0c2}
       # Optional: CoinGecko API key for higher rate limits
       - COINGECKO_API_KEY=${COINGECKO_API_KEY:-}
+      # External swap (Uniswap Trading API); /swap stays disabled while the key is empty.
+      - UNISWAP_API_KEY=${UNISWAP_API_KEY:-}
+      - UNISWAP_INTEGRATOR_FEE_BIPS=${UNISWAP_INTEGRATOR_FEE_BIPS:-}
+      - UNISWAP_INTEGRATOR_FEE_RECIPIENT=${UNISWAP_INTEGRATOR_FEE_RECIPIENT:-}
       # Optional: Pinata for IPFS uploads
       - PINATA_JWT=${PINATA_JWT:-}
       # Admin and DevOps tokens — must be set in production.
