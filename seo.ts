@@ -55,6 +55,7 @@ export const STATIC_PAGES: Array<{ path: string; changefreq: string; priority: s
   { path: '/memestock', changefreq: 'hourly', priority: '0.8' },
   { path: '/feed', changefreq: 'hourly', priority: '0.8' },
   { path: '/analytics', changefreq: 'daily', priority: '0.6' },
+  { path: '/swap', changefreq: 'monthly', priority: '0.5' },
   { path: '/launchpad/create', changefreq: 'monthly', priority: '0.7' },
 ];
 
@@ -87,7 +88,7 @@ export type AppRoute =
 
 /** Pages that exist whatever the API holds, including the profile routes with no name in them. */
 const STATIC_APP_PAGE =
-  /^\/(launchpad|explore|launchpad\/create|memestock|feed|analytics|terms-of-service|privacy-policy|cookie-policy|u|profile|user)$/;
+  /^\/(launchpad|explore|launchpad\/create|memestock|feed|analytics|swap|terms-of-service|privacy-policy|cookie-policy|u|profile|user)$/;
 
 const APP_PAGES = [
   STATIC_APP_PAGE,
@@ -389,6 +390,13 @@ const PAGE_COPY: Record<string, StaticPageCopy> = {
     crumb: 'Analytics',
     body: [
       'Protocol-wide volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium, read from the chains by the goton indexer.',
+    ],
+  },
+  '/swap': {
+    h1: 'Swap tokens on goton',
+    crumb: 'Swap',
+    body: [
+      "Swap tokens on Robinhood Chain, Arc and Elysium from your own wallet. Routes come from the Uniswap Trading API and every swap runs through Uniswap's Universal Router; goton never holds your funds.",
     ],
   },
   '/launchpad/create': {
