@@ -89,6 +89,12 @@ export const ELYSIUM_NETWORK: NetworkConfig = {
     minQuote: getEnvBigInt('KEEPER_MIN_QUOTE_ELYSIUM', 20_000_000_000_000_000n), // 0.02 HYPE
     minGasWei: 10_000_000_000_000_000n, // 0.01 HYPE
   },
+  externalSwapTokens: [
+    { address: NATIVE_CURRENCY, symbol: 'HYPE', decimals: 18 },
+    { address: '0xbA876237B0F021A6c6D852d6c26E107997cC5E81', symbol: 'WHYPE', decimals: 18 },
+    { address: '0xb47c4C8F73F009CC0C0d3f92B388d13E293F0B65', symbol: 'USDC', decimals: 6 },
+    { address: '0x3BdE42a1dA8F1D95564f2c4a51a0cF73a725674C', symbol: 'USDT0', decimals: 6 },
+  ],
   contracts: {
     factory: envAddress('ELYSIUM_V4_FACTORY_ADDRESS'),
     factoryV2: envAddress('ELYSIUM_V4_FACTORY_ADDRESS'),
@@ -119,6 +125,10 @@ export const ELYSIUM_NETWORK: NetworkConfig = {
     permit2: getEnv(
       'ELYSIUM_PERMIT2',
       '0x000000000022D473030F116dDEE9F6B43aC78BA3',
+    ) as `0x${string}`,
+    uniswapTradingRouter: getEnv(
+      'ELYSIUM_UNISWAP_TRADING_ROUTER',
+      ELYSIUM_TESTNET ? UNDEPLOYED : '0xA13f7611115752DEB2B13813BDDE16A5073e4b45',
     ) as `0x${string}`,
   },
   launchConfigV2: {

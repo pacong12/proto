@@ -1,4 +1,5 @@
-export type IntentActionType = 'LAUNCH_TOKEN' | 'SWAP_BUY' | 'SWAP_SELL' | 'CLAIM_FEES';
+export type IntentActionType =
+  'LAUNCH_TOKEN' | 'SWAP_BUY' | 'SWAP_SELL' | 'CLAIM_FEES' | 'EXTERNAL_SWAP';
 
 export interface LaunchTokenIntentPayload {
   name: string;
@@ -22,6 +23,18 @@ export interface SwapIntentPayload {
   amountInWei: string;
   minAmountOutWei: string;
   slippageTolerancePercent: number;
+}
+
+/** A swap routed by the Uniswap Trading API through the chain's Universal Router. */
+export interface ExternalSwapIntentPayload {
+  /** NATIVE_CURRENCY (address(0)) for the gas token. */
+  tokenIn: `0x${string}`;
+  tokenOut: `0x${string}`;
+  /** Exact input, in tokenIn base units. */
+  amountIn: string;
+  slippageTolerancePercent: number;
+  /** Contract the swap transaction is sent to. */
+  router: `0x${string}`;
 }
 
 export interface ClaimFeesIntentPayload {
