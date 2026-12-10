@@ -7,7 +7,7 @@ import { AppError } from '../../../core/errors';
 import { logger } from '../../../core/logging/structured-logger';
 import {
   ExternalSwapError,
-  isNativeToken,
+  needsNoApproval,
   parseExternalSwapRequest,
   verifyApprovalTransaction,
   verifyQuoteMatchesRequest,
@@ -60,7 +60,8 @@ export class ExternalSwapService {
   /** The approval transaction the swapper must send first, or null when none is needed. */
   async approval(body: unknown): Promise<{ approval: SwapTransaction | null }> {
     const { api, req } = this.prepare(body);
-    if (isNativeToken(req.tokenIn)) return { approval: null };
+    // The gas token, and its ERC-20 face on Arc, are paid as native value: no approval.
+    if (needsNoApproval(req.network, req.tokenIn)) return { approval: null };
     const res = await api.checkApproval({
       walletAddress: req.swapper,
       token: req.tokenIn,

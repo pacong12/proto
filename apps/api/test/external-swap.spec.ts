@@ -23,6 +23,8 @@ const SWAPPER = '0xBc42A5c817516FC2721260b1D07212FAc03bf0F4';
 const WETH = '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73';
 const USDG = '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168';
 const OTHER = '0x1111111111111111111111111111111111111111';
+const ARC_USDC = '0x3600000000000000000000000000000000000000';
+const WETH_ARC = '0x128cC466B61f542da60c70e3aA11c10e19B84EDB';
 
 const body = (over: Record<string, unknown> = {}) => ({
   chainId: RH,
@@ -127,6 +129,23 @@ describe('external swap transaction checks', () => {
     );
     expect(code(() => verifySwapTransaction({ ...ok, value: '1' }, erc20))).toBe('BAD_TRANSACTION');
     expect(code(() => verifySwapTransaction(undefined, native))).toBe('BAD_TRANSACTION');
+  });
+
+  it('lets Arc USDC (the gas token as an ERC-20) pay native value scaled to 18 decimals', () => {
+    const arcRouter = SUPPORTED_CHAINS[ARC].contracts.uniswapTradingRouter!;
+    const arc = parseExternalSwapRequest(
+      body({
+        chainId: ARC,
+        tokenIn: ARC_USDC,
+        tokenOut: '0x128cC466B61f542da60c70e3aA11c10e19B84EDB',
+        amountIn: '5000000',
+      }),
+    );
+    const tx = { to: arcRouter, data: '0x3593564c00', value: '0x4563918244f40000', chainId: ARC };
+    expect(verifySwapTransaction(tx, arc).value).toBe('5000000000000000000');
+    expect(code(() => verifySwapTransaction({ ...tx, value: '0x4563918244f40001' }, arc))).toBe(
+      'BAD_TRANSACTION',
+    );
   });
 
   it('accepts only an approve of the input token to Permit2', () => {
@@ -272,6 +291,15 @@ describe('ExternalSwapService', () => {
     expect(api.checkApproval).not.toHaveBeenCalled();
     const res = await service.approval(body({ tokenIn: WETH }));
     expect(res.approval).toMatchObject({ to: WETH });
+  });
+
+  it('skips the approval for Arc USDC, which the router takes as native value', async () => {
+    const api = fakeApi();
+    const res = await new ExternalSwapService(api, gate).approval(
+      body({ chainId: ARC, tokenIn: ARC_USDC, tokenOut: WETH_ARC, amountIn: '5000000' }),
+    );
+    expect(res).toEqual({ approval: null });
+    expect(api.checkApproval).not.toHaveBeenCalled();
   });
 
   it('builds a checked swap transaction and rejects one for another router', async () => {

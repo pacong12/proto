@@ -66,6 +66,7 @@ describe('external swap browser checks', () => {
     const typed = permitTypedData(permit(), RH, WETH);
     expect(typed.primaryType).toBe('PermitSingle');
     expect(Object.keys(typed.types)).not.toContain('EIP712Domain');
+    expect(typed.message).toMatchObject({ sigDeadline: 1n, details: { amount: 1n, nonce: 0n } });
   });
 
   it('refuses a permit for another spender, token, contract or chain', () => {

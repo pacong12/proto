@@ -78,9 +78,10 @@ export const ARC_NETWORK: NetworkConfig = {
     minQuote: getEnvBigInt('KEEPER_MIN_QUOTE_ARC', 1_000_000n), // 1 USDC
     minGasWei: 200_000_000_000_000_000n, // 0.2 USDC (18-decimal native)
   },
-  // The 6-decimal USDC ERC-20 only: native USDC (18 decimals in msg.value) is the same balance.
+  // The 6-decimal USDC ERC-20 only: native USDC (18 decimals in msg.value) is the same balance,
+  // and Uniswap's router takes it as native value (5 USDC in = 5e18 wei of value, no approval).
   externalSwapTokens: [
-    { address: ARC_USDC, symbol: 'USDC', decimals: 6 },
+    { address: ARC_USDC, symbol: 'USDC', decimals: 6, paidAsNative: true },
     { address: '0xbEf5f6d51CB62b58e6A8f77868681825C6fe21c1', symbol: 'EURC', decimals: 6 },
     { address: '0x128cC466B61f542da60c70e3aA11c10e19B84EDB', symbol: 'WETH', decimals: 18 },
   ],

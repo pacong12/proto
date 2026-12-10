@@ -18,6 +18,11 @@ export interface ExternalSwapToken {
   address: `0x${string}`;
   symbol: string;
   decimals: number;
+  /**
+   * The ERC-20 face of the chain's gas token (USDC on Arc): Uniswap's router takes it as native
+   * value, scaled from `decimals` to the native currency's decimals, and needs no approval.
+   */
+  paidAsNative?: boolean;
 }
 
 export interface NetworkConfig {

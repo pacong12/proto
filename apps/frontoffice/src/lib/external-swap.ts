@@ -119,5 +119,28 @@ export function permitTypedData(permit: PermitData, network: NetworkConfig, toke
   const referenced = new Set(Object.values(types).flatMap((fields) => fields.map((f) => f.type)));
   const primaryType = Object.keys(types).find((name) => !referenced.has(name));
   if (!primaryType) throw new Error('Swap blocked: malformed Permit2 data');
-  return { domain: permit.domain, types, primaryType, message: permit.values };
+  return {
+    domain: permit.domain,
+    types,
+    primaryType,
+    message: toTypedValues(types, primaryType, permit.values),
+  };
+}
+
+/** The API sends uint fields as strings; the wallet library wants bigints. */
+function toTypedValues(
+  types: Record<string, Array<{ name: string; type: string }>>,
+  typeName: string,
+  value: Record<string, unknown>,
+): Record<string, unknown> {
+  const out: Record<string, unknown> = { ...value };
+  for (const field of types[typeName] ?? []) {
+    const v = value[field.name];
+    if (/^u?int\d*$/.test(field.type) && (typeof v === 'string' || typeof v === 'number')) {
+      out[field.name] = BigInt(v);
+    } else if (types[field.type] && v && typeof v === 'object') {
+      out[field.name] = toTypedValues(types, field.type, v as Record<string, unknown>);
+    }
+  }
+  return out;
 }

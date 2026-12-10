@@ -64,6 +64,24 @@ export function isNativeToken(address: string): boolean {
   return same(address, NATIVE_CURRENCY);
 }
 
+/**
+ * Native value the router may take for `amountIn` of `token`: the amount itself for the gas
+ * token, the amount scaled to native decimals for the gas token's ERC-20 face (USDC on Arc), else
+ * zero.
+ */
+export function nativeValueFor(network: NetworkConfig, token: string, amountIn: string): bigint {
+  if (isNativeToken(token)) return BigInt(amountIn);
+  const listed = network.externalSwapTokens?.find((t) => same(t.address, token));
+  if (!listed?.paidAsNative) return 0n;
+  const shift = network.nativeCurrency.decimals - listed.decimals;
+  return shift >= 0 ? BigInt(amountIn) * 10n ** BigInt(shift) : 0n;
+}
+
+/** Whether the input needs no ERC-20 approval: the gas token or its ERC-20 face. */
+export function needsNoApproval(network: NetworkConfig, token: string): boolean {
+  return nativeValueFor(network, token, '1') > 0n;
+}
+
 /** The chain's swap router, or undefined when the chain has no external swap. */
 export function externalSwapRouter(network: NetworkConfig): `0x${string}` | undefined {
   const router = network.contracts.uniswapTradingRouter;
@@ -171,7 +189,7 @@ export function verifySwapTransaction(
   }
   const data = requireData(tx.data);
   const value = hexOrDecimal(tx.value);
-  const maxValue = isNativeToken(req.tokenIn) ? BigInt(req.amountIn) : 0n;
+  const maxValue = nativeValueFor(req.network, req.tokenIn, req.amountIn);
   if (value > maxValue) {
     throw new ExternalSwapError('BAD_TRANSACTION', 'Swap transaction sends more than the input');
   }
