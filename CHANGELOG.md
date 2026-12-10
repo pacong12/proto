@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.2](https://github.com/pacong12/proto/compare/v0.19.1...v0.19.2) (2026-12-10)
+
+
+### Bug Fixes
+
+* **infra:** pass the Uniswap swap settings to the API container ([#345](https://github.com/pacong12/proto/issues/345)) ([6cf1820](https://github.com/pacong12/proto/commit/6cf182001ba2a0889737317400f0d0f1c5908597))
+
 ## [0.19.1](https://github.com/pacong12/proto/compare/v0.19.0...v0.19.1) (2026-12-10)
 
 
