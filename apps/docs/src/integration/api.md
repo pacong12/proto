@@ -63,4 +63,12 @@ goton tokens trade in Uniswap v4 pools on networks that [GeckoTerminal](https://
 - [Arc pools on GeckoTerminal](https://www.geckoterminal.com/arc/pools)
 - [Elysium pools on GeckoTerminal](https://www.geckoterminal.com/elysium/pools)
 
-A Robinhood Chain token appears there once it graduates from its bonding curve into its v4 pool; Arc and Elysium tokens trade in their v4 pool from launch. The official $GOTON token is `0xa8b876c36178e98f3142dde60c40c64fb0f8fbc9` on Robinhood Chain; any other token named goton is not ours.
+A Robinhood Chain token appears there once it graduates from its bonding curve into its v4 pool; Arc and Elysium tokens trade in their v4 pool from launch. The official $GOTON tokens, launched by the goton team, are:
+
+| Network         | $GOTON address                               |
+| --------------- | -------------------------------------------- |
+| Robinhood Chain | `0xa8b876c36178e98f3142dde60c40c64fb0f8fbc9` |
+| Arc             | `0x9a71AE5c0068A258d0e38E10736a69e16Eb07d86` |
+| Elysium         | `0xE3060d51F616C1A4042D33ae57698333c3a17772` |
+
+Any other token named goton is not ours.
