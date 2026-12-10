@@ -657,6 +657,28 @@ const messages: Record<string, string> = {
   feedNoCallouts: 'Здесь пока нет коллаутов',
   feedNoCalloutsDesc:
     'Для этой вкладки и сети ничего нет. Смените фильтр или опубликуйте первый колл выше.',
+  swap: 'Обмен',
+  swapRoutedBy: 'Маршрут через Uniswap',
+  swapPay: 'Вы платите',
+  swapReceive: 'Вы получаете',
+  swapBalance: 'Баланс: {amount}',
+  swapMax: 'Макс',
+  swapPasteToken: 'Вставьте адрес токена',
+  swapUnknownToken: 'Не токен в {network}',
+  swapEnterAmount: 'Введите сумму',
+  swapInsufficient: 'Недостаточно {symbol}',
+  swapApproving: 'Одобрение {symbol}',
+  swapSigning: 'Подтвердите в кошельке',
+  swapSending: 'Обмен',
+  swapDone: 'Обмен подтверждён',
+  swapViewTx: 'Открыть транзакцию',
+  swapQuoting: 'Ищем лучший маршрут',
+  swapUnavailable: 'Обмен пока недоступен в {network}.',
+  swapDisabled: 'Обмен пока не включён.',
+  swapNote:
+    'Обмен идёт через Universal Router Uniswap из вашего кошелька. goton никогда не хранит ваши средства.',
+  swapFlip: 'Поменять токены',
+  swapSelectToken: 'Выберите токен',
 };
 
 export default messages;

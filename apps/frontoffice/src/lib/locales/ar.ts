@@ -639,6 +639,28 @@ const messages: Record<string, string> = {
   feedNoCallouts: 'لا توجد إعلانات هنا بعد',
   feedNoCalloutsDesc:
     'لا شيء يطابق علامة التبويب والشبكة هذه. جرّب مرشحًا آخر أو انشر أول إعلان بالأعلى.',
+  swap: 'مبادلة',
+  swapRoutedBy: 'توجيه عبر Uniswap',
+  swapPay: 'تدفع',
+  swapReceive: 'تستلم',
+  swapBalance: 'الرصيد: {amount}',
+  swapMax: 'الحد الأقصى',
+  swapPasteToken: 'الصق عنوان رمز',
+  swapUnknownToken: 'ليس رمزًا على {network}',
+  swapEnterAmount: 'أدخل مبلغًا',
+  swapInsufficient: '{symbol} غير كافٍ',
+  swapApproving: 'جارٍ اعتماد {symbol}',
+  swapSigning: 'أكّد في محفظتك',
+  swapSending: 'جارٍ المبادلة',
+  swapDone: 'تم تأكيد المبادلة',
+  swapViewTx: 'عرض المعاملة',
+  swapQuoting: 'جارٍ البحث عن أفضل مسار',
+  swapUnavailable: 'المبادلات غير متاحة بعد على {network}.',
+  swapDisabled: 'المبادلات غير مفعّلة بعد.',
+  swapNote:
+    'تتم المبادلات عبر Universal Router من Uniswap من محفظتك أنت. لا تحتفظ goton بأموالك أبدًا.',
+  swapFlip: 'تبديل الرموز',
+  swapSelectToken: 'اختر رمزًا',
 };
 
 export default messages;

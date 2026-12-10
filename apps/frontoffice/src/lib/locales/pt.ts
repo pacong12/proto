@@ -656,6 +656,28 @@ const messages: Record<string, string> = {
   feedNoCallouts: 'Ainda não há callouts aqui',
   feedNoCalloutsDesc:
     'Nada corresponde a esta aba e rede. Tente outro filtro ou publique o primeiro call acima.',
+  swap: 'Trocar',
+  swapRoutedBy: 'Roteado pela Uniswap',
+  swapPay: 'Você paga',
+  swapReceive: 'Você recebe',
+  swapBalance: 'Saldo: {amount}',
+  swapMax: 'Máx',
+  swapPasteToken: 'Cole um endereço de token',
+  swapUnknownToken: 'Não é um token em {network}',
+  swapEnterAmount: 'Digite um valor',
+  swapInsufficient: '{symbol} insuficiente',
+  swapApproving: 'Aprovando {symbol}',
+  swapSigning: 'Confirme na sua carteira',
+  swapSending: 'Trocando',
+  swapDone: 'Troca confirmada',
+  swapViewTx: 'Ver transação',
+  swapQuoting: 'Buscando a melhor rota',
+  swapUnavailable: 'Trocas ainda não estão disponíveis em {network}.',
+  swapDisabled: 'Trocas ainda não estão ativadas.',
+  swapNote:
+    'As trocas passam pelo Universal Router da Uniswap a partir da sua própria carteira. A goton nunca guarda seus fundos.',
+  swapFlip: 'Inverter tokens',
+  swapSelectToken: 'Selecione um token',
 };
 
 export default messages;

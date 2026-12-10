@@ -654,6 +654,28 @@ const messages: Record<string, string> = {
   feedNoCallouts: 'No callouts here yet',
   feedNoCalloutsDesc:
     'Nothing matches this tab and chain. Try another filter or post the first call above.',
+  swap: 'Swap',
+  swapRoutedBy: 'Routed by Uniswap',
+  swapPay: 'You pay',
+  swapReceive: 'You receive',
+  swapBalance: 'Balance: {amount}',
+  swapMax: 'Max',
+  swapPasteToken: 'Paste a token address',
+  swapUnknownToken: 'Not a token on {network}',
+  swapEnterAmount: 'Enter an amount',
+  swapInsufficient: 'Insufficient {symbol}',
+  swapApproving: 'Approving {symbol}',
+  swapSigning: 'Confirm in your wallet',
+  swapSending: 'Swapping',
+  swapDone: 'Swap confirmed',
+  swapViewTx: 'View transaction',
+  swapQuoting: 'Finding the best route',
+  swapUnavailable: 'Swaps are not available on {network} yet.',
+  swapDisabled: 'Swaps are not enabled yet.',
+  swapNote:
+    "Swaps run through Uniswap's Universal Router from your own wallet. goton never holds your funds.",
+  swapFlip: 'Switch tokens',
+  swapSelectToken: 'Select a token',
 };
 
 export default messages;

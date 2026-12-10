@@ -660,6 +660,28 @@ const messages: Record<string, string> = {
   feedNoCallouts: 'Hier gibt es noch keine Callouts',
   feedNoCalloutsDesc:
     'Nichts passt zu diesem Tab und dieser Chain. Versuche einen anderen Filter oder poste oben den ersten Call.',
+  swap: 'Tauschen',
+  swapRoutedBy: 'Geroutet über Uniswap',
+  swapPay: 'Sie zahlen',
+  swapReceive: 'Sie erhalten',
+  swapBalance: 'Guthaben: {amount}',
+  swapMax: 'Max',
+  swapPasteToken: 'Token-Adresse einfügen',
+  swapUnknownToken: 'Kein Token auf {network}',
+  swapEnterAmount: 'Betrag eingeben',
+  swapInsufficient: '{symbol} reicht nicht',
+  swapApproving: '{symbol} wird freigegeben',
+  swapSigning: 'In der Wallet bestätigen',
+  swapSending: 'Tausch läuft',
+  swapDone: 'Tausch bestätigt',
+  swapViewTx: 'Transaktion ansehen',
+  swapQuoting: 'Beste Route wird gesucht',
+  swapUnavailable: 'Tauschen ist auf {network} noch nicht verfügbar.',
+  swapDisabled: 'Tauschen ist noch nicht aktiviert.',
+  swapNote:
+    'Tauschvorgänge laufen über den Universal Router von Uniswap aus Ihrer eigenen Wallet. goton verwahrt Ihre Mittel nie.',
+  swapFlip: 'Tokens tauschen',
+  swapSelectToken: 'Token wählen',
 };
 
 export default messages;
