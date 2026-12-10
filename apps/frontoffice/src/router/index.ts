@@ -88,10 +88,7 @@ export const router = createRouter({
       path: '/swap',
       name: 'swap',
       meta: {
-        seo: {
-          title: 'Swap',
-          description: 'Swap tokens on Robinhood Chain, Arc and Elysium, routed by Uniswap.',
-        },
+        seo: SEO_PAGES['/swap'],
       },
       component: () => import('@/pages/SwapPage.vue'),
     },

@@ -158,6 +158,7 @@ describe('seo appRoute', () => {
       '/memestock',
       '/feed/',
       '/analytics',
+      '/swap',
       '/terms-of-service',
       '/u',
       `/u/${WALLET}`,

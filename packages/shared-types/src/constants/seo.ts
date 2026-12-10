@@ -38,6 +38,11 @@ export const SEO_PAGES: Record<string, SeoCopy> = {
     description:
       'Protocol volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium.',
   },
+  '/swap': {
+    title: 'Swap',
+    description:
+      'Swap tokens on Robinhood Chain, Arc and Elysium from your own wallet, routed by Uniswap.',
+  },
   '/launchpad/create': {
     title: 'Create a token',
     description: 'Launch a fixed-supply token on Robinhood Chain or Arc with locked liquidity.',

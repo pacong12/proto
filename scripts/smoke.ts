@@ -67,13 +67,13 @@ async function expectStatus(url: string, status: number): Promise<Response> {
 }
 
 // --- App (edge worker + static frontoffice) ---
-// The router's home is /launchpad; the edge redirects / there so crawlers see one URL.
-check('app: home redirects to launchpad', async () => {
-  const res = await expectStatus(`${target.app}/`, 301);
-  expect(
-    new URL(res.headers.get('location') ?? '', target.app).pathname === '/launchpad',
-    'wrong redirect',
-  );
+// / is the landing page (served with 200 since the public launch on 2026-12-08).
+check('app: home renders', async () => {
+  const res = await expectStatus(`${target.app}/`, 200);
+  expect((await res.text()).includes('<title>'), 'no <title> in HTML');
+});
+check('app: swap page renders', async () => {
+  await expectStatus(`${target.app}/swap`, 200);
 });
 check('app: launchpad renders', async () => {
   const res = await expectStatus(`${target.app}/launchpad`, 200);
