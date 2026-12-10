@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.1](https://github.com/pacong12/proto/compare/v0.19.0...v0.19.1) (2026-12-10)
+
+
+### Bug Fixes
+
+* **worker:** serve /swap as an app page and update the home smoke check ([#343](https://github.com/pacong12/proto/issues/343)) ([3e8f462](https://github.com/pacong12/proto/commit/3e8f462da63ff2a69d82fa1da58e152ae956e220))
+
 ## [0.19.0](https://github.com/pacong12/proto/compare/v0.18.1...v0.19.0) (2026-12-10)
 
 
