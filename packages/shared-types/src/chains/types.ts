@@ -13,6 +13,18 @@ export function isDeployed(address?: string | null): address is `0x${string}` {
   return Boolean(address) && address!.toLowerCase() !== UNDEPLOYED;
 }
 
+/** A token listed in the external swap's token picker. */
+export interface ExternalSwapToken {
+  address: `0x${string}`;
+  symbol: string;
+  decimals: number;
+  /**
+   * The ERC-20 face of the chain's gas token (USDC on Arc): Uniswap's router takes it as native
+   * value, scaled from `decimals` to the native currency's decimals, and needs no approval.
+   */
+  paidAsNative?: boolean;
+}
+
 export interface NetworkConfig {
   chainId: number;
   /** Stable lowercase identifier used in routes, env prefixes and folder names (e.g. 'arc'). */
@@ -112,9 +124,19 @@ export interface NetworkConfig {
     poolManagerV4?: `0x${string}`;
     positionManagerV4?: `0x${string}`;
     universalRouter?: `0x${string}`;
+    /**
+     * Uniswap Universal Router 2.1.2, the router the Uniswap Trading API builds swaps for. The
+     * external swap only sends transactions to this address.
+     */
+    uniswapTradingRouter?: `0x${string}`;
     permit2?: `0x${string}`;
     canonicalUsdc?: `0x${string}`;
   };
+  /**
+   * Tokens offered by the external swap (routed by the Uniswap Trading API), native first.
+   * NATIVE_CURRENCY stands for the gas token. Absent: the chain has no external swap.
+   */
+  externalSwapTokens?: readonly ExternalSwapToken[];
   launchConfig: {
     supply: bigint;
     poolFee: number;

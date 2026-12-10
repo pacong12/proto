@@ -42,6 +42,12 @@ export const ROBINHOOD_NETWORK: NetworkConfig = {
     minQuote: getEnvBigInt('KEEPER_MIN_QUOTE_ROBINHOOD', 1_000_000_000_000_000n), // 0.001 ETH
     minGasWei: 200_000_000_000_000n, // 0.0002 ETH
   },
+  externalSwapTokens: [
+    { address: NATIVE_CURRENCY, symbol: 'ETH', decimals: 18 },
+    { address: '0x0Bd7D308f8E1639FAb988df18A8011f41EAcAD73', symbol: 'WETH', decimals: 18 },
+    { address: '0x5fc5360D0400a0Fd4f2af552ADD042D716F1d168', symbol: 'USDG', decimals: 6 },
+    { address: '0x5d3a1Ff2b6BAb83b63cd9AD0787074081a52ef34', symbol: 'USDe', decimals: 18 },
+  ],
   contracts: {
     factory: getEnv(
       'ROBINHOOD_FACTORY_V2_ADDRESS',
@@ -114,6 +120,10 @@ export const ROBINHOOD_NETWORK: NetworkConfig = {
     ) as `0x${string}`,
     positionManagerV4: '0x58daec3116aae6D93017bAAea7749052E8a04fA7' as `0x${string}`,
     permit2: '0x000000000022D473030F116dDEE9F6B43aC78BA3' as `0x${string}`,
+    uniswapTradingRouter: getEnv(
+      'ROBINHOOD_UNISWAP_TRADING_ROUTER',
+      '0x204FAca1764B154221e35c0d20aBb3c525710498',
+    ) as `0x${string}`,
   },
   launchConfigV2: {
     supply: 1_000_000_000n * 10n ** 18n,

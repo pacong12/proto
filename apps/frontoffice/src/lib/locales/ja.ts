@@ -649,6 +649,28 @@ const messages: Record<string, string> = {
   feedNoCallouts: 'ここにはまだコールアウトがありません',
   feedNoCalloutsDesc:
     'このタブとチェーンに一致するものはありません。別のフィルターを試すか、上から最初のコールを投稿してください。',
+  swap: 'スワップ',
+  swapRoutedBy: 'Uniswap経由でルーティング',
+  swapPay: '支払う',
+  swapReceive: '受け取る',
+  swapBalance: '残高: {amount}',
+  swapMax: '最大',
+  swapPasteToken: 'トークンアドレスを貼り付け',
+  swapUnknownToken: '{network} のトークンではありません',
+  swapEnterAmount: '数量を入力',
+  swapInsufficient: '{symbol} が不足しています',
+  swapApproving: '{symbol} を承認中',
+  swapSigning: 'ウォレットで確認してください',
+  swapSending: 'スワップ中',
+  swapDone: 'スワップ完了',
+  swapViewTx: 'トランザクションを見る',
+  swapQuoting: '最適なルートを検索中',
+  swapUnavailable: '{network} ではまだスワップできません。',
+  swapDisabled: 'スワップはまだ有効になっていません。',
+  swapNote:
+    'スワップはご自身のウォレットから Uniswap の Universal Router を通じて実行されます。goton が資金を預かることはありません。',
+  swapFlip: 'トークンを入れ替え',
+  swapSelectToken: 'トークンを選択',
 };
 
 export default messages;

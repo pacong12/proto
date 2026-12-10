@@ -654,6 +654,28 @@ const messages: Record<string, string> = {
   feedNoCallouts: 'Belum ada callout di sini',
   feedNoCalloutsDesc:
     'Tidak ada yang cocok dengan tab dan chain ini. Coba filter lain atau posting call pertama di atas.',
+  swap: 'Swap',
+  swapRoutedBy: 'Dirutekan oleh Uniswap',
+  swapPay: 'Anda bayar',
+  swapReceive: 'Anda terima',
+  swapBalance: 'Saldo: {amount}',
+  swapMax: 'Maks',
+  swapPasteToken: 'Tempel alamat token',
+  swapUnknownToken: 'Bukan token di {network}',
+  swapEnterAmount: 'Masukkan jumlah',
+  swapInsufficient: '{symbol} tidak cukup',
+  swapApproving: 'Menyetujui {symbol}',
+  swapSigning: 'Konfirmasi di dompet Anda',
+  swapSending: 'Menukar',
+  swapDone: 'Swap terkonfirmasi',
+  swapViewTx: 'Lihat transaksi',
+  swapQuoting: 'Mencari rute terbaik',
+  swapUnavailable: 'Swap belum tersedia di {network}.',
+  swapDisabled: 'Swap belum diaktifkan.',
+  swapNote:
+    'Swap berjalan lewat Universal Router Uniswap dari dompet Anda sendiri. goton tidak pernah memegang dana Anda.',
+  swapFlip: 'Tukar token',
+  swapSelectToken: 'Pilih token',
 };
 
 export default messages;

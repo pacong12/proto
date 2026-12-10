@@ -642,6 +642,28 @@ const messages: Record<string, string> = {
   feedNoCallouts: '아직 콜아웃이 없습니다',
   feedNoCalloutsDesc:
     '이 탭과 체인에 맞는 항목이 없습니다. 다른 필터를 사용하거나 위에서 첫 콜을 게시하세요.',
+  swap: '스왑',
+  swapRoutedBy: 'Uniswap 경유 라우팅',
+  swapPay: '지불',
+  swapReceive: '수령',
+  swapBalance: '잔액: {amount}',
+  swapMax: '최대',
+  swapPasteToken: '토큰 주소 붙여넣기',
+  swapUnknownToken: '{network}의 토큰이 아닙니다',
+  swapEnterAmount: '수량을 입력하세요',
+  swapInsufficient: '{symbol} 부족',
+  swapApproving: '{symbol} 승인 중',
+  swapSigning: '지갑에서 확인하세요',
+  swapSending: '스왑 중',
+  swapDone: '스왑 완료',
+  swapViewTx: '트랜잭션 보기',
+  swapQuoting: '최적 경로 찾는 중',
+  swapUnavailable: '{network}에서는 아직 스왑을 사용할 수 없습니다.',
+  swapDisabled: '스왑이 아직 활성화되지 않았습니다.',
+  swapNote:
+    '스왑은 본인 지갑에서 Uniswap Universal Router를 통해 실행됩니다. goton은 자금을 보관하지 않습니다.',
+  swapFlip: '토큰 바꾸기',
+  swapSelectToken: '토큰 선택',
 };
 
 export default messages;
