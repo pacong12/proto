@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.21.0](https://github.com/pacong12/proto/compare/v0.20.0...v0.21.0) (2026-12-11)
+
+
+### Features
+
+* **frontoffice:** add a community chat and discussion board ([#354](https://github.com/pacong12/proto/issues/354)) ([db79779](https://github.com/pacong12/proto/commit/db79779d5a0f5a631a932e1f2493e3faed66f471))
+
 ## [0.20.0](https://github.com/pacong12/proto/compare/v0.19.3...v0.20.0) (2026-12-11)
 
 
