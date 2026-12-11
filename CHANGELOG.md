@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.22.0](https://github.com/pacong12/proto/compare/v0.21.0...v0.22.0) (2026-12-11)
+
+
+### Features
+
+* **api:** add the goton Telegram community bot ([#355](https://github.com/pacong12/proto/issues/355)) ([b3b6d59](https://github.com/pacong12/proto/commit/b3b6d5930e4b2d6a2c901c90718485c87a0b63ba))
+* **frontoffice:** link the goton Telegram community ([#356](https://github.com/pacong12/proto/issues/356)) ([9d9014c](https://github.com/pacong12/proto/commit/9d9014c87c591b9cfc3ee2462ed11ae3bed112be))
+
 ## [0.21.0](https://github.com/pacong12/proto/compare/v0.20.0...v0.21.0) (2026-12-11)
 
 
