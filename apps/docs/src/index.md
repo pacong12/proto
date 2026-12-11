@@ -1,5 +1,6 @@
 ---
 layout: home
+title: 'Token launchpad on Robinhood Chain, Arc & Elysium'
 
 hero:
   name: 'Goton Knowledge Base'
