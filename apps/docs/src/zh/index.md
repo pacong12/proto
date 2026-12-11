@@ -1,5 +1,6 @@
 ---
 layout: home
+title: 'Robinhood Chain、Arc 和 Elysium 上的代币发行平台'
 
 hero:
   name: 'Goton 官方指南'

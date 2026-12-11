@@ -118,7 +118,7 @@ function faqEntries(body: string): Array<[string, string]> {
 const scriptJson = (value: unknown) => JSON.stringify(value).replace(/</g, '\\u003c');
 
 export default defineConfig({
-  title: 'Goton User Guide',
+  title: 'goton Docs',
   description:
     'Clean, step-by-step user guide and knowledge base for trading, launching, and exploring tokens on Robinhood Chain, Arc Network and Elysium.',
   srcDir: './src',

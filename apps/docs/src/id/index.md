@@ -1,5 +1,6 @@
 ---
 layout: home
+title: 'Launchpad token di Robinhood Chain, Arc & Elysium'
 
 hero:
   name: 'Pusat Panduan Goton'
