@@ -18,3 +18,9 @@ goton lets anyone launch a 1,000,000,000-supply token with no mint function and 
 - [For AI agents](%DOCS_URL%/integration/agents): how an agent reads goton data and trades with its own wallet, plus a downloadable skill
 - [Contracts](%DOCS_URL%/integration/contracts): verified addresses on both chains
 - [Docs](%DOCS_URL%): full documentation
+
+## Community
+
+- [Community chat and discussions](%APP_URL%/community): goton's own chat room and discussion board
+- [Telegram](https://t.me/gotonlabscommunity): the goton community group
+- [X](https://x.com/gotonfun): official announcements

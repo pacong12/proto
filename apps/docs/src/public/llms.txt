@@ -30,3 +30,9 @@ Every token has a supply of 1,000,000,000 (18 decimals), no mint function and li
 - [Terms of Service](%DOCS_URL%/terms-of-service)
 - [Privacy Policy](%DOCS_URL%/privacy-policy)
 - [Cookie Policy](%DOCS_URL%/cookie-policy)
+
+## Community
+
+- [Community chat and discussions](%APP_URL%/community): goton's own chat room and discussion board
+- [Telegram](https://t.me/gotonlabscommunity): the goton community group
+- [X](https://x.com/gotonfun): official announcements
