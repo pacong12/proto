@@ -129,6 +129,8 @@ export interface NetworkConfig {
      * external swap only sends transactions to this address.
      */
     uniswapTradingRouter?: `0x${string}`;
+    /** The official $GOTON token on this network, launched by the goton team. */
+    officialToken?: `0x${string}`;
     permit2?: `0x${string}`;
     canonicalUsdc?: `0x${string}`;
   };

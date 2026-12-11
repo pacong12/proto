@@ -110,8 +110,15 @@ services:
       - CORS_ALLOWED_ORIGINS=${CORS_ALLOWED_ORIGINS:-}
       - DB_BACKUP_INTERVAL_MS=${DB_BACKUP_INTERVAL_MS:-}
       - DB_BACKUP_KEEP=${DB_BACKUP_KEEP:-}
+      # Telegram community bot: token as a Docker secret file, the group and topics as plain ids.
+      - TELEGRAM_BOT_TOKEN_FILE=/run/secrets/telegram_bot_token
+      - TELEGRAM_CHAT_ID=${TELEGRAM_CHAT_ID:-}
+      - TELEGRAM_BUYS_THREAD_ID=${TELEGRAM_BUYS_THREAD_ID:-}
+      - TELEGRAM_LAUNCHES_THREAD_ID=${TELEGRAM_LAUNCHES_THREAD_ID:-}
+      - TELEGRAM_BUY_MIN_USD=${TELEGRAM_BUY_MIN_USD:-}
     secrets:
       - keeper_private_key
+      - telegram_bot_token
     volumes:
       - proto_api_data:/app/data
     networks:
@@ -223,3 +230,7 @@ secrets:
   # file, which leaves the keepers off.
   keeper_private_key:
     file: ${KEEPER_PRIVATE_KEY_FILE_HOST:-./secrets/keeper_private_key.empty}
+  # The Telegram bot's token (from @BotFather). On the VPS, point TELEGRAM_BOT_TOKEN_FILE_HOST at a
+  # file outside the checkout (0400, owned by uid 1000). The default is an empty file: bot off.
+  telegram_bot_token:
+    file: ${TELEGRAM_BOT_TOKEN_FILE_HOST:-./secrets/telegram_bot_token.empty}
