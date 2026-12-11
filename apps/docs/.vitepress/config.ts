@@ -1201,7 +1201,10 @@ export default defineConfig({
       level: [2, 3],
       label: 'On this page',
     },
-    socialLinks: [{ icon: 'x', link: 'https://x.com/gotonfun' }],
+    socialLinks: [
+      { icon: 'x', link: 'https://x.com/gotonfun' },
+      { icon: 'github', link: 'https://github.com/Goton-Labs/launchpad' },
+    ],
     footer: {
       message: 'Core contracts released under BUSL-1.1; interfaces under MIT.',
       copyright:
