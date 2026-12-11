@@ -639,7 +639,11 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
       if (authError) return replyError(authError.code, authError.message, authError.status);
       if (!repository.deleteUserData)
         return replyError('NOT_SUPPORTED', 'Erasure unavailable', 501);
-      const deleted = await repository.deleteUserData(address);
+      const deleted = {
+        ...(await repository.deleteUserData(address)),
+        // Chat messages, discussion topics and replies the wallet wrote.
+        community: deps.communityService.eraseAuthor(address),
+      };
       logger.info('[Privacy] user data erased', { address: address.toLowerCase(), ...deleted });
       return replyEnvelope(ok({ address: address.toLowerCase(), deleted }));
     },

@@ -85,6 +85,21 @@ export const router = createRouter({
       props: true,
     },
     {
+      path: '/community',
+      name: 'community',
+      meta: {
+        seo: SEO_PAGES['/community'],
+      },
+      component: () => import('@/pages/CommunityPage.vue'),
+    },
+    {
+      path: '/community/t/:id(\\d+)',
+      name: 'community-topic',
+      meta: { seo: { title: 'Discussion' } },
+      component: () => import('@/pages/CommunityTopicPage.vue'),
+      props: true,
+    },
+    {
       path: '/swap',
       name: 'swap',
       meta: {

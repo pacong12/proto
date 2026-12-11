@@ -505,6 +505,64 @@ export class SqliteDatabase {
         released_at INTEGER NOT NULL
       );
     `);
+    // Community space: the public chat room, discussion topics and their replies. Rows removed by
+    // a moderator keep their id (deleted_at set) so chat cursors stay monotonic.
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS community_messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        author TEXT NOT NULL COLLATE NOCASE,
+        content TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+    `);
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS community_topics (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        author TEXT NOT NULL COLLATE NOCASE,
+        title TEXT NOT NULL,
+        body TEXT NOT NULL,
+        reply_count INTEGER NOT NULL DEFAULT 0,
+        created_at INTEGER NOT NULL,
+        last_activity_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+    `);
+    this.db.run(
+      `CREATE INDEX IF NOT EXISTS idx_community_topics_activity ON community_topics(last_activity_at);`,
+    );
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS community_replies (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        topic_id INTEGER NOT NULL,
+        author TEXT NOT NULL COLLATE NOCASE,
+        content TEXT NOT NULL,
+        created_at INTEGER NOT NULL,
+        deleted_at INTEGER
+      );
+    `);
+    this.db.run(
+      `CREATE INDEX IF NOT EXISTS idx_community_replies_topic ON community_replies(topic_id, id);`,
+    );
+    // Moderator mutes: the wallet cannot post until muted_until.
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS community_mutes (
+        address TEXT PRIMARY KEY COLLATE NOCASE,
+        muted_until INTEGER NOT NULL,
+        muted_by TEXT NOT NULL COLLATE NOCASE,
+        created_at INTEGER NOT NULL
+      );
+    `);
+    this.db.run(`
+      CREATE TABLE IF NOT EXISTS community_reports (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        kind TEXT NOT NULL,
+        target_id INTEGER NOT NULL,
+        reporter TEXT NOT NULL COLLATE NOCASE,
+        created_at INTEGER NOT NULL,
+        UNIQUE (kind, target_id, reporter)
+      );
+    `);
   }
 
   runInTransaction<T>(fn: () => T): T {

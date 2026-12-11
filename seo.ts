@@ -56,6 +56,7 @@ export const STATIC_PAGES: Array<{ path: string; changefreq: string; priority: s
   { path: '/feed', changefreq: 'hourly', priority: '0.8' },
   { path: '/analytics', changefreq: 'daily', priority: '0.6' },
   { path: '/swap', changefreq: 'monthly', priority: '0.5' },
+  { path: '/community', changefreq: 'hourly', priority: '0.6' },
   { path: '/launchpad/create', changefreq: 'monthly', priority: '0.7' },
 ];
 
@@ -88,7 +89,7 @@ export type AppRoute =
 
 /** Pages that exist whatever the API holds, including the profile routes with no name in them. */
 const STATIC_APP_PAGE =
-  /^\/(launchpad|explore|launchpad\/create|memestock|feed|analytics|swap|terms-of-service|privacy-policy|cookie-policy|u|profile|user)$/;
+  /^\/(launchpad|explore|launchpad\/create|memestock|feed|analytics|swap|community|terms-of-service|privacy-policy|cookie-policy|u|profile|user)$/;
 
 const APP_PAGES = [
   STATIC_APP_PAGE,
@@ -122,6 +123,8 @@ export function appRoute(pathname: string): AppRoute {
   }
   const post = /^\/post\/([a-zA-Z0-9_-]+)$/.exec(path);
   if (post) return { kind: 'post', id: post[1] };
+  // Community discussion topics: the app shows a not-found state for removed ones.
+  if (/^\/community\/t\/\d+$/.test(path)) return { kind: 'page' };
   if (!APP_PAGES.some((re) => re.test(path))) return { kind: 'not-found' };
   if (STATIC_APP_PAGE.test(path)) return { kind: 'page' };
   const profile = PROFILE_NAME.exec(path);
@@ -390,6 +393,13 @@ const PAGE_COPY: Record<string, StaticPageCopy> = {
     crumb: 'Analytics',
     body: [
       'Protocol-wide volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium, read from the chains by the goton indexer.',
+    ],
+  },
+  '/community': {
+    h1: 'goton community',
+    crumb: 'Community',
+    body: [
+      'The goton community chat and discussion board. Anyone can read; connect a wallet to post. Links to other sites are blocked, and goton moderators never message you first or ask for your keys.',
     ],
   },
   '/swap': {

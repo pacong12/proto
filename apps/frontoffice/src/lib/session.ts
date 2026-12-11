@@ -29,6 +29,11 @@ function store(address: string, session: StoredSession): void {
   }
 }
 
+/** Whether a still-valid session for `address` is stored (no wallet prompt needed). */
+export function hasStoredSession(address: string): boolean {
+  return readStored(address) !== null;
+}
+
 /**
  * Authorization header for social actions (likes, reposts, sentiment) as `address`.
  * Signs one sign-in message per 24h and reuses the resulting session token (API-09).
