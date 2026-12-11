@@ -233,6 +233,18 @@ function copyAddress() {
           </RouterLink>
 
           <RouterLink
+            to="/community"
+            :class="[
+              'inline-flex items-center h-9 px-3.5 rounded-xl text-sm font-medium transition-colors',
+              isRouteActive('/community')
+                ? 'bg-foreground text-background font-semibold shadow-xs'
+                : 'text-muted-foreground hover:text-foreground hover:bg-muted',
+            ]"
+          >
+            {{ t('community') }}
+          </RouterLink>
+
+          <RouterLink
             to="/swap"
             :class="[
               'inline-flex items-center h-9 px-3.5 rounded-xl text-sm font-medium transition-colors',
@@ -595,6 +607,19 @@ function copyAddress() {
           @click="mobileMenuOpen = false"
         >
           {{ t('feed') }}
+        </RouterLink>
+
+        <RouterLink
+          to="/community"
+          :class="[
+            'flex items-center gap-2.5 py-2.5 px-3 rounded-xl text-sm font-semibold transition',
+            isRouteActive('/community')
+              ? 'bg-muted text-foreground font-bold'
+              : 'text-muted-foreground hover:text-foreground hover:bg-muted/60',
+          ]"
+          @click="mobileMenuOpen = false"
+        >
+          {{ t('community') }}
         </RouterLink>
 
         <RouterLink

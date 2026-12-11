@@ -33,6 +33,11 @@ export const SEO_PAGES: Record<string, SeoCopy> = {
     description:
       'Calls from holders on goton tokens: theses, targets and the share of supply each caller held.',
   },
+  '/community': {
+    title: 'Community',
+    description:
+      'Chat and discuss with the goton community: a public chat room and a discussion board for goton.',
+  },
   '/analytics': {
     title: 'Analytics',
     description:

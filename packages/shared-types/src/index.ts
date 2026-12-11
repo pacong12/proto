@@ -6,6 +6,7 @@ export * from './domain/intents';
 export * from './domain/envelope';
 export * from './domain/pnl';
 export * from './domain/alert';
+export * from './domain/community';
 export * from './domain/jazzicon';
 export * from './constants/network';
 export * from './constants/site';
