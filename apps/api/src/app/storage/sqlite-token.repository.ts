@@ -3,6 +3,7 @@ import { SqliteDatabase } from '../../core/sqlite/sqlite-database';
 import { SqliteOrderStore } from '../../modules/limit-orders';
 import { SqliteReferralStore } from '../../modules/referrals';
 import { SqliteAlertStore } from '../../modules/alerts';
+import { SqliteCommunityStore } from '../../modules/community';
 import { SqlitePushStore } from '../../modules/push';
 import { SqliteSocialStore } from '../../modules/social';
 import { SqliteTokenStore } from '../../modules/tokens';
@@ -21,6 +22,8 @@ export class SqliteTokenRepository implements TokenRepositoryPort {
   private readonly referrals: SqliteReferralStore;
   private readonly alerts: SqliteAlertStore;
   private readonly push: SqlitePushStore;
+  /** The community space's store, shared with the community service (same connection). */
+  readonly community: SqliteCommunityStore;
 
   constructor(dbPath?: string) {
     this.database = new SqliteDatabase(dbPath);
@@ -31,6 +34,7 @@ export class SqliteTokenRepository implements TokenRepositoryPort {
     this.referrals = new SqliteReferralStore(this.database);
     this.alerts = new SqliteAlertStore(this.database);
     this.push = new SqlitePushStore(this.database);
+    this.community = new SqliteCommunityStore(this.database);
   }
 
   backup: SqliteDatabase['backup'] = (...args) => this.database.backup(...args);

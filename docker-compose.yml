@@ -88,6 +88,7 @@ services:
       - COINGECKO_API_KEY=${COINGECKO_API_KEY:-}
       # External swap (Uniswap Trading API); /swap stays disabled while the key is empty.
       - UNISWAP_API_KEY=${UNISWAP_API_KEY:-}
+      - COMMUNITY_MODERATORS=${COMMUNITY_MODERATORS:-}
       - UNISWAP_INTEGRATOR_FEE_BIPS=${UNISWAP_INTEGRATOR_FEE_BIPS:-}
       - UNISWAP_INTEGRATOR_FEE_RECIPIENT=${UNISWAP_INTEGRATOR_FEE_RECIPIENT:-}
       # Optional: Pinata for IPFS uploads

@@ -34,6 +34,7 @@ import { DexScreenerService, GeckoTerminalService } from '../modules/dex';
 import { createPnlService } from '../modules/pnl';
 import { createInviteCardService } from '../modules/referrals';
 import { ExternalSwapService, UniswapTradingApiClient, parseIntegratorFee } from '../modules/swap';
+import { CommunityService } from '../modules/community';
 import { readSecret } from '../core/secrets';
 import { resolveSiteUrls } from '@goton/shared-types';
 
@@ -87,6 +88,13 @@ export const tradeController = new TradeController(
 
 export const securityGateService = new SecurityGateService();
 export const securityController = new SecurityController(securityGateService);
+
+/** Community chat and discussions. Moderators: comma-separated wallets in COMMUNITY_MODERATORS. */
+export const communityService = new CommunityService(
+  repository.community,
+  cache,
+  (process.env.COMMUNITY_MODERATORS ?? '').split(','),
+);
 
 /** External swaps (Uniswap Trading API): disabled until UNISWAP_API_KEY is set. */
 const uniswapApiKey = readSecret('UNISWAP_API_KEY');
