@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.20.0](https://github.com/pacong12/proto/compare/v0.19.3...v0.20.0) (2026-12-11)
+
+
+### Features
+
+* **frontoffice:** link the public Goton-Labs repository from the site and docs ([#349](https://github.com/pacong12/proto/issues/349)) ([7967aa9](https://github.com/pacong12/proto/commit/7967aa9a217201311d514fea570c5e6fb230db75))
+
 ## [0.19.3](https://github.com/pacong12/proto/compare/v0.19.2...v0.19.3) (2026-12-11)
 
 
