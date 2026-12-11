@@ -133,6 +133,7 @@ export const ARC_NETWORK: NetworkConfig = {
       '0x8702463e73f74d0b6765aBceb314Ef07aCb92650',
     ) as `0x${string}`,
     canonicalUsdc: ARC_USDC,
+    officialToken: '0x9a71AE5c0068A258d0e38E10736a69e16Eb07d86',
   },
   launchConfigV2: {
     supply: 1_000_000_000n * 10n ** 18n,
