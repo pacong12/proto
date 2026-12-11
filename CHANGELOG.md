@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.19.3](https://github.com/pacong12/proto/compare/v0.19.2...v0.19.3) (2026-12-11)
+
+
+### Documentation
+
+* **docs:** list Elysium and the official $GOTON tokens in the public README ([#347](https://github.com/pacong12/proto/issues/347)) ([a6c06b4](https://github.com/pacong12/proto/commit/a6c06b41502bd9b189ac9ac1f1ac602a5ff962c2))
+
 ## [0.19.2](https://github.com/pacong12/proto/compare/v0.19.1...v0.19.2) (2026-12-10)
 
 
