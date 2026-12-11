@@ -10,12 +10,20 @@ import {
 import { logger } from '../modules/observability';
 import { CheckAlertsService } from '../modules/alerts';
 import { PushSender } from '../modules/push';
+import { TelegramApiClient, TelegramBotService } from '../modules/telegram';
 import { createWalletClient, type Hex } from 'viem';
-import { nativeWeiPerQuoteUnit } from '@goton/shared-types';
+import { CHAINS, nativeWeiPerQuoteUnit } from '@goton/shared-types';
 import { rpcTransport } from '../core';
+import { subscribeLaunchEvents } from '../core/launch-events';
 import { readSecret } from '../core/secrets';
 import { nextPollDelay } from './poll-delay';
-import { repository, getTokenByAddressUseCase, chainRegistry, pollers } from './container';
+import {
+  repository,
+  getTokenByAddressUseCase,
+  chainRegistry,
+  pollers,
+  siteUrls,
+} from './container';
 
 /** Starts the pollers, keepers and maintenance timers (none in tests). */
 export function startBackgroundJobs(): void {
@@ -239,6 +247,8 @@ export function startBackgroundJobs(): void {
     }, intervalMs);
   }
 
+  startTelegramBot();
+
   // Source verification: publishes each launched token and curve on Sourcify, which the Blockscout
   // explorers import. Needs no key; SOURCE_VERIFY_INTERVAL_MS=0 disables it.
   const SOURCE_VERIFY_INTERVAL_MS = Number(envOr('SOURCE_VERIFY_INTERVAL_MS', String(5 * 60_000)));
@@ -318,4 +328,94 @@ export function startBackgroundJobs(): void {
       }
     }, DB_BACKUP_INTERVAL_MS).unref();
   }
+}
+
+/**
+ * goton's Telegram bot: $GOTON buy alerts and new launches in the community group, and /price,
+ * /ca, /community and /help. Off unless TELEGRAM_BOT_TOKEN (or _FILE) and TELEGRAM_CHAT_ID are set.
+ */
+function startTelegramBot(): void {
+  if (process.env.NODE_ENV === 'test') return;
+  const token = readSecret('TELEGRAM_BOT_TOKEN');
+  const chatId = process.env.TELEGRAM_CHAT_ID?.trim();
+  if (!token || !chatId) return;
+  const thread = (name: string) => {
+    const n = Number(process.env[name]?.trim());
+    return Number.isInteger(n) && n > 0 ? n : undefined;
+  };
+  const bot = new TelegramBotService(
+    {
+      client: new TelegramApiClient(token),
+      networks: CHAINS.map((n) => ({
+        chainId: n.chainId,
+        name: n.name,
+        quoteSymbol: n.nativeCurrency.symbol,
+        explorerUrl: n.blockExplorer,
+        officialToken: n.contracts.officialToken,
+      })),
+      getTrades: (address, limit) => repository.getTrades(address, limit),
+      getToken: async (address) => {
+        const detail = await getTokenByAddressUseCase.execute(address);
+        if (!detail) return null;
+        return {
+          name: detail.token.name,
+          symbol: detail.token.symbol,
+          chainId: detail.token.chainId,
+          creator: detail.token.deployer,
+          priceUsd: detail.marketData.priceUsd,
+          marketCapUsd: detail.marketData.marketCapUsd,
+          volume24hUsd: detail.marketData.volume24hUsd,
+        };
+      },
+      logger,
+    },
+    {
+      chatId,
+      buysThreadId: thread('TELEGRAM_BUYS_THREAD_ID'),
+      launchesThreadId: thread('TELEGRAM_LAUNCHES_THREAD_ID'),
+      minBuyUsd: Number(process.env.TELEGRAM_BUY_MIN_USD?.trim() || 10),
+      appUrl: siteUrls.appUrl,
+      docsUrl: siteUrls.docsUrl,
+    },
+  );
+  logger.info('[Telegram] bot enabled');
+
+  const buysEveryMs = 15_000;
+  const checkBuys = async () => {
+    try {
+      await bot.checkBuys();
+    } catch (e) {
+      logger.warn('[Telegram] buy check failed', {
+        error: { name: (e as Error).name, message: (e as Error).message },
+      });
+    }
+    setTimeout(checkBuys, buysEveryMs);
+  };
+  void checkBuys();
+
+  subscribeLaunchEvents((event) => {
+    if (event.type !== 'launch') return;
+    bot.announceLaunch(event.address, event.chainId).catch((e: Error) =>
+      logger.warn('[Telegram] launch announcement failed', {
+        error: { name: e.name, message: e.message },
+      }),
+    );
+  });
+
+  // Commands: long polling (no webhook, so nothing has to reach the server from Telegram).
+  let backoffMs = 1_000;
+  const pollCommands = async () => {
+    try {
+      await bot.pollCommands();
+      backoffMs = 1_000;
+      setTimeout(pollCommands, 0);
+    } catch (e) {
+      logger.warn('[Telegram] command poll failed', {
+        error: { name: (e as Error).name, message: (e as Error).message },
+      });
+      setTimeout(pollCommands, backoffMs);
+      backoffMs = Math.min(backoffMs * 2, 60_000);
+    }
+  };
+  void pollCommands();
 }
