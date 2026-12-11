@@ -23,6 +23,8 @@ import {
   chainRegistry,
   pollers,
   siteUrls,
+  cache,
+  communityService,
 } from './container';
 
 /** Starts the pollers, keepers and maintenance timers (none in tests). */
@@ -354,6 +356,16 @@ function startTelegramBot(): void {
         officialToken: n.contracts.officialToken,
       })),
       getTrades: (address, limit) => repository.getTrades(address, limit),
+      getTradesSince: (sinceMs) => repository.getTradesSince(sinceMs),
+      getRecentTokens: async (limit) =>
+        (await repository.findAll(limit)).map((t) => ({
+          address: t.address,
+          symbol: t.symbol,
+          chainId: t.chainId,
+          createdAt: t.createdAt,
+        })),
+      claimDigest: async (day) =>
+        (await cache.increment(`telegram:digest:${day}`, 26 * 60 * 60 * 1000)) === 1,
       getToken: async (address) => {
         const detail = await getTokenByAddressUseCase.execute(address);
         if (!detail) return null;
@@ -374,6 +386,7 @@ function startTelegramBot(): void {
       buysThreadId: thread('TELEGRAM_BUYS_THREAD_ID'),
       launchesThreadId: thread('TELEGRAM_LAUNCHES_THREAD_ID'),
       minBuyUsd: Number(process.env.TELEGRAM_BUY_MIN_USD?.trim() || 10),
+      digestHourEt: digestHour(process.env.TELEGRAM_DIGEST_HOUR_ET),
       appUrl: siteUrls.appUrl,
       docsUrl: siteUrls.docsUrl,
     },
@@ -392,6 +405,28 @@ function startTelegramBot(): void {
     setTimeout(checkBuys, buysEveryMs);
   };
   void checkBuys();
+
+  // The daily digest: checked every five minutes, posted once at the configured ET hour.
+  const checkDigest = () =>
+    bot.maybeSendDigest().catch((e: Error) =>
+      logger.warn('[Telegram] daily digest failed', {
+        error: { name: e.name, message: e.message },
+      }),
+    );
+  setInterval(checkDigest, 5 * 60_000);
+  void checkDigest();
+
+  // New discussion topics on goton.fun/community.
+  communityService.onTopicCreated((topic) => {
+    const author = topic.author.handle
+      ? `@${topic.author.handle}`
+      : `${topic.author.address.slice(0, 6)}...${topic.author.address.slice(-4)}`;
+    bot.announceTopic({ id: topic.id, title: topic.title, author }).catch((e: Error) =>
+      logger.warn('[Telegram] topic announcement failed', {
+        error: { name: e.name, message: e.message },
+      }),
+    );
+  });
 
   subscribeLaunchEvents((event) => {
     if (event.type !== 'launch') return;
@@ -418,4 +453,12 @@ function startTelegramBot(): void {
     }
   };
   void pollCommands();
+}
+
+/** TELEGRAM_DIGEST_HOUR_ET: 0-23 (default 10, 10 am ET); "off" disables the digest. */
+function digestHour(raw: string | undefined): number | null {
+  const value = raw?.trim().toLowerCase();
+  if (value === 'off') return null;
+  const hour = Number(value || 10);
+  return Number.isInteger(hour) && hour >= 0 && hour <= 23 ? hour : 10;
 }
