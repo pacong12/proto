@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.23.0](https://github.com/pacong12/proto/compare/v0.22.0...v0.23.0) (2026-12-12)
+
+
+### Features
+
+* **api:** add a daily digest, topic alerts and /token to the Telegram bot ([#360](https://github.com/pacong12/proto/issues/360)) ([2901515](https://github.com/pacong12/proto/commit/2901515cb56aa846048f43ad9b2e32087a8ad0a5))
+
 ## [0.22.0](https://github.com/pacong12/proto/compare/v0.21.0...v0.22.0) (2026-12-11)
 
 
