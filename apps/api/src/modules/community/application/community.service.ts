@@ -48,6 +48,7 @@ export const COMMUNITY_PAGE_MAX = 100;
  */
 export class CommunityService {
   private readonly moderators: Set<string>;
+  private readonly topicListeners = new Set<(topic: CommunityTopic) => void>();
 
   constructor(
     private readonly store: CommunityStorePort,
@@ -111,7 +112,23 @@ export class CommunityService {
     );
     const cleanBody = this.checkText(body, 1, COMMUNITY_TOPIC_BODY_MAX, 'Topic');
     await this.checkCanPost(author, 'topic');
-    return this.topic(this.store.addTopic(author, cleanTitle, cleanBody, this.now()));
+    const topic = this.topic(this.store.addTopic(author, cleanTitle, cleanBody, this.now()));
+    for (const listener of this.topicListeners) {
+      try {
+        listener(topic);
+      } catch {
+        // A broken subscriber (the Telegram bot, say) must never fail the post.
+      }
+    }
+    return topic;
+  }
+
+  /** Calls `listener` with every new discussion topic; returns a function that unsubscribes. */
+  onTopicCreated(listener: (topic: CommunityTopic) => void): () => void {
+    this.topicListeners.add(listener);
+    return () => {
+      this.topicListeners.delete(listener);
+    };
   }
 
   async postReply(author: string, topicId: number, content: string): Promise<CommunityReply> {

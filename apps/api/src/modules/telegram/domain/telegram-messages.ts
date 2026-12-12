@@ -32,9 +32,9 @@ export interface LaunchSnapshot {
   creator: string;
 }
 
-export type BotCommand = 'price' | 'ca' | 'help' | 'community' | 'start';
+export type BotCommand = 'price' | 'ca' | 'help' | 'community' | 'start' | 'token';
 
-const COMMANDS: readonly BotCommand[] = ['price', 'ca', 'help', 'community', 'start'];
+const COMMANDS: readonly BotCommand[] = ['price', 'ca', 'help', 'community', 'start', 'token'];
 
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -72,6 +72,25 @@ export function parseCommand(text: string, botUsername?: string): BotCommand | n
   if (match[2] && botUsername && match[2].toLowerCase() !== botUsername.toLowerCase()) return null;
   const command = match[1] as BotCommand;
   return COMMANDS.includes(command) ? command : null;
+}
+
+/** The first word after the command (`/token 0xabc` gives `0xabc`), or null. */
+export function commandArgument(text: string): string | null {
+  const parts = text.trim().split(/\s+/);
+  return parts.length > 1 ? parts[1] : null;
+}
+
+export interface TopicSnapshot {
+  id: number;
+  title: string;
+  author: string;
+}
+
+export interface DigestSnapshot {
+  launches: number;
+  volumeUsd: number;
+  trades: number;
+  top: Array<{ symbol: string; address: string; chainName: string; volumeUsd: number }>;
 }
 
 export function buyAlert(buy: BuySnapshot, appUrl: string): string {
@@ -137,7 +156,52 @@ export function helpReply(): string {
     '<b>goton bot</b>',
     '/price: $GOTON price and market cap',
     '/ca: official $GOTON contract addresses',
+    '/token &lt;address&gt;: price and market cap of any goton token',
     '/community: goton community chat and discussions',
     '/help: this list',
   ].join('\n');
+}
+
+export function tokenReply(token: TokenSnapshot | null, appUrl: string): string {
+  if (!token) return 'Not a token launched on goton. Send /token followed by its contract address.';
+  return [
+    `<b>${escapeHtml(token.name)} (${escapeHtml(token.symbol)})</b> on ${escapeHtml(token.chainName)}`,
+    `Price: ${formatUsd(token.priceUsd)} · MC: ${formatUsd(token.marketCapUsd)} · 24h vol: ${formatUsd(token.volume24hUsd)}`,
+    `CA: <code>${token.address}</code>`,
+    `<a href="${appUrl}/token/${token.address}">Chart on goton</a>`,
+    '<i>Anyone can launch on goton. Not an endorsement; do your own research.</i>',
+  ].join('\n');
+}
+
+export function topicAnnouncement(topic: TopicSnapshot, appUrl: string): string {
+  return [
+    '<b>New discussion on goton</b>',
+    '',
+    escapeHtml(topic.title),
+    `by ${escapeHtml(topic.author)}`,
+    '',
+    `<a href="${appUrl}/community/t/${topic.id}">Join the discussion</a>`,
+  ].join('\n');
+}
+
+export function dailyDigest(digest: DigestSnapshot, appUrl: string): string {
+  const lines = [
+    '<b>goton, last 24 hours</b>',
+    '',
+    `New launches: ${digest.launches}`,
+    `Trades: ${digest.trades} · Volume: ${formatUsd(digest.volumeUsd)}`,
+  ];
+  if (digest.top.length > 0) {
+    lines.push('', '<b>Most traded</b>');
+    digest.top.forEach((t, i) =>
+      lines.push(
+        `${i + 1}. <a href="${appUrl}/token/${t.address}">${escapeHtml(t.symbol)}</a> on ${escapeHtml(t.chainName)}: ${formatUsd(t.volumeUsd)}`,
+      ),
+    );
+  }
+  lines.push(
+    '',
+    `<a href="${appUrl}/launchpad">Explore goton</a> · <a href="${appUrl}/community">Community</a>`,
+  );
+  return lines.join('\n');
 }

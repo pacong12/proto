@@ -12,6 +12,7 @@ import {
 
 const GOTON = '0x9a71AE5c0068A258d0e38E10736a69e16Eb07d86' as const;
 const CHAT = '-1001';
+const MISSING = `0x${'9'.repeat(40)}`;
 
 function trade(
   id: string,
@@ -34,7 +35,11 @@ function trade(
   };
 }
 
-function setup(initial: TradeEventEntity[] = [], minBuyUsd = 10) {
+function setup(
+  initial: TradeEventEntity[] = [],
+  minBuyUsd = 10,
+  digestHourEt: number | null = null,
+) {
   const sent: Array<{ chatId: string; html: string; threadId?: number }> = [];
   let trades = initial;
   let updates: TelegramUpdate[] = [];
@@ -59,6 +64,7 @@ function setup(initial: TradeEventEntity[] = [], minBuyUsd = 10) {
     volume24hUsd: 0,
   };
   let now = 1_000_000;
+  const claimed = new Set<string>();
   const bot = new TelegramBotService(
     {
       client,
@@ -73,7 +79,17 @@ function setup(initial: TradeEventEntity[] = [], minBuyUsd = 10) {
         { chainId: 1, name: 'NoToken', quoteSymbol: 'ETH', explorerUrl: 'https://x' },
       ],
       getTrades: async () => trades,
-      getToken: async () => info,
+      getToken: async (address) => (address.toLowerCase() === MISSING ? null : info),
+      getTradesSince: async () => trades,
+      getRecentTokens: async () => [
+        { address: GOTON, symbol: 'GOTON', chainId: 5042, createdAt: now - 3_600_000 },
+        { address: GOTON, symbol: 'OLD', chainId: 5042, createdAt: now - 3 * 86_400_000 },
+      ],
+      claimDigest: async (day) => {
+        if (claimed.has(day)) return false;
+        claimed.add(day);
+        return true;
+      },
       logger: { info: () => {}, warn: () => {} },
     },
     {
@@ -82,6 +98,7 @@ function setup(initial: TradeEventEntity[] = [], minBuyUsd = 10) {
       minBuyUsd,
       appUrl: 'https://goton.fun',
       docsUrl: 'https://docs.goton.fun',
+      digestHourEt,
     },
     () => now,
   );
@@ -91,6 +108,7 @@ function setup(initial: TradeEventEntity[] = [], minBuyUsd = 10) {
     setTrades: (t: TradeEventEntity[]) => (trades = t),
     push: (u: TelegramUpdate[]) => (updates = u),
     advance: (ms: number) => (now += ms),
+    setNow: (ms: number) => (now = ms),
   };
 }
 
@@ -168,5 +186,47 @@ describe('telegram bot', () => {
     ]);
     await t.bot.pollCommands(0);
     expect(t.sent.at(-1)?.html).toContain('$GOTON price');
+  });
+
+  it('looks up any goton token with /token, and refuses bad input', async () => {
+    const t = setup();
+    expect(await t.bot.reply(`/token ${GOTON}`)).toContain('MC: $2.5K');
+    expect(await t.bot.reply(`/token ${MISSING}`)).toContain('Not a token launched on goton');
+    expect(await t.bot.reply('/token hello')).toContain('Not a token launched on goton');
+    expect(await t.bot.reply('/token')).toContain('Not a token launched on goton');
+  });
+
+  it('announces new discussion topics with an escaped title', async () => {
+    const t = setup();
+    await t.bot.announceTopic({ id: 3, title: 'Fees <b>question</b>', author: '@alice' });
+    expect(t.sent[0].html).toContain('New discussion on goton');
+    expect(t.sent[0].html).toContain('Fees &lt;b&gt;question&lt;/b&gt;');
+    expect(t.sent[0].html).toContain('https://goton.fun/community/t/3');
+  });
+
+  it('posts the daily digest once, at the configured Eastern hour', async () => {
+    const t = setup(
+      [trade('a', true, '1000000', 0.0001), trade('b', false, '500000', 0.0001)],
+      10,
+      10,
+    );
+    // 2026-12-12 14:30 UTC is 09:30 in New York (EST): too early.
+    t.setNow(Date.UTC(2026, 11, 12, 14, 30));
+    expect(await t.bot.maybeSendDigest()).toBe(false);
+    // 15:10 UTC is 10:10 EST: post, then never again that day.
+    t.setNow(Date.UTC(2026, 11, 12, 15, 10));
+    expect(await t.bot.maybeSendDigest()).toBe(true);
+    t.setNow(Date.UTC(2026, 11, 12, 15, 40));
+    expect(await t.bot.maybeSendDigest()).toBe(false);
+    const html = t.sent[0].html;
+    expect(html).toContain('New launches: 1');
+    expect(html).toContain('Trades: 2 · Volume: $150.00');
+    expect(html).toContain('1. <a href="https://goton.fun/token/0x9a71');
+  });
+
+  it('never posts the digest when it is turned off', async () => {
+    const t = setup([], 10, null);
+    t.setNow(Date.UTC(2026, 11, 12, 15, 10));
+    expect(await t.bot.maybeSendDigest()).toBe(false);
   });
 });

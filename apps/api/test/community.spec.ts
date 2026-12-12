@@ -168,6 +168,21 @@ describe('community service', () => {
   });
 });
 
+describe('community topic listeners', () => {
+  it('notifies subscribers of new topics and survives a broken one', async () => {
+    const { community } = service();
+    const seen: string[] = [];
+    community.onTopicCreated(() => {
+      throw new Error('broken subscriber');
+    });
+    const stop = community.onTopicCreated((t) => seen.push(t.title));
+    await community.postTopic(wallet(30), 'Listener check', 'Body');
+    stop();
+    await community.postTopic(wallet(31), 'After unsubscribe', 'Body');
+    expect(seen).toEqual(['Listener check']);
+  });
+});
+
 describe('community routes', () => {
   it('lets anyone read and requires a session to post', async () => {
     const read = await call('GET', '/api/community/messages');

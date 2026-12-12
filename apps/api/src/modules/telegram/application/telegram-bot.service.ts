@@ -2,12 +2,17 @@ import type { TradeEventEntity } from '@goton/shared-types';
 import {
   buyAlert,
   caReply,
+  commandArgument,
   communityReply,
+  dailyDigest,
   helpReply,
   launchAnnouncement,
   parseCommand,
   priceReply,
+  tokenReply,
+  topicAnnouncement,
   type TokenSnapshot,
+  type TopicSnapshot,
 } from '../domain/telegram-messages';
 
 /** Sends and receives Telegram Bot API messages. */
@@ -52,6 +57,19 @@ export interface TelegramBotDeps {
   networks: BotNetwork[];
   getTrades(address: `0x${string}`, limit: number): Promise<TradeEventEntity[]>;
   getToken(address: `0x${string}`): Promise<BotTokenInfo | null>;
+  /** Every trade since `sinceMs`, for the daily digest. */
+  getTradesSince(sinceMs: number): Promise<TradeEventEntity[]>;
+  /** The newest launched tokens, newest first. */
+  getRecentTokens(
+    limit: number,
+  ): Promise<
+    Array<{ address: `0x${string}`; symbol: string; chainId?: number; createdAt: number }>
+  >;
+  /**
+   * Claims the right to send the digest for `key` (one day); true for the first caller only, so a
+   * restart or a second instance never posts it twice.
+   */
+  claimDigest(key: string): Promise<boolean>;
   logger: { info(msg: string, ctx?: object): void; warn(msg: string, ctx?: object): void };
 }
 
@@ -65,6 +83,8 @@ export interface TelegramBotConfig {
   minBuyUsd: number;
   appUrl: string;
   docsUrl: string;
+  /** Hour (0-23, US Eastern time) the daily digest is posted; null turns it off. */
+  digestHourEt: number | null;
 }
 
 /** Replies to commands in the group at most this often (anti-spam). */
@@ -210,10 +230,92 @@ export class TelegramBotService {
         );
       case 'community':
         return communityReply(this.config.appUrl);
+      case 'token': {
+        const address = commandArgument(text);
+        if (!address || !/^0x[a-fA-F0-9]{40}$/.test(address))
+          return tokenReply(null, this.config.appUrl);
+        const info = await this.deps.getToken(address as `0x${string}`);
+        if (!info) return tokenReply(null, this.config.appUrl);
+        return tokenReply(
+          {
+            address,
+            name: info.name,
+            symbol: info.symbol,
+            chainName: this.network(info.chainId)?.name ?? 'goton',
+            priceUsd: info.priceUsd,
+            marketCapUsd: info.marketCapUsd,
+            volume24hUsd: info.volume24hUsd,
+          },
+          this.config.appUrl,
+        );
+      }
       case 'help':
       case 'start':
         return helpReply();
     }
+  }
+
+  /** Announces a new discussion topic on goton.fun/community in the group. */
+  async announceTopic(topic: TopicSnapshot): Promise<void> {
+    await this.send(topicAnnouncement(topic, this.config.appUrl));
+  }
+
+  /**
+   * Posts the daily digest once, at the configured US Eastern hour. Called every few minutes;
+   * returns true when it posted.
+   */
+  async maybeSendDigest(): Promise<boolean> {
+    if (this.config.digestHourEt === null) return false;
+    const now = this.now();
+    const parts = Object.fromEntries(
+      new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        hour: '2-digit',
+        hourCycle: 'h23',
+      })
+        .formatToParts(new Date(now))
+        .map((p) => [p.type, p.value]),
+    );
+    if (Number(parts.hour) !== this.config.digestHourEt) return false;
+    if (!(await this.deps.claimDigest(`${parts.year}-${parts.month}-${parts.day}`))) return false;
+
+    const since = now - 24 * 60 * 60 * 1000;
+    const [trades, recent] = await Promise.all([
+      this.deps.getTradesSince(since),
+      this.deps.getRecentTokens(500),
+    ]);
+    const launches = recent.filter((t) => t.createdAt >= since);
+    const byToken = new Map<string, number>();
+    let volumeUsd = 0;
+    for (const t of trades) {
+      const usd = Number(t.tokenAmount) * t.priceUsd;
+      if (!Number.isFinite(usd)) continue;
+      volumeUsd += usd;
+      const key = t.tokenAddress.toLowerCase();
+      byToken.set(key, (byToken.get(key) ?? 0) + usd);
+    }
+    const topAddresses = [...byToken.entries()].sort((a, b) => b[1] - a[1]).slice(0, 3);
+    const top = [];
+    for (const [address, usd] of topAddresses) {
+      const info = await this.deps.getToken(address as `0x${string}`);
+      if (!info) continue;
+      top.push({
+        symbol: info.symbol,
+        address,
+        chainName: this.network(info.chainId)?.name ?? 'goton',
+        volumeUsd: usd,
+      });
+    }
+    await this.send(
+      dailyDigest(
+        { launches: launches.length, volumeUsd, trades: trades.length, top },
+        this.config.appUrl,
+      ),
+    );
+    return true;
   }
 
   /**
