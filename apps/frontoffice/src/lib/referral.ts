@@ -1,5 +1,6 @@
 import { isAddress } from '@goton/shared-types';
 import { apiFetch } from './api-client';
+import { hasStoredSession } from './session-store';
 import { userIdentity } from '@/composables/useProfiles';
 
 const KEY = 'proto:referrer';
@@ -80,18 +81,23 @@ function clearStoredReferrer(): void {
 }
 
 /**
- * Attributes the connected wallet to the stored referrer, once. Clears the stored referrer after
- * so it is never posted again. A no-op when there is no referrer, or it is the wallet itself.
+ * Attributes the wallet to the stored referrer, once. The API only takes an attribution from the
+ * referee's own session (GT-09), so without one the referrer stays stored and this runs again when
+ * the wallet signs in (onSessionOpened); it never prompts for a signature itself. Clears the
+ * stored referrer after posting. A no-op when there is no referrer, or it is the wallet itself.
  */
 export async function attributeReferral(referee: string): Promise<void> {
   const rawReferrer = storedReferrer();
-  if (!rawReferrer || !isAddress(referee)) return;
+  if (!rawReferrer || !isAddress(referee) || !hasStoredSession(referee)) return;
   try {
     const referrer = await resolveReferrerAddress(rawReferrer);
     if (referrer && referrer !== referee.toLowerCase()) {
       await apiFetch('/api/referrals', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await (await import('./session')).getSessionHeaders(referee)),
+        },
         body: JSON.stringify({ referee, referrer }),
       });
     }

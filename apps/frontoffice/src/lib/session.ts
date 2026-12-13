@@ -1,45 +1,16 @@
-import { buildEraseDataSignMessage, buildSessionSignMessage } from '@goton/shared-types';
+import { buildEraseDataSignMessage, SESSION_SIGN_IN_STATEMENT } from '@goton/shared-types';
 import { apiFetch } from './api-client';
 import { getWalletClient } from './viem-client';
+import { readStoredSession, storeSession, type StoredSession } from './session-store';
 
-interface StoredSession {
-  token: string;
-  expiresAt: number;
-}
-
-const KEY_PREFIX = 'proto:session:';
-/** Refresh a little before expiry so an action never races the deadline. */
-const EXPIRY_MARGIN_MS = 5 * 60 * 1000;
-
-function readStored(address: string): StoredSession | null {
-  try {
-    const raw = localStorage.getItem(KEY_PREFIX + address.toLowerCase());
-    const parsed = raw ? (JSON.parse(raw) as StoredSession) : null;
-    return parsed && parsed.expiresAt - EXPIRY_MARGIN_MS > Date.now() ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-function store(address: string, session: StoredSession): void {
-  try {
-    localStorage.setItem(KEY_PREFIX + address.toLowerCase(), JSON.stringify(session));
-  } catch {
-    // Storage unavailable: the session simply is not reused.
-  }
-}
-
-/** Whether a still-valid session for `address` is stored (no wallet prompt needed). */
-export function hasStoredSession(address: string): boolean {
-  return readStored(address) !== null;
-}
+export { hasStoredSession, onSessionOpened } from './session-store';
 
 /**
  * Authorization header for social actions (likes, reposts, sentiment) as `address`.
- * Signs one sign-in message per 24h and reuses the resulting session token (API-09).
+ * Signs one EIP-4361 sign-in message per 24h and reuses the resulting session token (API-09).
  */
 export async function getSessionHeaders(address: string): Promise<Record<string, string>> {
-  let session = readStored(address);
+  let session = readStoredSession(address);
   if (!session) {
     const walletClient = await getWalletClient();
     if (!walletClient) throw new Error('Connect your wallet to continue');
@@ -47,17 +18,29 @@ export async function getSessionHeaders(address: string): Promise<Record<string,
     if (!account || account.toLowerCase() !== address.toLowerCase()) {
       throw new Error('Connected wallet does not match this account');
     }
-    const issuedAt = Date.now();
-    const signature = await walletClient.signMessage({
-      account,
-      message: buildSessionSignMessage({ address: account, issuedAt }),
+    // EIP-4361 (GT-03): bound to this site and to a single-use nonce from the API.
+    const { data: nonceData } = await apiFetch<{ success: boolean; data: { nonce: string } }>(
+      '/api/auth/nonce',
+    );
+    // Loaded on demand: viem/siwe would otherwise ship in the entry chunk (JS budget guard).
+    const { createSiweMessage } = await import('viem/siwe');
+    const message = createSiweMessage({
+      domain: window.location.host,
+      uri: window.location.origin,
+      address: account,
+      chainId: await walletClient.getChainId(),
+      nonce: nonceData.nonce,
+      issuedAt: new Date(),
+      statement: SESSION_SIGN_IN_STATEMENT,
+      version: '1',
     });
+    const signature = await walletClient.signMessage({ account, message });
     const res = await apiFetch<{ success: boolean; data: StoredSession }>('/api/auth/session', {
       method: 'POST',
-      body: JSON.stringify({ address: account, issuedAt, signature }),
+      body: JSON.stringify({ message, signature }),
     });
     session = res.data;
-    store(address, session);
+    storeSession(address, session);
   }
   return { Authorization: `Bearer ${session.token}` };
 }

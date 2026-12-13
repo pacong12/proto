@@ -31,10 +31,31 @@ const {
 } = await import('../src/lib/referral');
 
 describe('referral', () => {
+  /** A stored session for WALLET, so attribution posts without a signature prompt. */
+  const signIn = () =>
+    localStorage.setItem(
+      `proto:session:${WALLET.toLowerCase()}`,
+      JSON.stringify({ token: 'session-token', expiresAt: Date.now() + 60 * 60 * 1000 }),
+    );
+
   beforeEach(() => {
     localStorage.clear();
     api.posts = [];
     api.resolveTo = null;
+    signIn();
+  });
+
+  it('waits for a session before attributing, and keeps the referrer until then (GT-09)', async () => {
+    localStorage.clear();
+    captureReferral(`?ref=${REFERRER}`);
+    await attributeReferral(WALLET);
+    expect(api.posts).toEqual([]);
+    expect(storedReferrer()).toBe(REFERRER.toLowerCase());
+
+    signIn();
+    await attributeReferral(WALLET);
+    expect(api.posts).toEqual([{ referee: WALLET, referrer: REFERRER.toLowerCase() }]);
+    expect(storedReferrer()).toBeNull();
   });
 
   it('captures a valid ?ref address first-touch and ignores malformed refs', () => {

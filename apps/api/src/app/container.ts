@@ -22,7 +22,7 @@ import {
   InMemoryCacheAdapter,
   FallbackCacheAdapter,
 } from '../modules/observability';
-import { RateLimiter } from '../core';
+import { RateLimiter, SiweNonceStore } from '../core';
 import {
   GetTradesUseCase,
   GetRecentTradesUseCase,
@@ -45,6 +45,8 @@ const redisCache = new RedisCacheAdapter(redisUrl, logger);
 export const memoryCache = new InMemoryCacheAdapter();
 // Unified cache: Redis when available, transparent in-memory when not.
 export const cache = new FallbackCacheAdapter(redisCache, new InMemoryCacheAdapter());
+/** Single-use nonces for wallet sign-in messages (GT-03). */
+export const siweNonces = new SiweNonceStore(cache);
 
 export const repository = new SqliteTokenRepository();
 export const chainIndexer = new ViemChainIndexerAdapter();
