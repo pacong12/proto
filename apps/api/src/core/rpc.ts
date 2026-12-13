@@ -37,3 +37,28 @@ export function isRateLimited(e: unknown): boolean {
   }
   return false;
 }
+
+/**
+ * A failure that says nothing about the request itself: rate limits, timeouts, dropped
+ * connections and server errors (HTTP 5xx, or no HTTP answer at all). Retrying later can succeed,
+ * so callers must not treat it as proof that the request is bad. A JSON-RPC error answer, a 4xx
+ * other than 429 or a decoding error is not transient.
+ */
+export function isTransientRpcError(e: unknown): boolean {
+  if (isRateLimited(e)) return true;
+  type Err = { cause?: unknown; status?: number; name?: string; message?: string };
+  const seen = new Set<unknown>();
+  for (let c = e as Err | undefined; c && !seen.has(c); c = c.cause as Err | undefined) {
+    seen.add(c);
+    if (c.name === 'TimeoutError' || c.name === 'AbortError') return true;
+    if (c.name === 'HttpRequestError' && (c.status === undefined || c.status >= 500)) return true;
+    if (
+      /fetch failed|ECONNRESET|ECONNREFUSED|ETIMEDOUT|EAI_AGAIN|socket hang up|took too long/i.test(
+        c.message ?? '',
+      )
+    ) {
+      return true;
+    }
+  }
+  return false;
+}
