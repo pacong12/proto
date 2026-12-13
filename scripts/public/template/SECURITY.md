@@ -3,8 +3,8 @@
 ## Reporting a vulnerability
 
 Please report vulnerabilities privately through
-[GitHub Private Vulnerability Reporting](https://github.com/Goton-Labs/launchpad/security/advisories/new).
-Do not open a public issue. The same contact is published at
+[GitHub Private Vulnerability Reporting](https://github.com/Goton-Labs/launchpad/security/advisories/new),
+or by email to team@goton.fun. Do not open a public issue. The same contact is published at
 `https://goton.fun/.well-known/security.txt` (RFC 9116).
 
 Include:
@@ -34,6 +34,22 @@ Out of scope:
 - Third-party RPC endpoints, wallets and block explorers.
 - Attacks that need a compromised device or leaked private keys.
 - Known issues in third-party libraries that already have a published advisory.
+
+## Rewards
+
+We pay rewards for valid, previously unknown findings. There is no fixed table yet: each award is
+set case by case, according to severity and the value at risk, and paid in USDC. To be eligible:
+
+- you are the first to report the issue, privately, through the channel above;
+- you did not drain or move live user funds, degrade the service, or touch other users' accounts.
+  Prove impact on a fork or a local deployment;
+- you keep the details confidential until the fix is deployed and we agree on disclosure;
+- the issue is not already known. This includes the known issues in
+  the published audit reports and their known-issues sections;
+- you are not a goton team member or contractor, and paying you is not barred by sanctions law.
+
+Findings that need a leaked private key, or a Safe signer acting against the protocol, are
+admin-trust issues. They are welcome, but they are rated lower than permissionless attacks.
 
 ## Safe harbor
 

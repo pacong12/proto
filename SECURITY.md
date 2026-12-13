@@ -10,8 +10,8 @@ Only the latest active release branch is eligible for active security patches an
 
 | Version | Supported |
 | ------- | --------- |
-| 0.23.x  | Yes       |
-| < 0.23  | No        |
+| 0.24.x  | Yes       |
+| < 0.24  | No        |
 
 ## In-Scope Components
 
@@ -47,7 +47,8 @@ Only the latest active release branch is eligible for active security patches an
 
 If you discover a security vulnerability in the Goton protocol, please report it privately:
 
-1. **GitHub Advisory**: Open a confidential report via [GitHub Private Vulnerability Reporting](https://github.com/pacong12/proto/security/advisories/new).
+1. **GitHub Advisory**: Open a confidential report via [GitHub Private Vulnerability Reporting](https://github.com/Goton-Labs/launchpad/security/advisories/new)
+   on the public repository, or by email to team@goton.fun.
    The same contact is published at `https://goton.fun/.well-known/security.txt` (RFC 9116).
 2. **Details Required**:
    - Descriptive title and affected component.
@@ -59,6 +60,22 @@ If you discover a security vulnerability in the Goton protocol, please report it
 - **Initial Acknowledgement**: Within 24 hours of receipt.
 - **Triage & Severity Assessment**: Within 72 hours.
 - **Patch Development & Deployment**: Prioritized based on CVSS severity rating.
+
+## Rewards
+
+We pay rewards for valid, previously unknown findings. There is no fixed table yet: each award is
+set case by case, according to severity and the value at risk, and paid in USDC. To be eligible:
+
+- you are the first to report the issue, privately, through the channel above;
+- you did not drain or move live user funds, degrade the service, or touch other users' accounts.
+  Prove impact on a fork or a local deployment;
+- you keep the details confidential until the fix is deployed and we agree on disclosure;
+- the issue is not already known. This includes the known issues in
+  `docs/audit/EXTERNAL-AUDIT-SCOPE.md` and the findings in the published audit reports;
+- you are not a goton team member or contractor, and paying you is not barred by sanctions law.
+
+Findings that need a leaked private key, or a Safe signer acting against the protocol, are
+admin-trust issues. They are welcome, but they are rated lower than permissionless attacks.
 
 ## Responsible Disclosure & Safe Harbor
 
