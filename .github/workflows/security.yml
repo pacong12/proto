@@ -32,6 +32,28 @@ jobs:
           # the job whenever the account's artifact storage quota was full.
           GITLEAKS_ENABLE_UPLOAD_ARTIFACT: false
 
+  dependency-audit:
+    name: Dependency Vulnerability Audit
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      # Fails on any high or critical advisory in bun.lock (GT-07). Moderate ones are dev tooling
+      # (glob, minimatch) and are left to Dependabot. Each ignore names why it is safe for now:
+      # - GHSA-mrhx-c7xc-m3w5 (zod < 4.6.6, memory exhaustion on oversized collections): no zod
+      #   fix exists for 3.x, and appkit-wallet (zod 3.22.4) and cdp-sdk (^3.25.76) block 4.x. The
+      #   API never loads zod (viem, ox and abitype do not import it); the frontoffice loads it only
+      #   in appkit-wallet, to validate messages from Reown's own wallet iframe. Drop the ignore
+      #   once those packages move to zod 4.
+      - name: Audit dependencies
+        run: bun audit --audit-level=high --ignore=GHSA-mrhx-c7xc-m3w5
+
   slither:
     name: Slither Smart Contract Static Analysis
     runs-on: ubuntu-latest
