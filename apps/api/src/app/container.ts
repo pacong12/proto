@@ -13,7 +13,12 @@ import {
 import { SqliteTokenRepository } from './storage/sqlite-token.repository';
 import { TradeSyncService, EventPollerService } from '../modules/indexer';
 import { SecurityGateService, SecurityController } from '../modules/security';
-import { createIpfsService, IpfsController } from '../modules/ipfs';
+import {
+  createIpfsService,
+  IpfsController,
+  UploadGuard,
+  uploadDiskFreeBytes,
+} from '../modules/ipfs';
 import {
   logger,
   HttpRequestTracker,
@@ -111,6 +116,8 @@ export const externalSwapService = new ExternalSwapService(
 
 export const ipfsService = createIpfsService();
 export const ipfsController = new IpfsController(ipfsService);
+/** Signed-in, per-day bounded uploads that never eat the database's disk reserve (GT-02). */
+export const uploadGuard = new UploadGuard(cache, uploadDiskFreeBytes);
 
 export const chainRegistry = new ChainRegistry(priceFeed);
 

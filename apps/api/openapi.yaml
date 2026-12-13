@@ -283,12 +283,20 @@ paths:
   /api/ipfs/upload:
     post:
       summary: IPFS Metadata and Logo Upload
-      description: Uploads token logos and metadata to IPFS with rate-limiting.
+      description: >-
+        Uploads token logos and images to IPFS. Requires a wallet session token from
+        POST /api/auth/session (Authorization: Bearer). Limited per wallet and in total per day.
       responses:
         '200':
           description: IPFS CID and gateway URL.
         '400':
           description: Bad request.
+        '401':
+          description: No valid wallet session.
+        '429':
+          description: The wallet's daily upload quota is used up.
+        '503':
+          description: Uploads are paused (global daily quota used up or disk space low).
 
   /dex/latest-block:
     get:

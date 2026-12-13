@@ -475,7 +475,7 @@ import { planRecipients, type FeeRecipientRow } from '@/lib/team-fees';
 import { createTeamSplitter, teamFactoryAddress } from '@/composables/useTeamFees';
 import { useLaunchpad } from '../composables/useLaunchpad';
 import { useWallet } from '../composables/useWallet';
-import { uploadFile } from '@/lib/api-client';
+import { uploadAsWallet } from '@/lib/session';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -860,11 +860,11 @@ async function handleLaunch() {
   if (pendingImageFile.value && !form.value.logo) {
     try {
       isUploadingIpfs.value = true;
-      const data = await uploadFile<{
+      const data = await uploadAsWallet<{
         success: boolean;
         data?: { cid?: string; uri?: string; url?: string };
         error?: { message?: string };
-      }>('/api/ipfs/upload', pendingImageFile.value);
+      }>(account.value, pendingImageFile.value);
       const logoUri =
         (data.data?.cid ? `ipfs://${data.data.cid}` : '') || data.data?.uri || data.data?.url || '';
       if (data.success && logoUri) {

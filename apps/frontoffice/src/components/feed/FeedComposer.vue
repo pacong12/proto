@@ -227,7 +227,7 @@ import { Loader2, Image as ImageIcon, X, Link2 } from 'lucide-vue-next';
 import { useWallet } from '@/composables/useWallet';
 import { useTokenStore } from '@/composables/useTokenStore';
 import { useFeed } from '@/composables/useFeed';
-import { uploadFile } from '@/lib/api-client';
+import { uploadAsWallet } from '@/lib/session';
 import { compressAndConvertToWebp } from '@/lib/image-optimizer';
 import { Button } from '@/components/ui/button';
 import { Card } from '@/components/ui/card';
@@ -477,10 +477,10 @@ async function submitCallout(): Promise<void> {
     if (pendingMediaFile.value) {
       isUploadingMedia.value = true;
       try {
-        const data = await uploadFile<{
+        const data = await uploadAsWallet<{
           success: boolean;
           data?: { cid?: string; uri?: string; url?: string };
-        }>('/api/ipfs/upload', pendingMediaFile.value);
+        }>(account.value, pendingMediaFile.value);
         const ipfsUri = data.data?.cid
           ? `ipfs://${data.data.cid}`
           : data.data?.uri || data.data?.url || '';

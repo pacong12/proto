@@ -1,5 +1,5 @@
 import { buildEraseDataSignMessage, SESSION_SIGN_IN_STATEMENT } from '@goton/shared-types';
-import { apiFetch } from './api-client';
+import { apiFetch, uploadFile } from './api-client';
 import { getWalletClient } from './viem-client';
 import { readStoredSession, storeSession, type StoredSession } from './session-store';
 
@@ -43,6 +43,18 @@ export async function getSessionHeaders(address: string): Promise<Record<string,
     storeSession(address, session);
   }
   return { Authorization: `Bearer ${session.token}` };
+}
+
+/**
+ * Uploads a file to IPFS as `address`. The API only takes uploads from signed-in wallets (GT-02),
+ * so this signs in first when no session is stored.
+ */
+export async function uploadAsWallet<T>(
+  address: string | null | undefined,
+  file: File,
+): Promise<T> {
+  if (!address) throw new Error('Connect your wallet to upload');
+  return uploadFile<T>('/api/ipfs/upload', file, 'file', await getSessionHeaders(address));
 }
 
 /**

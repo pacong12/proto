@@ -1,12 +1,19 @@
 import type { Router } from '../../../core/http/router';
 import type { AppContainer } from '../../../app/container';
+import { sessionAddressFromRequest } from '../../../core/auth/session';
 
 /** HTTP routes of the ipfs module, registered in the order they are matched. */
 export function registerIpfsRoutes(router: Router, deps: AppContainer): void {
-  const { ipfsService, ipfsController } = deps;
-  // POST /api/ipfs/upload
+  const { ipfsService, ipfsController, uploadGuard } = deps;
+  // POST /api/ipfs/upload: signed-in wallets only, within daily quotas (GT-02)
   router.on('POST', '/api/ipfs/upload', async ({ req, replyJson, replyError }) => {
     try {
+      const wallet = sessionAddressFromRequest(req);
+      if (!wallet) {
+        return replyError('SESSION_REQUIRED', 'Sign in with your wallet to upload', 401);
+      }
+      const rejection = await uploadGuard.admit(wallet);
+      if (rejection) return replyError(rejection.code, rejection.message, rejection.status);
       const res = await ipfsController.handleUpload(req);
       const status = res.success ? 200 : 400;
       return replyJson(res, status);
