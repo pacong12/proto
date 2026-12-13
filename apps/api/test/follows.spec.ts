@@ -26,6 +26,15 @@ describe.each([
     expect((await repo.getFollowStats!(B, A)).isFollowing).toBe(false);
   });
 
+  it('sets an explicit follow or unfollow idempotently, so a repeat never flips it back', async () => {
+    const repo = make();
+    expect(await repo.toggleFollow!(A, B, true)).toEqual({ following: true, followers: 1 });
+    expect(await repo.toggleFollow!(A, B, true)).toEqual({ following: true, followers: 1 });
+    expect(await repo.toggleFollow!(A, B, false)).toEqual({ following: false, followers: 0 });
+    expect(await repo.toggleFollow!(A, B, false)).toEqual({ following: false, followers: 0 });
+    expect((await repo.getFollowStats!(B, A)).isFollowing).toBe(false);
+  });
+
   it('lists followers and following', async () => {
     const repo = make();
     await repo.toggleFollow!(A, B);
