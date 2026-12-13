@@ -117,6 +117,7 @@ services:
       - TELEGRAM_LAUNCHES_THREAD_ID=${TELEGRAM_LAUNCHES_THREAD_ID:-}
       - TELEGRAM_BUY_MIN_USD=${TELEGRAM_BUY_MIN_USD:-}
       - TELEGRAM_DIGEST_HOUR_ET=${TELEGRAM_DIGEST_HOUR_ET:-}
+      - TELEGRAM_MINI_APP=${TELEGRAM_MINI_APP:-}
     secrets:
       - keeper_private_key
       - telegram_bot_token

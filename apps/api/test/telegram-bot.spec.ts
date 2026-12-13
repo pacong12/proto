@@ -40,13 +40,23 @@ function setup(
   initial: TradeEventEntity[] = [],
   minBuyUsd = 10,
   digestHourEt: number | null = null,
+  miniAppUrl?: string,
 ) {
-  const sent: Array<{ chatId: string; html: string; threadId?: number }> = [];
+  const sent: Array<{
+    chatId: string;
+    html: string;
+    threadId?: number;
+    webApp?: { text: string; url: string };
+  }> = [];
+  const menuButtons: Array<{ text: string; url: string }> = [];
   let trades = initial;
   let updates: TelegramUpdate[] = [];
   const client: TelegramClientPort = {
-    sendMessage: async (chatId, html, threadId) => {
-      sent.push({ chatId, html, threadId });
+    sendMessage: async (chatId, html, threadId, webApp) => {
+      sent.push({ chatId, html, threadId, webApp });
+    },
+    setMenuButton: async (button) => {
+      menuButtons.push(button);
     },
     getUpdates: async () => {
       const out = updates;
@@ -100,12 +110,14 @@ function setup(
       appUrl: 'https://goton.fun',
       docsUrl: 'https://docs.goton.fun',
       digestHourEt,
+      miniAppUrl,
     },
     () => now,
   );
   return {
     bot,
     sent,
+    menuButtons,
     setTrades: (t: TradeEventEntity[]) => (trades = t),
     push: (u: TelegramUpdate[]) => (updates = u),
     advance: (ms: number) => (now += ms),
@@ -201,6 +213,32 @@ describe('telegram bot', () => {
     ]);
     await t.bot.pollCommands(0);
     expect(t.sent.at(-1)?.html).toContain('$GOTON price');
+  });
+
+  it('opens the mini app from the menu button and from /start in private chats only', async () => {
+    const t = setup([], 10, null, 'https://goton.fun/tg');
+    expect(await t.bot.setupMiniApp()).toBe(true);
+    expect(t.menuButtons).toEqual([{ text: 'Open goton', url: 'https://goton.fun/tg' }]);
+    t.push([
+      { update_id: 1, message: { chat: { id: 42, type: 'private' }, text: '/start' } },
+      { update_id: 2, message: { chat: { id: 42, type: 'private' }, text: '/price' } },
+      { update_id: 3, message: { chat: { id: -1001, type: 'supergroup' }, text: '/help' } },
+    ]);
+    await t.bot.pollCommands(0);
+    expect(t.sent.map((s) => s.webApp?.url)).toEqual([
+      'https://goton.fun/tg',
+      undefined,
+      undefined,
+    ]);
+  });
+
+  it('leaves the mini app out when it is not configured or not HTTPS', async () => {
+    expect(await setup().bot.setupMiniApp()).toBe(false);
+    const t = setup([], 10, null, 'http://localhost:5173/tg');
+    expect(await t.bot.setupMiniApp()).toBe(false);
+    t.push([{ update_id: 1, message: { chat: { id: 42, type: 'private' }, text: '/start' } }]);
+    await t.bot.pollCommands(0);
+    expect(t.sent[0].webApp).toBeUndefined();
   });
 
   it('looks up any goton token with /token, and refuses bad input', async () => {

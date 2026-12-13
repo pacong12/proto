@@ -411,9 +411,18 @@ function startTelegramBot(): void {
       digestHourEt: digestHour(process.env.TELEGRAM_DIGEST_HOUR_ET),
       appUrl: siteUrls.appUrl,
       docsUrl: siteUrls.docsUrl,
+      miniAppUrl:
+        process.env.TELEGRAM_MINI_APP?.trim() === 'off'
+          ? undefined
+          : `${siteUrls.appUrl.replace(/\/$/, '')}/tg`,
     },
   );
   logger.info('[Telegram] bot enabled');
+  bot.setupMiniApp().catch((e: Error) =>
+    logger.warn('[Telegram] mini app menu button failed', {
+      error: { name: e.name, message: e.message },
+    }),
+  );
 
   const buysEveryMs = 15_000;
   const checkBuys = async () => {

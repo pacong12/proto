@@ -1,4 +1,8 @@
-import type { TelegramClientPort, TelegramUpdate } from '../application/telegram-bot.service';
+import type {
+  MiniAppButton,
+  TelegramClientPort,
+  TelegramUpdate,
+} from '../application/telegram-bot.service';
 
 const API = 'https://api.telegram.org';
 
@@ -41,13 +45,31 @@ export class TelegramApiClient implements TelegramClientPort {
     return json.result as T;
   }
 
-  async sendMessage(chatId: string, html: string, threadId?: number): Promise<void> {
+  async sendMessage(
+    chatId: string,
+    html: string,
+    threadId?: number,
+    webApp?: MiniAppButton,
+  ): Promise<void> {
     await this.call('sendMessage', {
       chat_id: chatId,
       text: html,
       parse_mode: 'HTML',
       link_preview_options: { is_disabled: true },
       ...(threadId ? { message_thread_id: threadId } : {}),
+      ...(webApp
+        ? {
+            reply_markup: {
+              inline_keyboard: [[{ text: webApp.text, web_app: { url: webApp.url } }]],
+            },
+          }
+        : {}),
+    });
+  }
+
+  async setMenuButton(button: MiniAppButton): Promise<void> {
+    await this.call('setChatMenuButton', {
+      menu_button: { type: 'web_app', text: button.text, web_app: { url: button.url } },
     });
   }
 
