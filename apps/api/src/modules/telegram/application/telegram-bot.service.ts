@@ -40,6 +40,7 @@ export interface BotNetwork {
   quoteSymbol: string;
   explorerUrl: string;
   officialToken?: `0x${string}`;
+  officialTokenRole?: 'main' | 'community';
 }
 
 export interface BotTokenInfo {
@@ -225,7 +226,11 @@ export class TelegramBotService {
       }
       case 'ca':
         return caReply(
-          this.officialTokens().map((n) => ({ chainName: n.name, address: n.officialToken })),
+          this.officialTokens().map((n) => ({
+            chainName: n.name,
+            address: n.officialToken,
+            main: n.officialTokenRole === 'main',
+          })),
           this.config.docsUrl,
         );
       case 'community':

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { TradeEventEntity } from '@goton/shared-types';
 import {
   TelegramBotService,
+  caReply,
   escapeHtml,
   formatUsd,
   parseCommand,
@@ -123,6 +124,20 @@ describe('telegram messages', () => {
     expect(formatUsd(12.345)).toBe('$12.35');
     expect(formatUsd(0.0000025)).toBe('$0.00000250');
     expect(formatUsd(0)).toBe('$0');
+  });
+
+  it('lists the main $GOTON before the community tokens in /ca', () => {
+    const html = caReply(
+      [
+        { chainName: 'Arc', address: '0xaaa', main: false },
+        { chainName: 'Robinhood Chain', address: '0xbbb', main: true },
+      ],
+      'https://docs.goton.fun',
+    );
+    expect(html.indexOf('Main $GOTON')).toBeLessThan(html.indexOf('Robinhood Chain'));
+    expect(html.indexOf('Robinhood Chain')).toBeLessThan(html.indexOf('community tokens'));
+    expect(html.indexOf('community tokens')).toBeLessThan(html.indexOf('Arc'));
+    expect(html).toContain('2% trade tax');
   });
 
   it('parses commands, ignoring those addressed to other bots', () => {

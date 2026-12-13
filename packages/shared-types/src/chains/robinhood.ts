@@ -125,6 +125,7 @@ export const ROBINHOOD_NETWORK: NetworkConfig = {
       '0x204FAca1764B154221e35c0d20aBb3c525710498',
     ) as `0x${string}`,
     officialToken: '0xa8b876c36178e98f3142dde60c40c64fb0f8fbc9',
+    officialTokenRole: 'main',
   },
   launchConfigV2: {
     supply: 1_000_000_000n * 10n ** 18n,
