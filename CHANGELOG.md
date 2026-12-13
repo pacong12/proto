@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.25.1](https://github.com/pacong12/proto/compare/v0.25.0...v0.25.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **api:** never skip an indexer range on rate limits or timeouts ([#391](https://github.com/pacong12/proto/issues/391)) ([a60f7e4](https://github.com/pacong12/proto/commit/a60f7e443eab7aba6673c83246b8ad3fdf597b67))
+
 ## [0.25.0](https://github.com/pacong12/proto/compare/v0.24.0...v0.25.0) (2026-12-13)
 
 
