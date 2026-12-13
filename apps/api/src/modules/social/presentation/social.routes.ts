@@ -76,7 +76,10 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
 
       if (action === 'follow' && req.method === 'POST') {
         try {
-          const body = await parseJsonBody<{ userAddress?: string }>(req, 2048);
+          // `follow` states the intent (true follows, false unfollows), so a client whose view
+          // is stale or that sends twice cannot flip the follow back. Without it: toggle (old clients).
+          const body = await parseJsonBody<{ userAddress?: string; follow?: unknown }>(req, 2048);
+          const want = typeof body.follow === 'boolean' ? body.follow : undefined;
           const userAddress = String(body.userAddress || '').trim();
           if (!isAddress(userAddress)) {
             return replyError('INVALID_ADDRESS', 'Valid Ethereum address required to follow', 400);
@@ -88,7 +91,7 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
           if (sessionError) {
             return replyError(sessionError.code, sessionError.message, sessionError.status);
           }
-          return replyJson(ok(await repository.toggleFollow(userAddress, address)), 200);
+          return replyJson(ok(await repository.toggleFollow(userAddress, address, want)), 200);
         } catch (e) {
           if (e instanceof PayloadTooLargeError) {
             return replyError('PAYLOAD_TOO_LARGE', 'Payload exceeds maximum allowed size', 413);

@@ -16,10 +16,14 @@ export interface SocialStorePort {
     calloutId: string,
     viewerAddress?: string,
   ): Promise<import('@goton/shared-types').FeedCalloutItem | null>;
-  /** Follows (addresses are compared lowercase). Toggles and returns the new state. */
+  /**
+   * Follows (addresses are compared lowercase). Sets the follow to `want` when given (idempotent),
+   * else toggles it, and returns the new state.
+   */
   toggleFollow?(
     follower: string,
     followee: string,
+    want?: boolean,
   ): Promise<{ following: boolean; followers: number }>;
   getFollowStats?(
     address: string,

@@ -667,16 +667,18 @@ export class SqliteSocialStore implements SocialStorePort {
   async toggleFollow(
     follower: string,
     followee: string,
+    want?: boolean,
   ): Promise<{ following: boolean; followers: number }> {
     const a = follower.toLowerCase();
     const b = followee.toLowerCase();
     return this.database.runInTransaction(() => {
-      const existing = this.db
+      const existing = !!this.db
         .prepare(`SELECT 1 FROM follows WHERE follower = ? AND followee = ? LIMIT 1`)
         .get(a, b);
-      if (existing) {
+      const following = want ?? !existing;
+      if (existing && !following) {
         this.db.prepare(`DELETE FROM follows WHERE follower = ? AND followee = ?`).run(a, b);
-      } else {
+      } else if (!existing && following) {
         this.db
           .prepare(`INSERT INTO follows (follower, followee, created_at) VALUES (?, ?, ?)`)
           .run(a, b, Date.now());
@@ -684,7 +686,7 @@ export class SqliteSocialStore implements SocialStorePort {
       const row = this.db
         .prepare(`SELECT COUNT(*) AS n FROM follows WHERE followee = ?`)
         .get(b) as { n: number };
-      return { following: !existing, followers: Number(row.n) };
+      return { following, followers: Number(row.n) };
     });
   }
 

@@ -457,11 +457,13 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
   async toggleFollow(
     follower: string,
     followee: string,
+    want?: boolean,
   ): Promise<{ following: boolean; followers: number }> {
     const key = `${follower.toLowerCase()}|${followee.toLowerCase()}`;
-    const following = !this.follows.has(key);
-    if (following) this.follows.set(key, Date.now());
-    else this.follows.delete(key);
+    const existing = this.follows.has(key);
+    const following = want ?? !existing;
+    if (following && !existing) this.follows.set(key, Date.now());
+    else if (!following) this.follows.delete(key);
     return { following, followers: (await this.getFollowStats(followee)).followers };
   }
 

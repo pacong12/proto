@@ -20,13 +20,20 @@ export function useFollows() {
   const busy = ref(false);
   const error = ref<string | null>(null);
 
+  let loadedFor = '';
   async function load(address: string, viewer?: string | null) {
+    // A new profile: drop the previous one's state so its follow button never acts on it.
+    const key = address.toLowerCase();
+    if (key !== loadedFor) {
+      loadedFor = key;
+      stats.value = { followers: 0, following: 0, isFollowing: false };
+    }
     try {
       const q = viewer ? `?viewer=${viewer}` : '';
       const res = await apiFetch<{ success: boolean; data: FollowStats }>(
         `/api/users/${address}/follows${q}`,
       );
-      if (res.success) stats.value = res.data;
+      if (res.success && address.toLowerCase() === loadedFor) stats.value = res.data;
     } catch {
       // Keep the last known counts.
     }
@@ -43,7 +50,8 @@ export function useFollows() {
       }>(`/api/users/${address}/follow`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', ...(await getSessionHeaders(viewer)) },
-        body: JSON.stringify({ userAddress: viewer }),
+        // The intent, not a toggle: the API sets exactly this, so a stale view cannot flip it back.
+        body: JSON.stringify({ userAddress: viewer, follow: !stats.value.isFollowing }),
       });
       if (res.success) {
         stats.value = {
