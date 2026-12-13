@@ -155,6 +155,9 @@ export function installMiniApp(router: Router): void {
   const start = startRoute(launch.startParam);
   let startUsed = false;
   router.beforeEach((to) => {
+    // Read once and kept in sessionStorage: keep the launch parameters out of the URL and shared links.
+    if (to.hash.includes('tgWebApp'))
+      return { path: to.path, query: to.query, hash: '', replace: true };
     if (start && !startUsed) {
       startUsed = true;
       if (to.path !== start) return start;

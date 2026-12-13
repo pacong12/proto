@@ -95,11 +95,11 @@ describe('Telegram Mini App in the app', () => {
     mod.installMiniApp(router);
     expect(posted.map((p) => p.type)).toEqual(['web_app_ready', 'web_app_expand']);
 
-    await router.push('/tg');
+    await router.push(`/tg#tgWebAppPlatform=android&tgWebAppStartParam=${TOKEN}`);
     expect(router.currentRoute.value.fullPath).toBe(`/token/${TOKEN}`);
 
-    await router.push('/');
-    expect(router.currentRoute.value.path).toBe('/launchpad');
+    await router.push('/#tgWebAppPlatform=android');
+    expect(router.currentRoute.value.fullPath).toBe('/launchpad');
 
     await router.push('/launchpad/create');
     expect(router.currentRoute.value.path).toBe('/launchpad');
