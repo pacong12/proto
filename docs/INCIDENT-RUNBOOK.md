@@ -29,7 +29,8 @@ Pause the narrowest thing that stops the loss.
 - **Pools being drained:** pause the hook. Every swap in every Goton pool on that chain stops,
   sells included, for at most 3 days, and the next pause can only start 3 days after that.
 
-With a guardian key (once GT-04 sets one), from a hardware wallet:
+The guardian is Safe signer A, `0x35cE10cdDD07Cf8f1Bf478a3891186e1380b2C04`, once the GT-04 Safe
+transactions are executed. It can pause alone, with no second signature, from its own wallet:
 
 ```bash
 cast send <factory-or-hook> "pause()" --rpc-url <rpc> --ledger
