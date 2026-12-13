@@ -1,5 +1,5 @@
 import { isAddress, ok } from '@goton/shared-types';
-import { parseJsonBody, PayloadTooLargeError } from '../../../core';
+import { parseJsonBody, PayloadTooLargeError, requireSocialSession } from '../../../core';
 import { cacheHeader, readThrough } from '../../../core/http/cached-reply';
 import type { Router } from '../../../core/http/router';
 import type { AppContainer } from '../../../app/container';
@@ -54,9 +54,11 @@ export function registerReferralsRoutes(router: Router, deps: AppContainer): voi
       if (referee.toLowerCase() === referrer.toLowerCase()) {
         return replyError('INVALID_REFERRAL', 'You cannot refer yourself', 400);
       }
-      // No session gate: attribution is off-chain and first-touch (each referee counts once), so
-      // the worst a spoofer can do is inflate a cosmetic count. When rewards are added, move
-      // attribution to a signed trigger (the referee's first on-chain launch or trade).
+      // Attribution is first-touch and permanent, so only the referee's own session may record it
+      // (GT-09): otherwise anyone could claim every wallet first and lock out its real referrer.
+      const sessionError = requireSocialSession(req, referee, 'record a referral', true);
+      if (sessionError)
+        return replyError(sessionError.code, sessionError.message, sessionError.status);
       const recorded = (await repository.recordReferral?.(referee, referrer, Date.now())) ?? false;
       return replyJson(ok({ recorded }), recorded ? 201 : 200);
     } catch (e) {

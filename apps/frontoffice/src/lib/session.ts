@@ -30,6 +30,15 @@ function store(address: string, session: StoredSession): void {
   }
 }
 
+type SessionListener = (address: string) => void;
+const sessionListeners = new Set<SessionListener>();
+
+/** Calls `listener` with the wallet each time a new session is opened. Returns an unsubscribe. */
+export function onSessionOpened(listener: SessionListener): () => void {
+  sessionListeners.add(listener);
+  return () => sessionListeners.delete(listener);
+}
+
 /** Whether a still-valid session for `address` is stored (no wallet prompt needed). */
 export function hasStoredSession(address: string): boolean {
   return readStored(address) !== null;
@@ -69,6 +78,7 @@ export async function getSessionHeaders(address: string): Promise<Record<string,
     });
     session = res.data;
     store(address, session);
+    for (const listener of sessionListeners) listener(address);
   }
   return { Authorization: `Bearer ${session.token}` };
 }

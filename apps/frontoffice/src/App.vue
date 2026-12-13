@@ -222,6 +222,7 @@ import { walletAddress, walletModalOpen } from './lib/wallet-store';
 import { useWallet } from './composables/useWallet';
 import { useOrderNotifications } from './composables/useOrderNotifications';
 import { captureReferral, attributeReferral } from './lib/referral';
+import { onSessionOpened } from './lib/session';
 import { useAlertNotifications } from './composables/useAlertNotifications';
 import { acceptTerms, cookieSettingsOpen, termsAccepted, termsPromptOpen } from './lib/consent';
 
@@ -289,7 +290,9 @@ onMounted(() => {
   captureReferral();
 });
 
-// Attribute the connected wallet to its referrer (first-touch), once per connect.
+// Attribute the connected wallet to its referrer (first-touch): on connect when a session is
+// stored, else as soon as the wallet signs in.
+onSessionOpened((addr) => void attributeReferral(addr));
 watch(
   account,
   (addr) => {
