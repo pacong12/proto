@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.25.0](https://github.com/pacong12/proto/compare/v0.24.0...v0.25.0) (2026-12-13)
+
+
+### Features
+
+* **frontoffice:** add the goton Telegram Mini App ([#389](https://github.com/pacong12/proto/issues/389)) ([1b2924b](https://github.com/pacong12/proto/commit/1b2924b96a48794646d263ab227b76445153f976))
+
+
+### Bug Fixes
+
+* **api:** set follows from an explicit intent so an unfollow sticks ([#388](https://github.com/pacong12/proto/issues/388)) ([fcfcd5e](https://github.com/pacong12/proto/commit/fcfcd5e2e3bc566c27389ea5d04380b48a12f42b))
+
 ## [0.24.0](https://github.com/pacong12/proto/compare/v0.23.0...v0.24.0) (2026-12-13)
 
 
