@@ -279,11 +279,12 @@ describe('PnL card', () => {
     expect(without).toContain('clip-path="url(#avatar)"');
   });
 
+  // Rendering is CPU-heavy and slow when every test file runs in parallel (with coverage, in CI).
   it('renders a 1200×630 PNG', async () => {
     const png = await new ResvgPnlCardRenderer('goton.fun').render(card('Cat'));
     const meta = await sharp(Buffer.from(png)).metadata();
     expect([meta.format, meta.width, meta.height]).toEqual(['png', 1200, 630]);
-  });
+  }, 30_000);
 });
 
 describe('IpfsImageLoader', () => {

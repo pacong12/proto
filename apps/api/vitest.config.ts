@@ -6,5 +6,12 @@ import rootConfig from '../../vitest.config';
 // switches test-only paths on NODE_ENV. test/setup-db.ts gives each test file its own database.
 export default mergeConfig(
   rootConfig,
-  defineConfig({ test: { env: { NODE_ENV: 'test' }, setupFiles: ['./test/setup-db.ts'] } }),
+  defineConfig({
+    test: {
+      env: { NODE_ENV: 'test' },
+      setupFiles: ['./test/setup-db.ts'],
+      // Coverage floors (GT-13), a little under the 2026-12-13 measurement; raise them as tests grow.
+      coverage: { thresholds: { lines: 76, statements: 74, functions: 77, branches: 64 } },
+    },
+  }),
 );

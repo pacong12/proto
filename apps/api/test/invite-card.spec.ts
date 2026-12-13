@@ -104,6 +104,7 @@ describe('inviteCardSvg', () => {
 });
 
 describe('GET /api/referrals/:wallet/card.png', () => {
+  // Rendering is CPU-heavy and slow when every test file runs in parallel (with coverage, in CI).
   it('returns a PNG', async () => {
     const res = await server.fetch(
       new Request(`http://localhost:3001/api/referrals/${WALLET}/card.png`),
@@ -112,5 +113,5 @@ describe('GET /api/referrals/:wallet/card.png', () => {
     expect(res.headers.get('content-type')).toBe('image/png');
     const bytes = new Uint8Array(await res.arrayBuffer());
     expect(Array.from(bytes.slice(1, 4), (b) => String.fromCharCode(b)).join('')).toBe('PNG');
-  });
+  }, 30_000);
 });
