@@ -73,7 +73,12 @@ export async function apiFetch<T>(endpoint: string, options?: RequestInit): Prom
  * Does NOT set Content-Type so the browser auto-generates the multipart boundary.
  * Returns the parsed JSON response.
  */
-export async function uploadFile<T>(endpoint: string, file: File, fieldName = 'file'): Promise<T> {
+export async function uploadFile<T>(
+  endpoint: string,
+  file: File,
+  fieldName = 'file',
+  headers: Record<string, string> = {},
+): Promise<T> {
   const cleanEndpoint = endpoint.startsWith('/') ? endpoint : `/${endpoint}`;
   const url = `${API_BASE_URL}${cleanEndpoint}`;
   const formData = new FormData();
@@ -83,7 +88,7 @@ export async function uploadFile<T>(endpoint: string, file: File, fieldName = 'f
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 30_000);
-    res = await fetch(url, { method: 'POST', body: formData, signal: controller.signal });
+    res = await fetch(url, { method: 'POST', body: formData, headers, signal: controller.signal });
     clearTimeout(timeoutId);
   } catch (networkErr) {
     if ((networkErr as Error).name === 'AbortError') {
@@ -93,7 +98,14 @@ export async function uploadFile<T>(endpoint: string, file: File, fieldName = 'f
   }
 
   if (!res.ok) {
-    throw new ApiError(res.status, `Upload failed: ${res.statusText}`);
+    let detail = res.statusText;
+    try {
+      const parsed = (await res.json()) as { error?: { message?: string } };
+      detail = parsed?.error?.message || detail;
+    } catch {
+      // Body is not JSON; keep statusText.
+    }
+    throw new ApiError(res.status, detail ? `Upload failed: ${detail}` : 'Upload failed');
   }
 
   return (await res.json()) as T;

@@ -15,6 +15,16 @@ function getUploadDir(): string {
   return dir;
 }
 
+/** Free bytes on the disk that holds UPLOADS_DIR, or null when the platform cannot say. */
+export function uploadDiskFreeBytes(): number | null {
+  try {
+    const stats = fs.statfsSync(getUploadDir());
+    return Number(stats.bavail) * Number(stats.bsize);
+  } catch {
+    return null;
+  }
+}
+
 /** Uploads on local disk (UPLOADS_DIR): `<cid>` holds the bytes, `<cid>.meta.json` the type. */
 export class LocalFileStore implements FileStorePort {
   save(cid: string, data: Buffer, mimeType: string, fileName: string): void {

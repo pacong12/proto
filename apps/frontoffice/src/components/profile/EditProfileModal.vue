@@ -343,7 +343,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { Avatar, Jazzicon } from '@/components/ui/avatar';
 import { compressAndConvertToWebp } from '@/lib/image-optimizer';
-import { uploadFile } from '@/lib/api-client';
+import { uploadAsWallet } from '@/lib/session';
 import type { ProfileStorageData } from './types';
 import { checkHandle, normalizeHandle } from '@goton/shared-types';
 import { apiFetch } from '@/lib/api-client';
@@ -523,8 +523,8 @@ async function processAvatarFile(file: File) {
     form.value.avatarUrl = processed.dataUrl;
 
     // Pin file to IPFS storage
-    const data = await uploadFile<{ data?: { cid?: string; uri?: string; url?: string } }>(
-      '/api/ipfs/upload',
+    const data = await uploadAsWallet<{ data?: { cid?: string; uri?: string; url?: string } }>(
+      props.profileAddress,
       processed.file,
     );
     const ipfsUri = data.data?.cid
@@ -587,8 +587,8 @@ async function processBannerFile(file: File) {
     form.value.bannerUrl = processed.dataUrl;
 
     // Pin banner to IPFS storage
-    const data = await uploadFile<{ data?: { cid?: string; uri?: string; url?: string } }>(
-      '/api/ipfs/upload',
+    const data = await uploadAsWallet<{ data?: { cid?: string; uri?: string; url?: string } }>(
+      props.profileAddress,
       processed.file,
     );
     const ipfsUri = data.data?.cid

@@ -200,7 +200,7 @@
 <script setup lang="ts">
 import { ref, watch } from 'vue';
 import { Loader2, Image as ImageIcon, X } from 'lucide-vue-next';
-import { uploadFile } from '@/lib/api-client';
+import { uploadAsWallet } from '@/lib/session';
 import { compressAndConvertToWebp } from '@/lib/image-optimizer';
 import { useI18n } from '@/lib/i18n';
 import {
@@ -289,10 +289,10 @@ async function onFileChange(e: Event): Promise<void> {
   }
   isUploadingImage.value = true;
   try {
-    const res = await uploadFile<{
+    const res = await uploadAsWallet<{
       success: boolean;
       data?: { cid?: string; uri?: string; url?: string };
-    }>('/api/ipfs/upload', upload);
+    }>(props.account, upload);
     const uri = res.data?.cid ? `ipfs://${res.data.cid}` : res.data?.uri || res.data?.url || '';
     if (!uri) throw new Error('Upload returned no link');
     emit('update:callImageUrl', uri);
