@@ -26,20 +26,35 @@ Use the factory pause first: it contains an exploit in the launch or curve path 
 anyone. Use the hook pause only when the pools themselves are being drained, and say publicly that
 trading is halted and when it resumes. The public FAQ states both limits.
 
-**Guardian status (GT-04, checked on-chain 2026-12-13):** `guardian()` is `0x0` on the factory and
-the hook on Robinhood Chain, Arc and Elysium, so today only the Safe (two signers) can pause. To set
-one, pick an address held on a hardware wallet by someone reachable at any hour, not one of the
-Safe signers, then have the Safe call, on each chain:
+**Guardian (GT-04):** the chosen guardian is Safe signer A,
+`0x35cE10cdDD07Cf8f1Bf478a3891186e1380b2C04` (decided 2026-12-13). Until the transactions below are
+executed, `guardian()` is still `0x0` on all six contracts and only the Safe can pause.
 
-- `setGuardian(guardian)` on the factory (Robinhood Chain `LaunchpadV2Factory`, Arc and Elysium
-  in-pool factories);
-- `setGuardian(guardian)` on the hook.
+Signer A already executes the Safe's transactions and holds gas on every chain, so it can pause in
+one transaction. The cost is that one key now has two roles:
 
-One Safe transaction per chain sets both, with `scripts/safe/safe-tx.sh` (hash, then each signer
-signs, then anyone executes; see the script header). Hashes for all three chains:
+- **If A leaks:** the attacker still needs a second signer to move anything through the Safe. But
+  they can pause every factory, and they can stop all swaps on a chain for 3 days, then do it again
+  after each 3-day cooldown.
+- **Response:** the other two signers call `setGuardian(0x0)` on the affected contracts, unpause,
+  and replace A as a Safe owner.
+
+Move the guardian to a dedicated wallet once there is someone on call to hold it.
+
+The Safe sets the guardian on the factory and the hook of each chain in one transaction (two calls
+through MultiSendCallOnly), with `scripts/safe/safe-tx.sh`: compute the hash, each of two signers
+signs it, then anyone executes it (see the script header). Each hash commits to the Safe's nonce on
+that chain. These were computed at nonce 1 on 2026-12-13; recompute them if any other Safe
+transaction executes first:
+
+| Chain           | Calls                                            | Safe transaction hash (nonce 1)                                      |
+| --------------- | ------------------------------------------------ | -------------------------------------------------------------------- |
+| Robinhood Chain | `setGuardian(A)` on `0xc705…bA64`, `0x02c6…20CC` | `0x600d6a5f2c3f1ce5eb2e7c7c9657e39cc981b63ab67423f8b69fb8bfeb6df597` |
+| Arc             | `setGuardian(A)` on `0x7348…C4b0`, `0x02c6…20CC` | `0xfc1fd04d32da9fa537fe2c590c63dcd8d9fcbde43fa35f73350a333f7ab2bb22` |
+| Elysium         | `setGuardian(A)` on `0xf08b…5E51`, `0x0bEE…20Cc` | `0x04fa8e16da7d4215b00210e17bcefc75df9672214ca2ec1f1208725934a13028` |
 
 ```bash
-G=0x...   # the chosen guardian
+G=0x35cE10cdDD07Cf8f1Bf478a3891186e1380b2C04
 SAFE=0xCdE0e8c83D44ACd96636567027637CaC065A043a
 SET="setGuardian(address)"
 scripts/safe/safe-tx.sh hash --rpc-url https://rpc.mainnet.chain.robinhood.com --safe $SAFE \
@@ -51,7 +66,15 @@ scripts/safe/safe-tx.sh hash --rpc-url https://rpc.mainnet.arc.io --safe $SAFE \
 scripts/safe/safe-tx.sh hash --rpc-url https://rpc.elysium.kinetiq.xyz --safe $SAFE \
   --call 0xf08b4B11568d4ca962e8C71A1B28d6051b405E51:$(cast calldata "$SET" $G) \
   --call 0x0bEEbD2FF17C13943cB33a0249F7ae357786e0Cc:$(cast calldata "$SET" $G)
+# Then, per chain: two signers run `safe-tx.sh sign --hash <hash> -- --ledger`, and A runs
+# `safe-tx.sh exec ... --sig A:<sig> --sig B:<sig> -- --ledger` with the same --call list.
 ```
+
+**Rehearsal:** `scripts/safe/rehearse-guardian.sh robinhood|arc|elysium 0x35cE…2C04` runs on a
+local anvil fork of each chain. It impersonates the Safe, sets the guardian, has the guardian
+pause, checks that the guardian cannot unpause or change the guardian, and has the Safe unpause.
+It passed on all three chains on 2026-12-13. Never rehearse on mainnet: `GotonV4Hook.unpause()`
+keeps the cooldown, so a real hook pause blocks the next one for up to six days.
 
 Afterwards `cast call <factory or hook> "guardian()(address)" --rpc-url <rpc>` must return `$G` on
 all six contracts.
