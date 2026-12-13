@@ -17,6 +17,7 @@
 
     <!-- Footer with real router navigation -->
     <footer
+      v-if="!isMiniApp"
       class="border-t border-border bg-card text-muted-foreground py-10 sm:py-12 px-4 mt-12 transition-colors"
     >
       <div class="max-w-7xl mx-auto grid grid-cols-1 sm:grid-cols-3 gap-8 mb-8 text-sm">
@@ -225,6 +226,7 @@ import { captureReferral, attributeReferral } from './lib/referral';
 import { onSessionOpened } from './lib/session-store';
 import { useAlertNotifications } from './composables/useAlertNotifications';
 import { acceptTerms, cookieSettingsOpen, termsAccepted, termsPromptOpen } from './lib/consent';
+import { isMiniApp } from './lib/telegram-mini-app';
 
 const WalletModal = defineAsyncComponent(() => import('./components/WalletModal.vue'));
 const SearchDialog = defineAsyncComponent(() => import('./components/SearchDialog.vue'));
