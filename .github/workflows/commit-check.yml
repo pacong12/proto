@@ -13,7 +13,8 @@ permissions:
 jobs:
   commitlint:
     name: Validate Conventional & Atomic Commits
-    runs-on: ubuntu-latest
+    # LIGHT_RUNNER (repo variable) routes this light job to a self-hosted runner, e.g. goton-mac.
+    runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7

@@ -12,7 +12,8 @@ permissions:
 jobs:
   unit-tests:
     name: Monorepo Unit Testing & Contracts Verification
-    runs-on: ubuntu-latest
+    # LIGHT_RUNNER (repo variable) routes this light job to a self-hosted runner, e.g. goton-mac.
+    runs-on: ${{ vars.LIGHT_RUNNER || 'ubuntu-latest' }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@v7
@@ -23,6 +24,8 @@ jobs:
           bun-version: latest
 
       - name: Install Foundry
+        # Forge (via_ir) is too heavy for the self-hosted runner; ci.yml and contracts-guard.yml cover it.
+        if: runner.environment == 'github-hosted'
         uses: foundry-rs/foundry-toolchain@v1
         with:
           # Pinned: nightly changes gas accounting and breaks the .gas-snapshot check.
@@ -32,6 +35,7 @@ jobs:
         run: bun install --frozen-lockfile
 
       - name: Setup Foundry dependencies
+        if: runner.environment == 'github-hosted'
         run: |
           mkdir -p contracts/lib
           git clone --depth 1 --branch v1.16.2 https://github.com/foundry-rs/forge-std.git contracts/lib/forge-std
@@ -40,4 +44,5 @@ jobs:
         run: bun run test
 
       - name: Run Smart Contract Unit Tests (Foundry Forge)
+        if: runner.environment == 'github-hosted'
         run: bun run nx run contracts:test -- -vvv
