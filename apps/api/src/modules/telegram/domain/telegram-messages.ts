@@ -132,14 +132,24 @@ export function priceReply(tokens: TokenSnapshot[], appUrl: string): string {
 }
 
 export function caReply(
-  tokens: Array<{ chainName: string; address: string }>,
+  tokens: Array<{ chainName: string; address: string; main?: boolean }>,
   docsUrl: string,
 ): string {
+  const line = (t: { chainName: string; address: string }) =>
+    `${escapeHtml(t.chainName)}: <code>${t.address}</code>`;
+  const main = tokens.filter((t) => t.main);
+  const community = tokens.filter((t) => !t.main);
   return [
-    '<b>Official $GOTON contracts</b>',
+    '<b>$GOTON contracts</b>',
     '',
-    ...tokens.map((t) => `${escapeHtml(t.chainName)}: <code>${t.address}</code>`),
-    '',
+    ...(main.length ? ['Main $GOTON', ...main.map(line), ''] : []),
+    ...(community.length
+      ? [
+          'GOTON community tokens (separate tokens, 2% trade tax to the team)',
+          ...community.map(line),
+          '',
+        ]
+      : []),
     `Any other "GOTON" is not ours. Source: <a href="${docsUrl}/integration/api">docs</a>`,
   ].join('\n');
 }
@@ -155,7 +165,7 @@ export function helpReply(): string {
   return [
     '<b>goton bot</b>',
     '/price: $GOTON price and market cap',
-    '/ca: official $GOTON contract addresses',
+    '/ca: $GOTON contract addresses',
     '/token &lt;address&gt;: price and market cap of any goton token',
     '/community: goton community chat and discussions',
     '/help: this list',

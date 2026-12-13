@@ -375,6 +375,7 @@ function startTelegramBot(): void {
         quoteSymbol: n.nativeCurrency.symbol,
         explorerUrl: n.blockExplorer,
         officialToken: n.contracts.officialToken,
+        officialTokenRole: n.contracts.officialTokenRole,
       })),
       getTrades: (address, limit) => repository.getTrades(address, limit),
       getTradesSince: (sinceMs) => repository.getTradesSince(sinceMs),

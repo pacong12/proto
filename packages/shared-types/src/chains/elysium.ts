@@ -131,6 +131,7 @@ export const ELYSIUM_NETWORK: NetworkConfig = {
       ELYSIUM_TESTNET ? UNDEPLOYED : '0xA13f7611115752DEB2B13813BDDE16A5073e4b45',
     ) as `0x${string}`,
     officialToken: ELYSIUM_TESTNET ? undefined : '0xE3060d51F616C1A4042D33ae57698333c3a17772',
+    officialTokenRole: 'community',
   },
   launchConfigV2: {
     supply: 1_000_000_000n * 10n ** 18n,
