@@ -14,6 +14,14 @@ export default defineConfig({
       '**/.{idea,git,cache,output,temp}/**',
       '**/e2e/**',
     ],
+    // GT-13: coverage runs in CI (CI=true), where each project's thresholds fail the build if
+    // coverage drops. Locally `bun run test` stays fast; add --coverage to measure.
+    coverage: {
+      enabled: process.env.CI === 'true',
+      provider: 'v8',
+      include: ['src/**/*.{ts,js,vue}'],
+      reporter: ['text-summary', 'json-summary'],
+    },
   },
   resolve: {
     alias: {
