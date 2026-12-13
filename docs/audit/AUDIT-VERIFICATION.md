@@ -1,7 +1,9 @@
 # Verifikasi Ulang Temuan Audit (2026-10-16)
 
 Setiap temuan di `docs/audit/` dicek ulang terhadap kode saat ini dan, bila relevan, terhadap state
-on-chain (Arc 5042 / Robinhood 4663 via RPC mainnet). Status:
+on-chain (Arc 5042 / Robinhood 4663 via RPC mainnet). Laporan sumber yang disebut di judul bagian
+(SECURITY-AUDIT, API-AUDIT, dan lainnya) sudah dihapus dari repo karena temuannya selesai; isinya
+masih ada di riwayat git. Status:
 
 - **Diperbaiki** — valid dan diperbaiki dalam perubahan ini (dengan test).
 - **Sudah diperbaiki** — valid saat ditulis, sudah teratasi di kode sebelum perubahan ini.
