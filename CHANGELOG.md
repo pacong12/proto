@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.24.0](https://github.com/pacong12/proto/compare/v0.23.0...v0.24.0) (2026-12-13)
+
+
+### ⚠ BREAKING CHANGES
+
+* **contracts:** emergencyWithdrawFromCurve(address curve) drops the recipient argument. Takes effect with the next factory deployment; the ABI packages keep the live signature until then.
+
+### Features
+
+* **api:** copy encrypted database backups to Cloudflare R2 ([#380](https://github.com/pacong12/proto/issues/380)) ([c38865b](https://github.com/pacong12/proto/commit/c38865b56d1a4628ba9b3cb5e9d4785bfa3882f1)), closes [#367](https://github.com/pacong12/proto/issues/367)
+* **api:** mark the Robinhood Chain GOTON as the main token in the bot and docs ([#385](https://github.com/pacong12/proto/issues/385)) ([7ff7ae1](https://github.com/pacong12/proto/commit/7ff7ae1a5444c3b57954590602fbb7e0768fd26e))
+* **security:** EIP-4361 sign-in with a server nonce, and session-bound referrals ([#381](https://github.com/pacong12/proto/issues/381)) ([b70f283](https://github.com/pacong12/proto/commit/b70f283b1f30b8f8f7467da02ba78b4d822d1e23))
+
+
+### Bug Fixes
+
+* **contracts:** restrict emergency withdrawals, check int128 casts and add hook invariants ([#383](https://github.com/pacong12/proto/issues/383)) ([9c8c87d](https://github.com/pacong12/proto/commit/9c8c87d9712b498dc26fec0e2471fe7d7b3b7ec2))
+* **security:** require a wallet session and daily quotas for IPFS uploads ([#378](https://github.com/pacong12/proto/issues/378)) ([cf08317](https://github.com/pacong12/proto/commit/cf08317909f924fb38ceb79ffe9dafbf4754e95e)), closes [#364](https://github.com/pacong12/proto/issues/364)
+
 ## [0.23.0](https://github.com/pacong12/proto/compare/v0.22.0...v0.23.0) (2026-12-12)
 
 
