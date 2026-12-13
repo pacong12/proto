@@ -222,7 +222,7 @@ import { walletAddress, walletModalOpen } from './lib/wallet-store';
 import { useWallet } from './composables/useWallet';
 import { useOrderNotifications } from './composables/useOrderNotifications';
 import { captureReferral, attributeReferral } from './lib/referral';
-import { onSessionOpened } from './lib/session';
+import { onSessionOpened } from './lib/session-store';
 import { useAlertNotifications } from './composables/useAlertNotifications';
 import { acceptTerms, cookieSettingsOpen, termsAccepted, termsPromptOpen } from './lib/consent';
 

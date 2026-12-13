@@ -1,6 +1,6 @@
 import { isAddress } from '@goton/shared-types';
 import { apiFetch } from './api-client';
-import { getSessionHeaders, hasStoredSession } from './session';
+import { hasStoredSession } from './session-store';
 import { userIdentity } from '@/composables/useProfiles';
 
 const KEY = 'proto:referrer';
@@ -94,7 +94,10 @@ export async function attributeReferral(referee: string): Promise<void> {
     if (referrer && referrer !== referee.toLowerCase()) {
       await apiFetch('/api/referrals', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...(await getSessionHeaders(referee)) },
+        headers: {
+          'Content-Type': 'application/json',
+          ...(await (await import('./session')).getSessionHeaders(referee)),
+        },
         body: JSON.stringify({ referee, referrer }),
       });
     }
