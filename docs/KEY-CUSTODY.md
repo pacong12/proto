@@ -35,6 +35,27 @@ Safe signers, then have the Safe call, on each chain:
   in-pool factories);
 - `setGuardian(guardian)` on the hook.
 
+One Safe transaction per chain sets both, with `scripts/safe/safe-tx.sh` (hash, then each signer
+signs, then anyone executes; see the script header). Hashes for all three chains:
+
+```bash
+G=0x...   # the chosen guardian
+SAFE=0xCdE0e8c83D44ACd96636567027637CaC065A043a
+SET="setGuardian(address)"
+scripts/safe/safe-tx.sh hash --rpc-url https://rpc.mainnet.chain.robinhood.com --safe $SAFE \
+  --call 0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64:$(cast calldata "$SET" $G) \
+  --call 0x02c618481f48159AA40C7D081B387056D0df20CC:$(cast calldata "$SET" $G)
+scripts/safe/safe-tx.sh hash --rpc-url https://rpc.mainnet.arc.io --safe $SAFE \
+  --call 0x73487Dc20dbD4086e3a679f98634BaA6B273C4b0:$(cast calldata "$SET" $G) \
+  --call 0x02c618481f48159AA40C7D081B387056D0df20CC:$(cast calldata "$SET" $G)
+scripts/safe/safe-tx.sh hash --rpc-url https://rpc.elysium.kinetiq.xyz --safe $SAFE \
+  --call 0xf08b4B11568d4ca962e8C71A1B28d6051b405E51:$(cast calldata "$SET" $G) \
+  --call 0x0bEEbD2FF17C13943cB33a0249F7ae357786e0Cc:$(cast calldata "$SET" $G)
+```
+
+Afterwards `cast call <factory or hook> "guardian()(address)" --rpc-url <rpc>` must return `$G` on
+all six contracts.
+
 The guardian can only pause; it can never unpause, move funds or change fees. The incident steps
 are in [INCIDENT-RUNBOOK.md](./INCIDENT-RUNBOOK.md).
 
