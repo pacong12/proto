@@ -1,4 +1,5 @@
-import { buildEraseDataSignMessage, buildSessionSignMessage } from '@goton/shared-types';
+import { buildEraseDataSignMessage, SESSION_SIGN_IN_STATEMENT } from '@goton/shared-types';
+import { createSiweMessage } from 'viem/siwe';
 import { apiFetch } from './api-client';
 import { getWalletClient } from './viem-client';
 
@@ -36,7 +37,7 @@ export function hasStoredSession(address: string): boolean {
 
 /**
  * Authorization header for social actions (likes, reposts, sentiment) as `address`.
- * Signs one sign-in message per 24h and reuses the resulting session token (API-09).
+ * Signs one EIP-4361 sign-in message per 24h and reuses the resulting session token (API-09).
  */
 export async function getSessionHeaders(address: string): Promise<Record<string, string>> {
   let session = readStored(address);
@@ -47,14 +48,24 @@ export async function getSessionHeaders(address: string): Promise<Record<string,
     if (!account || account.toLowerCase() !== address.toLowerCase()) {
       throw new Error('Connected wallet does not match this account');
     }
-    const issuedAt = Date.now();
-    const signature = await walletClient.signMessage({
-      account,
-      message: buildSessionSignMessage({ address: account, issuedAt }),
+    // EIP-4361 (GT-03): bound to this site and to a single-use nonce from the API.
+    const { data: nonceData } = await apiFetch<{ success: boolean; data: { nonce: string } }>(
+      '/api/auth/nonce',
+    );
+    const message = createSiweMessage({
+      domain: window.location.host,
+      uri: window.location.origin,
+      address: account,
+      chainId: await walletClient.getChainId(),
+      nonce: nonceData.nonce,
+      issuedAt: new Date(),
+      statement: SESSION_SIGN_IN_STATEMENT,
+      version: '1',
     });
+    const signature = await walletClient.signMessage({ account, message });
     const res = await apiFetch<{ success: boolean; data: StoredSession }>('/api/auth/session', {
       method: 'POST',
-      body: JSON.stringify({ address: account, issuedAt, signature }),
+      body: JSON.stringify({ message, signature }),
     });
     session = res.data;
     store(address, session);

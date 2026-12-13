@@ -1,6 +1,7 @@
 import { logger } from './modules/observability';
 import {
   resolveCorsOrigin,
+  corsAllowedOrigins,
   buildSecurityHeaders,
   resolveRateLimitTier,
   createReplies,
@@ -60,10 +61,7 @@ registerPushRoutes(router, container, pushSender);
 async function routeRequest(req: Request, clientIp: string): Promise<Response> {
   const url = new URL(req.url);
 
-  const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS || '')
-    .split(',')
-    .map((o) => o.trim())
-    .filter(Boolean);
+  const allowedOrigins = corsAllowedOrigins();
   const requestOrigin = req.headers.get('origin') || '';
   const corsOrigin = resolveCorsOrigin(url.pathname, requestOrigin, allowedOrigins);
   const headers = buildSecurityHeaders(corsOrigin);
@@ -106,10 +104,7 @@ async function handleRequest(req: Request, server?: PeerAddressSource): Promise<
     // Include CORS headers on 500 responses so browser clients get the error body instead of a
     // network error.
     // Same CORS policy as every other response (not a wildcard).
-    const allowedOrigins = (process.env.CORS_ALLOWED_ORIGINS || '')
-      .split(',')
-      .map((o) => o.trim())
-      .filter(Boolean);
+    const allowedOrigins = corsAllowedOrigins();
     const corsHeaders = buildSecurityHeaders(
       resolveCorsOrigin(new URL(req.url).pathname, req.headers.get('origin') || '', allowedOrigins),
     );

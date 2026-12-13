@@ -211,9 +211,18 @@ export function buildCommentSignMessage(params: CommentSignaturePayload): string
 export const SESSION_TTL_MS = 24 * 60 * 60 * 1000;
 
 /**
- * Message a wallet signs once to open a social session (likes, reposts, sentiment votes,
- * follows and profile edits). `issuedAt` must be recent when exchanged for a session token.
+ * Statement of the EIP-4361 (Sign-In with Ethereum) message a wallet signs once to open a social
+ * session (GT-03). The message also names the site (domain and URI), the chain and a single-use
+ * nonce from GET /api/auth/nonce, so a signature collected elsewhere cannot open a session.
  * Deleting the wallet's data is not covered: it needs its own signature (buildEraseDataSignMessage).
+ */
+export const SESSION_SIGN_IN_STATEMENT =
+  'Sign in to goton to like, repost, vote, follow, upload and edit your profile as this wallet for 24 hours.';
+
+/**
+ * Sign-in message of clients built before GT-03: no domain, chain or nonce. Accepted only until
+ * LEGACY_SIGNATURES_ACCEPTED_UNTIL; new clients sign SESSION_SIGN_IN_STATEMENT in an EIP-4361
+ * message instead.
  */
 export function buildSessionSignMessage(params: { address: string; issuedAt: number }): string {
   return [

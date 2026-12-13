@@ -28,6 +28,8 @@ import {
   requireSocialSession,
   sessionAddressFromRequest,
   canonicalSignatureKey,
+  checkSiweMessage,
+  isAllowedSiteOrigin,
 } from '../../../core';
 import type { RouteContext, Router } from '../../../core/http/router';
 import type { AppContainer } from '../../../app/container';
@@ -649,16 +651,59 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
     },
   );
 
-  // POST /api/auth/session — exchange one wallet signature for a 24h social session token (API-09)
+  // GET /api/auth/nonce: a single-use nonce for the next EIP-4361 sign-in message (GT-03)
+  router.on('GET', '/api/auth/nonce', async ({ replyEnvelope }) =>
+    replyEnvelope(ok({ nonce: await deps.siweNonces.issue() })),
+  );
+
+  // POST /api/auth/session: exchange one signed EIP-4361 message for a 24h social session token
+  // (API-09, GT-03). The message must name one of our sites and carry an unused server nonce.
   router.on('POST', '/api/auth/session', async ({ req, replyError, replyEnvelope }) => {
     try {
-      const body = await parseJsonBody<{ address?: string; issuedAt?: number; signature?: Hex }>(
-        req,
-        2048,
-      );
+      const body = await parseJsonBody<{
+        message?: string;
+        address?: string;
+        issuedAt?: number;
+        signature?: Hex;
+      }>(req, 4096);
+      if (!body.signature) {
+        return replyError('INVALID_SESSION_REQUEST', 'message and signature are required', 400);
+      }
+      const signature = body.signature;
+
+      if (typeof body.message === 'string' && body.message) {
+        const check = checkSiweMessage(body.message, isAllowedSiteOrigin);
+        if (!check.ok) return replyError('INVALID_SIGN_IN', check.message, 401);
+        const signed = await verifyMessage({
+          address: check.address,
+          message: body.message,
+          signature,
+        }).catch(() => false);
+        if (!signed) {
+          return replyError(
+            'INVALID_SIGNATURE',
+            'Signature does not match the wallet address',
+            401,
+          );
+        }
+        // Consumed only after the signature checks out, so nobody can burn another wallet's nonce.
+        if (!(await deps.siweNonces.consume(check.nonce))) {
+          return replyError(
+            'INVALID_NONCE',
+            'Sign-in nonce is unknown, expired or already used',
+            401,
+          );
+        }
+        return replyEnvelope(ok(createSessionToken(check.address)));
+      }
+
+      // Pre-GT-03 clients (no domain or nonce in the message): only until the legacy cutoff.
+      if (!legacySignaturesAccepted()) {
+        return replyError('INVALID_SESSION_REQUEST', 'message and signature are required', 400);
+      }
       const address = String(body.address || '').trim();
       const issuedAt = Number(body.issuedAt);
-      if (!isAddress(address) || !body.signature || !Number.isFinite(issuedAt)) {
+      if (!isAddress(address) || !Number.isFinite(issuedAt)) {
         return replyError(
           'INVALID_SESSION_REQUEST',
           'address, issuedAt and signature are required',
@@ -668,13 +713,11 @@ export function registerSocialRoutes(router: Router, deps: AppContainer): void {
       if (Math.abs(Date.now() - issuedAt) > 10 * 60 * 1000) {
         return replyError('EXPIRED_SIGNATURE', 'Sign-in message is older than 10 minutes', 401);
       }
-      const signature = body.signature;
       const signedBy = (message: string) =>
         verifyMessage({ address: address as Address, message, signature }).catch(() => false);
       const valid =
         (await signedBy(buildSessionSignMessage({ address, issuedAt }))) ||
-        (legacySignaturesAccepted() &&
-          (await signedBy(buildLegacySessionSignMessage({ address, issuedAt }))));
+        (await signedBy(buildLegacySessionSignMessage({ address, issuedAt })));
       if (!valid) {
         return replyError('INVALID_SIGNATURE', 'Signature does not match the wallet address', 401);
       }

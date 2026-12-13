@@ -29,6 +29,24 @@ export function resolveCorsOrigin(
   return '';
 }
 
+/** CORS_ALLOWED_ORIGINS as a list (comma-separated, blanks dropped). */
+export function corsAllowedOrigins(): string[] {
+  return (process.env.CORS_ALLOWED_ORIGINS || '')
+    .split(',')
+    .map((o) => o.trim())
+    .filter(Boolean);
+}
+
+/**
+ * Whether `origin` is a site this API serves: the same rule as CORS for a non-crawler path. Used to
+ * bind wallet sign-in messages to our own frontends (GT-03).
+ */
+export function isAllowedSiteOrigin(origin: string): boolean {
+  return (
+    origin !== '' && resolveCorsOrigin('/api/auth/session', origin, corsAllowedOrigins()) === origin
+  );
+}
+
 export function buildSecurityHeaders(corsOrigin: string): Record<string, string> {
   return {
     'Content-Type': 'application/json',
