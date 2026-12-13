@@ -89,7 +89,7 @@ export type AppRoute =
 
 /** Pages that exist whatever the API holds, including the profile routes with no name in them. */
 const STATIC_APP_PAGE =
-  /^\/(launchpad|explore|launchpad\/create|memestock|feed|analytics|swap|community|terms-of-service|privacy-policy|cookie-policy|u|profile|user)$/;
+  /^\/(launchpad|explore|launchpad\/create|memestock|feed|analytics|swap|community|terms-of-service|privacy-policy|cookie-policy|u|profile|user|tg)$/;
 
 const APP_PAGES = [
   STATIC_APP_PAGE,

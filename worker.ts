@@ -61,7 +61,15 @@ export function legalRedirect(pathname: string, env: Env): Response | null {
 }
 
 /** Files served on goton.fun that are for crawlers and agents rather than search results. */
-const NOT_SEARCH_PAGES = new Set(['/sitemap.xml', '/llms.txt']);
+const NOT_SEARCH_PAGES = new Set(['/sitemap.xml', '/llms.txt', '/tg']);
+
+/**
+ * The Telegram Mini App entry (the bot's menu button opens it). Telegram Web shows mini apps in an
+ * iframe, so this one page may be framed by web.telegram.org; every other page stays unframeable.
+ * The mobile and desktop Telegram apps use a webview and need no exception.
+ */
+const TELEGRAM_MINI_APP_PATH = '/tg';
+const TELEGRAM_WEB_ORIGIN = 'https://web.telegram.org';
 
 type MaintenanceMode = 'off' | 'banner' | 'full' | 'soon';
 
@@ -225,9 +233,9 @@ async function hashIp(ip: string): Promise<string> {
  *   script-src  - self + blob (Vite dynamic imports)
  *   connect-src - self + Robinhood RPC nodes + WalletConnect relays
  *   img-src     - self + data URIs + IPFS gateways
- *   frame-ancestors - none (consistent with X-Frame-Options: DENY)
+ *   frame-ancestors - none (consistent with X-Frame-Options: DENY); Telegram Web for the mini app
  */
-function buildCsp(reportUri?: string): string {
+function buildCsp(reportUri?: string, frameAncestors = "'none'"): string {
   const directives: string[] = [
     "default-src 'self'",
     // static.cloudflareinsights.com: Cloudflare Web Analytics beacon (cookie-free), injected by Cloudflare.
@@ -252,7 +260,7 @@ function buildCsp(reportUri?: string): string {
     "frame-src 'self' https://secure.walletconnect.org https://verify.walletconnect.org https://*.walletconnect.com https://*.reown.com",
     "manifest-src 'self'",
     "worker-src 'self' blob:",
-    "frame-ancestors 'none'",
+    `frame-ancestors ${frameAncestors}`,
     "form-action 'self'",
     'upgrade-insecure-requests',
   ];
@@ -507,7 +515,10 @@ export default {
 
     // Security headers
     newHeaders.set('X-Content-Type-Options', 'nosniff');
-    newHeaders.set('X-Frame-Options', 'DENY');
+    const miniAppEntry = url.pathname.replace(/\/+$/, '') === TELEGRAM_MINI_APP_PATH;
+    // X-Frame-Options has no allowlist; the mini app entry relies on CSP frame-ancestors alone.
+    if (miniAppEntry) newHeaders.delete('X-Frame-Options');
+    else newHeaders.set('X-Frame-Options', 'DENY');
     newHeaders.set('Referrer-Policy', 'strict-origin-when-cross-origin');
     newHeaders.set('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
     newHeaders.set('Strict-Transport-Security', 'max-age=31536000; includeSubDomains; preload');
@@ -523,7 +534,7 @@ export default {
     else if (NOT_SEARCH_PAGES.has(url.pathname)) newHeaders.set('X-Robots-Tag', 'noindex');
     // Content-Security-Policy: use Report-Only mode in staging (CSP_REPORT_ONLY=true)
     // to catch violations before enforcing. Switch to enforcing in production.
-    const cspValue = buildCsp(env.CSP_REPORT_URI);
+    const cspValue = buildCsp(env.CSP_REPORT_URI, miniAppEntry ? TELEGRAM_WEB_ORIGIN : undefined);
     const cspHeader =
       env.CSP_REPORT_ONLY === 'true'
         ? 'Content-Security-Policy-Report-Only'
