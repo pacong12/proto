@@ -12,7 +12,7 @@ Goton is a decentralized, non-custodial crypto launchpad supporting **Robinhood 
 
 ### Can a developer rug pull or drain liquidity?
 
-**No.** Liquidity pool positions created on Goton are minted directly into the open-source `LiquidityLocker.sol` smart contract and permanently locked forever. There is no unlock function, backdoor, or admin withdrawal key.
+**No.** Liquidity is minted into Uniswap v4 positions held by Goton's open-source contracts (`GotonV4Graduator` on Robinhood Chain, the launch factory on Arc and Elysium), and none of them can withdraw it. One narrow exception exists on Robinhood Chain: if a bonding curve reaches its graduation target but its move into Uniswap keeps failing for 180 days, the protocol's 2-of-3 multisig can withdraw that curve's ETH and tokens so they are not stuck forever.
 
 ### What wallets are supported?
 
@@ -52,7 +52,7 @@ Explore lists every token. Memestock lists only launches with a written thesis w
 
 ### Are there any selling restrictions?
 
-**Never.** Users can sell their tokens at any time. Goton never imposes lockups, selling cooldowns, or transfer freezes on holders.
+**No lockups or cooldowns.** You can sell at any time, with one exception: during an incident the protocol's multisig or its emergency guardian can pause swaps in every Goton pool for at most 3 days, after which trading resumes on its own, and a new pause cannot start until 3 days after the previous one would have ended. Bonding-curve sells on Robinhood Chain are never paused.
 
 ---
 

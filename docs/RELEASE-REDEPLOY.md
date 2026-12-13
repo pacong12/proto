@@ -4,17 +4,26 @@ The launch release replaces every contract and starts with no tokens. The contra
 before it (owner `0x555C…b0c2`, keeper `0x13cE…73c1`) were for testing; nothing from them carries
 over. Work through the steps in order: several settings are immutable once deployed.
 
+## Status (checked on-chain 2026-12-13 ET)
+
+The launch redeploy finished on 2026-12-08. Ticked below: what was read on-chain on 2026-12-13
+(owners, pending owners, hook wiring). Steps that cannot be read from the chain stay unticked;
+tick them when you confirm them. Open from this list: the emergency guardian (GT-04,
+[KEY-CUSTODY.md](./KEY-CUSTODY.md)). For the next redeploy, copy this checklist and clear the
+ticks.
+
 ## 1. Keys and owners
 
 - [ ] New deployer key, kept in a Foundry keystore (`cast wallet import deployer --interactive`)
       or on a hardware wallet. Never in `.env`. Fund it with only what the deploy costs (see
       "Gas and funding" below). The same address can deploy on every chain.
-- [ ] Safe multisig on each chain with hardware-wallet signers. It becomes every owner and the
+- [x] Safe multisig on each chain with hardware-wallet signers. It becomes every owner and the
       default treasury (`OWNER_SAFE`).
 - [x] New keeper key for the API; it only pays gas. Prepared on the VPS (`0xBD9b…88E3`) as a
       Docker secret file (`KEEPER_PRIVATE_KEY_FILE_HOST`); see `docs/KEEPER.md`.
-- [ ] Optional incident-response guardian (`EMERGENCY_GUARDIAN`). It can pause launches and curve
-      buys, never exits or graduation.
+- [ ] Optional incident-response guardian (`EMERGENCY_GUARDIAN`). On the factory it can pause
+      launches and curve buys, never exits or graduation; on the hook it pauses every pool swap,
+      sells included, for at most 3 days. Not set on any chain yet (GT-04).
 
 ### Gas and funding
 
@@ -75,10 +84,10 @@ Dry-run each script on a fork first (`--fork-url … --sender <deployer>`), then
       `CURVE_FACTORY=… ROUTER=… HOOK=… forge script script/DeployLimitOrders.s.sol`
       (Arc: no `CURVE_FACTORY`; USDC and its 1e12 scale are picked from the chain id).
 - [ ] Team splitter factory per chain: `script/DeployTeamSplitterFactory.s.sol`.
-- [ ] The Safe calls `acceptOwnership()` on the Robinhood factory, graduator, buyback and vesting
+- [x] The Safe calls `acceptOwnership()` on the Robinhood factory, graduator, buyback and vesting
       vault, on the Arc factory, buyback and vesting vault, and on the Elysium factory, buyback and
       vesting vault. Until then the deployer is still the owner.
-- [ ] The Safe, which is the hook admin on every chain, calls `hook.setFactory` (Robinhood: the
+- [x] The Safe, which is the hook admin on every chain, calls `hook.setFactory` (Robinhood: the
       graduator; Arc and Elysium: the factory). Graduation (Robinhood) and launches (Arc, Elysium)
       revert until it does.
 - [ ] Verify the contracts on the explorers. Both chains use Blockscout, which imports Sourcify:

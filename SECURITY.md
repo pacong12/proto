@@ -10,8 +10,8 @@ Only the latest active release branch is eligible for active security patches an
 
 | Version | Supported |
 | ------- | --------- |
-| 0.2.x   | Yes       |
-| < 0.2.0 | No        |
+| 0.23.x  | Yes       |
+| < 0.23  | No        |
 
 ## In-Scope Components
 

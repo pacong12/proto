@@ -13,6 +13,31 @@ graduator, buyback and vesting vault, is the immutable admin of every hook (paus
 `setFactory`), and is the protocol fee recipient. The deployer `0xBc42…f0F4` holds no role. Current
 addresses: `packages/shared-types/src/chains/` and `docs/RELEASE-REDEPLOY.md`.
 
+## Pauses and the emergency guardian
+
+There are two different pauses. They stop different things:
+
+| Pause                                   | Who can pause               | Who can unpause   | What stops                                         | What stays open                                 | Limit                                                                         |
+| --------------------------------------- | --------------------------- | ----------------- | -------------------------------------------------- | ----------------------------------------------- | ----------------------------------------------------------------------------- |
+| Factory (`EmergencyPause`, every chain) | Owner (Safe), guardian      | Owner (Safe)      | New launches; bonding-curve buys (Robinhood Chain) | Curve sells, pool swaps, graduation, fee claims | None: stays paused until the Safe unpauses                                    |
+| Hook (`GotonV4Hook.pause`, every chain) | Hook admin (Safe), guardian | Hook admin (Safe) | **Every swap in every Goton pool, sells included** | Bonding-curve buys and sells, fee claims        | Lapses after 3 days; the next pause can start 3 days after that scheduled end |
+
+Use the factory pause first: it contains an exploit in the launch or curve path without trapping
+anyone. Use the hook pause only when the pools themselves are being drained, and say publicly that
+trading is halted and when it resumes. The public FAQ states both limits.
+
+**Guardian status (GT-04, checked on-chain 2026-12-13):** `guardian()` is `0x0` on the factory and
+the hook on Robinhood Chain, Arc and Elysium, so today only the Safe (two signers) can pause. To set
+one, pick an address held on a hardware wallet by someone reachable at any hour, not one of the
+Safe signers, then have the Safe call, on each chain:
+
+- `setGuardian(guardian)` on the factory (Robinhood Chain `LaunchpadV2Factory`, Arc and Elysium
+  in-pool factories);
+- `setGuardian(guardian)` on the hook.
+
+The guardian can only pause; it can never unpause, move funds or change fees. The incident steps
+are in [INCIDENT-RUNBOOK.md](./INCIDENT-RUNBOOK.md).
+
 The section below describes the previous, EOA-owned testing stack. Those contracts are retired: the
 app no longer points at them, and the old limit-order contracts are kept only so open orders can be
 filled or cancelled (`limitOrdersPrevious`).
