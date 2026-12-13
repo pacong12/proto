@@ -78,6 +78,11 @@ export const router = createRouter({
       redirect: '/launchpad',
     },
     {
+      // Telegram Mini App entry (the bot's menu button); see lib/telegram-mini-app.ts.
+      path: '/tg',
+      redirect: '/launchpad',
+    },
+    {
       path: '/pnl/:wallet(0x[a-fA-F0-9]{40})/:token(0x[a-fA-F0-9]{40})',
       name: 'pnl',
       meta: { seo: { title: 'PnL', noindex: true } },

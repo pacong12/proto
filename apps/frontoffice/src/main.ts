@@ -9,8 +9,11 @@ import { applyRouteSeo } from './lib/seo';
 import { preloadAppKitForReturningUser } from './lib/appkit-loader';
 import { followReducedMotion } from './lib/reduced-motion';
 import { installGlobalErrorReporting, reportClientError } from './lib/client-errors';
+import { detectMiniApp, installMiniApp } from './lib/telegram-mini-app';
 
 followReducedMotion();
+// Before the router starts: Telegram's launch parameters are in the first URL's hash.
+if (detectMiniApp()) installMiniApp(router);
 
 const app = createApp(App);
 

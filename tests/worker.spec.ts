@@ -221,6 +221,37 @@ describe('edge worker caching', () => {
   });
 });
 
+describe('Telegram Mini App entry', () => {
+  const html = () =>
+    makeEnv({
+      ASSETS: {
+        fetch: async () =>
+          new Response('<html><head></head></html>', {
+            status: 200,
+            headers: { 'content-type': 'text/html' },
+          }),
+      },
+    });
+
+  it('lets only Telegram Web frame /tg, and keeps it out of search', async () => {
+    const res = await get('/tg', html());
+    expect(res.status).toBe(200);
+    expect(res.headers.get('x-frame-options')).toBeNull();
+    expect(res.headers.get('content-security-policy')).toContain(
+      'frame-ancestors https://web.telegram.org',
+    );
+    expect(res.headers.get('x-robots-tag')).toContain('noindex');
+  });
+
+  it('keeps every other page unframeable', async () => {
+    for (const path of ['/', '/launchpad', '/tg/x']) {
+      const res = await get(path, html());
+      expect(res.headers.get('x-frame-options'), path).toBe('DENY');
+      expect(res.headers.get('content-security-policy'), path).toContain("frame-ancestors 'none'");
+    }
+  });
+});
+
 describe('CSP parity between the worker and the nginx fallback', () => {
   it('serves the same enforced CSP from both, so the fallback never relaxes it', async () => {
     const res = await get('/launchpad', makeEnv());

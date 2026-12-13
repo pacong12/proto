@@ -15,9 +15,24 @@ import {
   type TopicSnapshot,
 } from '../domain/telegram-messages';
 
+/** A button that opens goton's Telegram Mini App. */
+export interface MiniAppButton {
+  text: string;
+  /** HTTPS only; Telegram refuses anything else. */
+  url: string;
+}
+
 /** Sends and receives Telegram Bot API messages. */
 export interface TelegramClientPort {
-  sendMessage(chatId: string, html: string, threadId?: number): Promise<void>;
+  /** `webApp` adds a button under the message that opens the mini app (private chats only). */
+  sendMessage(
+    chatId: string,
+    html: string,
+    threadId?: number,
+    webApp?: MiniAppButton,
+  ): Promise<void>;
+  /** Makes the menu button of every private chat with the bot open the mini app. */
+  setMenuButton?(button: MiniAppButton): Promise<void>;
   /** Long-polls for updates after `offset`; returns them (possibly none). */
   getUpdates(offset: number, timeoutSec: number): Promise<TelegramUpdate[]>;
   /** The bot's username, for commands addressed as /price@bot. */
@@ -86,6 +101,8 @@ export interface TelegramBotConfig {
   docsUrl: string;
   /** Hour (0-23, US Eastern time) the daily digest is posted; null turns it off. */
   digestHourEt: number | null;
+  /** The Telegram Mini App (goton.fun/tg); unset leaves the bot without mini app buttons. */
+  miniAppUrl?: string;
 }
 
 /** Replies to commands in the group at most this often (anti-spam). */
@@ -110,6 +127,22 @@ export class TelegramBotService {
     private readonly config: TelegramBotConfig,
     private readonly now: () => number = Date.now,
   ) {}
+
+  private miniAppButton(): MiniAppButton | undefined {
+    const url = this.config.miniAppUrl;
+    return url?.startsWith('https://') ? { text: 'Open goton', url } : undefined;
+  }
+
+  /**
+   * Points the bot's menu button (private chats) at the mini app. Returns false when no mini app
+   * is configured.
+   */
+  async setupMiniApp(): Promise<boolean> {
+    const button = this.miniAppButton();
+    if (!button || !this.deps.client.setMenuButton) return false;
+    await this.deps.client.setMenuButton(button);
+    return true;
+  }
 
   private officialTokens() {
     return this.deps.networks.filter(
@@ -341,7 +374,10 @@ export class TelegramBotService {
       const html = await this.reply(message.text);
       if (!html) continue;
       if (isGroup) this.lastCommandAt = this.now();
-      await this.deps.client.sendMessage(chatId, html, message.message_thread_id);
+      // Telegram allows mini app buttons in private chats only.
+      const command = isGroup ? null : parseCommand(message.text, this.username);
+      const webApp = command === 'start' || command === 'help' ? this.miniAppButton() : undefined;
+      await this.deps.client.sendMessage(chatId, html, message.message_thread_id, webApp);
     }
   }
 
