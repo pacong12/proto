@@ -12,7 +12,7 @@ Goton adalah launchpad kripto non-kustodial terdesentralisasi yang mendukung **R
 
 ### Apakah pengembang dapat melakukan rug pull atau menguras likuiditas?
 
-**Tidak bisa.** Seluruh posisi likuiditas pool dicetak langsung ke dalam smart contract terbuka `LiquidityLocker.sol` dan dikunci secara permanen selamanya. Tidak ada fungsi pembuka kunci, backdoor, atau kunci admin penarikan.
+**Tidak bisa.** Likuiditas dicetak ke posisi Uniswap v4 yang dipegang kontrak open-source Goton (`GotonV4Graduator` di Robinhood Chain, factory peluncuran di Arc dan Elysium), dan tidak satu pun bisa menariknya. Ada satu pengecualian sempit di Robinhood Chain: jika bonding curve mencapai target graduasi tetapi pemindahannya ke Uniswap terus gagal selama 180 hari, multisig 2-of-3 milik protokol dapat menarik ETH dan token curve tersebut agar tidak terkunci selamanya.
 
 ### Dompet apa saja yang didukung?
 
@@ -54,7 +54,7 @@ Explore menampilkan semua token. Memestock hanya menampilkan peluncuran dengan t
 
 ### Apakah ada batasan saat menjual token?
 
-**Tidak pernah ada batasan.** Pengguna dapat menjual token mereka kapan saja. Goton tidak pernah menerapkan penguncian saldo (_lockup_), jeda penarikan (_cooldown_), maupun pembekuan transfer pada pemegang token.
+**Tidak ada penguncian atau masa tunggu.** Anda dapat menjual kapan saja, dengan satu pengecualian: saat terjadi insiden, multisig protokol atau guardian daruratnya dapat menjeda swap di semua pool Goton paling lama 3 hari, setelah itu trading berjalan lagi dengan sendirinya, dan jeda baru baru bisa dimulai 3 hari setelah jeda sebelumnya seharusnya berakhir. Penjualan di bonding curve Robinhood Chain tidak pernah dijeda.
 
 ---
 
