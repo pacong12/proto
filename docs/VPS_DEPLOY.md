@@ -80,6 +80,47 @@ Trade disimpan dengan id `txHash-logIndex`, jadi menjalankan ulang aman.
 
 ---
 
+## Backup off-site ke Cloudflare R2 (GT-05)
+
+API menulis backup harian `VACUUM INTO` ke `/app/data/backups` (7 terakhir). Dengan variabel di
+bawah, setiap backup juga dienkripsi AES-256-GCM di VPS lalu diunggah ke R2. Tanpa variabel ini,
+log API mencatat peringatan `off-site backup not configured`.
+
+1. Cloudflare > R2: buat bucket privat `goton-backups`. Di **Settings > Object lifecycle rules**,
+   tambahkan aturan hapus objek setelah 30 hari.
+2. R2 > Manage API tokens: buat token **Object Read & Write** khusus bucket itu. Catat Access Key
+   ID, Secret Access Key, dan endpoint `https://<account-id>.r2.cloudflarestorage.com`.
+3. Buat kunci enkripsi sekali dan simpan juga di password manager tim. Tanpa kunci ini backup
+   tidak bisa dibuka:
+
+```bash
+openssl rand -hex 32
+```
+
+4. Tambahkan ke `.env` di VPS (atau sebagai Docker secret lewat `*_FILE`), lalu restart API:
+
+```bash
+BACKUP_S3_ENDPOINT=https://<account-id>.r2.cloudflarestorage.com
+BACKUP_S3_BUCKET=goton-backups
+BACKUP_S3_ACCESS_KEY_ID=...
+BACKUP_S3_SECRET_ACCESS_KEY=...
+BACKUP_ENCRYPTION_KEY=<64 karakter hex>
+```
+
+5. Setelah backup pertama (24 jam setelah start), log memuat `off-site backup uploaded as
+proto/...sqlite.enc`.
+
+**Uji restore setiap bulan** di mesin lain, jangan di VPS produksi:
+
+```bash
+bun run --env-file=.env scripts/restore-backup.ts proto/<nama objek>.sqlite.enc ./restored.sqlite
+sqlite3 ./restored.sqlite "PRAGMA quick_check; SELECT COUNT(*) FROM tokens;"
+```
+
+Untuk pemulihan sungguhan: hentikan API, ganti `/app/data/proto.sqlite` dengan file hasil restore
+(hapus `-wal` dan `-shm` lama), lalu start API. Data yang lebih baru dari backup di-index ulang dari
+chain; komentar dan data sosial setelah backup hilang.
+
 ## GitHub Secrets yang Digunakan
 
 Pastikan secrets berikut telah diisi di **GitHub Repository** -> **Settings** -> **Secrets and variables** -> **Actions**:

@@ -16,6 +16,11 @@ import { CHAINS, nativeWeiPerQuoteUnit } from '@goton/shared-types';
 import { rpcTransport } from '../core';
 import { subscribeLaunchEvents } from '../core/launch-events';
 import { readSecret } from '../core/secrets';
+import {
+  offsiteBackupFromEnv,
+  shipBackup,
+  type OffsiteBackup,
+} from '../core/sqlite/offsite-backup';
 import { nextPollDelay } from './poll-delay';
 import {
   repository,
@@ -319,10 +324,26 @@ export function startBackgroundJobs(): void {
   const DB_BACKUP_INTERVAL_MS = Number(envOr('DB_BACKUP_INTERVAL_MS', String(24 * 60 * 60_000)));
   const DB_BACKUP_KEEP = Number(envOr('DB_BACKUP_KEEP', '7'));
   if (DB_BACKUP_INTERVAL_MS > 0 && process.env.NODE_ENV !== 'test') {
-    setInterval(() => {
+    // GT-05: an encrypted copy of each backup also goes to R2 when BACKUP_S3_* is configured.
+    let offsite: OffsiteBackup | null = null;
+    try {
+      offsite = offsiteBackupFromEnv();
+      if (!offsite)
+        logger.warn('[SQLite] off-site backup not configured; backups stay on this disk');
+    } catch (e) {
+      logger.error('[SQLite] off-site backup disabled', {
+        error: { name: (e as Error).name, message: (e as Error).message },
+      });
+    }
+    setInterval(async () => {
       try {
         const file = repository.backup(DB_BACKUP_KEEP);
-        if (file) logger.info(`[SQLite] backup written to ${file}`);
+        if (!file) return;
+        logger.info(`[SQLite] backup written to ${file}`);
+        if (offsite) {
+          const objectKey = await shipBackup(file, offsite);
+          logger.info(`[SQLite] off-site backup uploaded as ${objectKey}`);
+        }
       } catch (e) {
         logger.error('[SQLite] backup failed', {
           error: { name: (e as Error).name, message: (e as Error).message },
