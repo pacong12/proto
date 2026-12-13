@@ -23,7 +23,15 @@ export const ROBINHOOD_NETWORK: NetworkConfig = {
     decimals: 18,
   },
   rpcUrl: getEnv('ROBINHOOD_RPC_URL', 'https://rpc.mainnet.chain.robinhood.com'),
-  rpcUrls: [getEnv('ROBINHOOD_RPC_URL', 'https://rpc.mainnet.chain.robinhood.com')],
+  // ROBINHOOD_RPC_URL first (a provider endpoint in production), then the official public RPC as
+  // its fallback. Keyless third-party endpoints are left out (tested 2026-12-13): publicnode only
+  // serves logs for the last ~100 blocks, dRPC and Tatum cap eth_getLogs at 100 blocks and thirdweb
+  // rate-limits at once; none can catch up after a restart, and a lagging one can answer an empty
+  // log range for blocks it has not seen yet.
+  rpcUrls: [
+    getEnv('ROBINHOOD_RPC_URL', 'https://rpc.mainnet.chain.robinhood.com'),
+    'https://rpc.mainnet.chain.robinhood.com',
+  ],
   // Several Indonesian ISPs block the RPC hostname; the app retries through goton.fun's worker.
   rpcProxyPath: '/rpc/robinhood',
   blockTimeMs: 250,

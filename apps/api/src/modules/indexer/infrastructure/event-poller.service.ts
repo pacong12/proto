@@ -1,7 +1,7 @@
 import { PublicClient } from 'viem';
 import { DEFAULT_NETWORK, type LaunchedTokenEntity, type NetworkConfig } from '@goton/shared-types';
 import { TokenRepositoryPort } from '../../../core/ports/token.repository.port';
-import { isRateLimited } from '../../../core/rpc';
+import { isRateLimited, isTransientRpcError } from '../../../core/rpc';
 import type { ChainIndexerPort } from '../../tokens';
 import { PriceFeedPort } from '../../../core/ports/price-feed.port';
 import { CalculatePricingUseCase } from '../../tokens';
@@ -164,14 +164,19 @@ export class EventPollerService {
       // viem reports an HTTP 429 as `status`, not `code`: missed, five of them skipped the range.
       const rateLimited = isRateLimited(error);
       // A range that keeps failing (e.g. one malformed log) must not stall indexing forever:
-      // after MAX_RANGE_ATTEMPTS the range is skipped, loudly. A rate-limited RPC says nothing
-      // about the range, and skipping it would lose its launches and trades for good.
+      // after MAX_RANGE_ATTEMPTS the range is skipped, loudly. A rate limit, a timeout or a dropped
+      // connection says nothing about the range, and skipping it would lose its launches and trades
+      // for good, so those failures are not counted. On 2026-12-13 a rate-limited RPC mixed 429s
+      // and timeouts, and the timeout after nine 429s skipped 2,000 Robinhood blocks.
+      const transient = rateLimited || isTransientRpcError(error);
       const failedStart =
         fromBlock ?? (this.context.lastPolledBlock > 0n ? this.context.lastPolledBlock + 1n : 0n);
-      this.rangeFailures = this.failedRangeStart === failedStart ? this.rangeFailures + 1 : 1;
-      this.failedRangeStart = failedStart;
+      if (!transient) {
+        this.rangeFailures = this.failedRangeStart === failedStart ? this.rangeFailures + 1 : 1;
+        this.failedRangeStart = failedStart;
+      }
       if (
-        !rateLimited &&
+        !transient &&
         this.rangeFailures >= MAX_RANGE_ATTEMPTS &&
         fromBlock === undefined &&
         currentBlock > 0n
