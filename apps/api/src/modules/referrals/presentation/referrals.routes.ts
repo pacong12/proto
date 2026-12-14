@@ -6,7 +6,7 @@ import type { AppContainer } from '../../../app/container';
 
 /** HTTP routes of the referrals module: off-chain, first-touch referral attribution. */
 export function registerReferralsRoutes(router: Router, deps: AppContainer): void {
-  const { repository, cache, inviteCardService } = deps;
+  const { repository, cache, inviteCardService, referralRewardsService } = deps;
 
   // GET /api/referrals/:wallet/card.png — the wallet's shareable invite card.
   router.on(
@@ -31,6 +31,21 @@ export function registerReferralsRoutes(router: Router, deps: AppContainer): voi
         });
       }),
   );
+
+  // GET /api/referrals/rewards?referrer=0x.. — the referrer's accrued rewards (ADR 004).
+  router.on('GET', '/api/referrals/rewards', async ({ url, replyError, replyEnvelope }) => {
+    const referrer = url.searchParams.get('referrer') ?? '';
+    if (!isAddress(referrer)) {
+      return replyError('INVALID_ADDRESS', 'A valid referrer is required', 400);
+    }
+    const { value } = await readThrough(
+      cache,
+      `referral:rewards:${referrer.toLowerCase()}`,
+      60,
+      () => referralRewardsService.forReferrer(referrer),
+    );
+    return replyEnvelope(ok(value));
+  });
 
   // GET /api/referrals?referrer=0x.. — how many wallets this referrer has referred.
   router.on('GET', '/api/referrals', async ({ url, replyError, replyEnvelope }) => {

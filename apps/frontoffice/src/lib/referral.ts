@@ -123,3 +123,32 @@ export async function fetchReferralStats(referrer: string): Promise<ReferralStat
     return { count: 0, referees: [] };
   }
 }
+
+/** A referrer's accrued rewards on one chain, in that chain's quote asset (ADR 004). */
+export interface ReferralChainReward {
+  chainId: number;
+  quoteSymbol: string;
+  reward: number;
+  rewardUsd: number;
+  trades: number;
+}
+
+export interface ReferralRewards {
+  rateBps: number;
+  partner: boolean;
+  windowDays: number;
+  activeReferees: number;
+  chains: ReferralChainReward[];
+  totalRewardUsd: number;
+}
+
+export async function fetchReferralRewards(referrer: string): Promise<ReferralRewards | null> {
+  try {
+    const res = await apiFetch<{ success: boolean; data: ReferralRewards }>(
+      `/api/referrals/rewards?referrer=${referrer}`,
+    );
+    return res.success ? res.data : null;
+  } catch {
+    return null;
+  }
+}

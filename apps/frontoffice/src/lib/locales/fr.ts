@@ -32,6 +32,10 @@ const messages: Record<string, string> = {
   referralReferred: 'Parrainés',
   referralNone: "Personne pour l'instant. Partage ton lien pour commencer.",
   referralMore: '+{count} de plus',
+  referralEarned: 'Gagné (est.)',
+  referralRate: 'Vous gagnez {rate} % des frais du protocole de chaque ami pendant {days} jours.',
+  referralClaimSoon:
+    "Les récompenses sont estimées jusqu'au paiement. Les réclamations ouvrent bientôt.",
   alertsTitle: 'Alertes de prix',
   alertConnectWallet: 'Connectez votre portefeuille pour creer des alertes',
   alertKindPrice: 'Prix',
