@@ -69,6 +69,24 @@ supply mechanism, never with price targets, and must follow the solvency rules a
 Creators can still choose burn or buyback splits for their own tokens through the existing creator
 split; that is the creator's decision about their token, not a goton program.
 
+### 4. Worked example (2026-12-15)
+
+Assumptions: fixed costs about $200 a month (VPS, RPC, domains); half of the volume on bonding
+curves (1% protocol fee) and half in v4 pools (0.3%), so 0.65% of volume on average; half of the
+users referred, a fifth of those by partners; a 10% growth budget.
+
+| Active users | Monthly volume | Protocol fees | Referral | Growth | Treasury | Treasury minus costs |
+| ------------ | -------------- | ------------- | -------- | ------ | -------- | -------------------- |
+| 5 (today)    | $100           | $0.65         | $0.04    | $0.07  | $0.55    | -$199                |
+| 100          | $10,000        | $65           | $3.90    | $6.50  | $55      | -$145                |
+| 1,000        | $150,000       | $975          | $59      | $98    | $819     | +$619                |
+| 10,000       | $1,000,000     | $6,500        | $390     | $650   | $5,460   | +$5,260              |
+| 100,000      | $10,000,000    | $65,000       | $3,900   | $6,500 | $54,600  | +$54,400             |
+
+Worst case at 10,000 users (everyone referred by partners, growth at 20%): $1,300 referral, $1,300
+growth, $3,900 (60%) treasury. Break-even is about $37,000 of monthly volume. Below it, rule 3
+defers referral payouts, so the program costs nothing until goton covers its own costs.
+
 ## Consequences
 
 - Referral rewards can never bankrupt goton: they are a share of fees already received, capped per
