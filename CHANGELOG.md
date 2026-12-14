@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.26.0](https://github.com/pacong12/proto/compare/v0.25.1...v0.26.0) (2026-12-14)
+
+
+### Features
+
+* **api:** add referral rewards accrual and show earnings on the profile ([#394](https://github.com/pacong12/proto/issues/394)) ([6cd7750](https://github.com/pacong12/proto/commit/6cd7750c4bec0176bd805b7bf1c5ddddb6f2e691))
+
+
+### Bug Fixes
+
+* **infra:** pass the referral reward settings to the api container ([#396](https://github.com/pacong12/proto/issues/396)) ([a0a8573](https://github.com/pacong12/proto/commit/a0a857343dcc30200dde61e8a1aed5ba8e49fe18))
+
 ## [0.25.1](https://github.com/pacong12/proto/compare/v0.25.0...v0.25.1) (2026-12-13)
 
 
