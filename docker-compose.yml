@@ -118,6 +118,9 @@ services:
       - TELEGRAM_BUY_MIN_USD=${TELEGRAM_BUY_MIN_USD:-}
       - TELEGRAM_DIGEST_HOUR_ET=${TELEGRAM_DIGEST_HOUR_ET:-}
       - TELEGRAM_MINI_APP=${TELEGRAM_MINI_APP:-}
+      # Referral rewards (docs/ADR/004-referral-rewards.md): team wallets and partner referrers.
+      - REFERRAL_EXCLUDE=${REFERRAL_EXCLUDE:-}
+      - REFERRAL_PARTNERS=${REFERRAL_PARTNERS:-}
     secrets:
       - keeper_private_key
       - telegram_bot_token
