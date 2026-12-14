@@ -12,4 +12,26 @@ export interface ReferralStorePort {
     referrer: string,
     limit?: number,
   ): Promise<{ count: number; referees: Array<{ referee: string; createdAt: number }> }>;
+  /** Every referee of a referrer, with when it was referred (ms). */
+  getAllReferees?(referrer: string): Promise<Array<{ referee: string; createdAt: number }>>;
+  /** Trades that may earn the referrer a reward (ADR 004), within `windowMs` of each referral. */
+  getReferralRewardTrades?(referrer: string, windowMs: number): Promise<ReferralRewardTrade[]>;
+}
+
+/** A trade joined with the referral it may reward and its token's network hints. */
+export interface ReferralRewardTrade {
+  source: 'trade' | 'launch';
+  referee: string;
+  referredAt: number;
+  tokenAddress: string;
+  poolAddress: string;
+  trader: string;
+  quoteAmount: string;
+  tokenAmount: string;
+  priceUsd: number;
+  timestamp: number;
+  curveAddress: string | null;
+  pairedToken: string | null;
+  tokenPoolAddress: string | null;
+  version: string | null;
 }

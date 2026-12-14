@@ -22,6 +22,33 @@
         </div>
       </div>
 
+      <!-- Accrued referral rewards (ADR 004): an estimate until paid. -->
+      <div v-if="rewards" class="rounded-lg border border-border p-3 space-y-1.5">
+        <div class="flex items-baseline justify-between gap-2">
+          <span class="text-xs text-muted-foreground">{{ t('referralEarned') }}</span>
+          <span class="text-sm font-semibold text-foreground tabular-nums">
+            {{ formatUsd(rewards.totalRewardUsd) }}
+          </span>
+        </div>
+        <div
+          v-for="c in rewards.chains"
+          :key="c.chainId"
+          class="flex items-baseline justify-between gap-2 text-xs text-muted-foreground tabular-nums"
+        >
+          <span>{{ chainName(c.chainId) }}</span>
+          <span>{{ formatQuote(c.reward) }} {{ c.quoteSymbol }}</span>
+        </div>
+        <p class="text-xs text-muted-foreground leading-snug">
+          {{
+            t('referralRate', {
+              rate: String(rewards.rateBps / 100),
+              days: String(rewards.windowDays),
+            })
+          }}
+          {{ t('referralClaimSoon') }}
+        </p>
+      </div>
+
       <!-- The shareable invite card: name, photo and a QR of the link. Hidden if it fails. -->
       <div
         v-if="cardState !== 'failed'"
@@ -104,7 +131,15 @@ import { Jazzicon } from '@/components/ui/avatar';
 import { useI18n } from '@/lib/i18n';
 import { SITE } from '@/lib/site';
 import { formatRelativeTime } from '@/lib/utils';
-import { fetchReferralStats, referralCode, withReferral, type ReferralStats } from '@/lib/referral';
+import {
+  fetchReferralRewards,
+  fetchReferralStats,
+  referralCode,
+  withReferral,
+  type ReferralRewards,
+  type ReferralStats,
+} from '@/lib/referral';
+import { SUPPORTED_CHAINS } from '@goton/shared-types';
 
 /** The owner's invite button: copy the referral link, see who it brought in. */
 const props = defineProps<{ wallet: string }>();
@@ -112,6 +147,21 @@ const { t } = useI18n();
 
 const RECENT_LIMIT = 5;
 const stats = ref<ReferralStats>({ count: 0, referees: [] });
+const rewards = ref<ReferralRewards | null>(null);
+
+const usd = new Intl.NumberFormat('en-US', {
+  style: 'currency',
+  currency: 'USD',
+  maximumFractionDigits: 2,
+});
+const formatUsd = (v: number) => (v > 0 && v < 0.01 ? '<$0.01' : usd.format(v));
+const formatQuote = (v: number) =>
+  v === 0
+    ? '0'
+    : v < 0.000001
+      ? '<0.000001'
+      : v.toLocaleString('en-US', { maximumSignificantDigits: 4 });
+const chainName = (id: number) => SUPPORTED_CHAINS[id]?.name ?? String(id);
 const copied = ref(false);
 
 const link = computed(() => withReferral(`${SITE.appUrl}/`, props.wallet));
@@ -154,7 +204,13 @@ const recent = computed(() =>
 );
 
 async function load() {
-  if (props.wallet) stats.value = await fetchReferralStats(props.wallet);
+  if (!props.wallet) return;
+  const [s, r] = await Promise.all([
+    fetchReferralStats(props.wallet),
+    fetchReferralRewards(props.wallet),
+  ]);
+  stats.value = s;
+  rewards.value = r;
 }
 onMounted(load);
 watch(() => props.wallet, load);

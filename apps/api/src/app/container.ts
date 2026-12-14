@@ -37,7 +37,11 @@ import {
 } from '../modules/trades';
 import { DexScreenerService, GeckoTerminalService } from '../modules/dex';
 import { createPnlService } from '../modules/pnl';
-import { createInviteCardService } from '../modules/referrals';
+import {
+  createInviteCardService,
+  parseWalletList,
+  ReferralRewardsService,
+} from '../modules/referrals';
 import { ExternalSwapService, UniswapTradingApiClient, parseIntegratorFee } from '../modules/swap';
 import { CommunityService } from '../modules/community';
 import { readSecret } from '../core/secrets';
@@ -148,6 +152,16 @@ export const inviteCardService = createInviteCardService(
   ipfsService,
   siteUrls,
 );
+
+/**
+ * Referral rewards (ADR 004). REFERRAL_EXCLUDE lists team wallets that never earn or count;
+ * REFERRAL_PARTNERS lists referrers the team approved for the partner rate.
+ */
+export const referralRewardsService = new ReferralRewardsService({
+  referrals: repository,
+  excluded: parseWalletList(process.env.REFERRAL_EXCLUDE),
+  partners: parseWalletList(process.env.REFERRAL_PARTNERS),
+});
 
 /** One event poller per supported chain, keyed by chain ID. */
 export const pollers = new Map(

@@ -144,6 +144,10 @@ export class SqliteTokenRepository implements TokenRepositoryPort {
     this.referrals.getReferrerOf(...args);
   getReferralStats: SqliteReferralStore['getReferralStats'] = (...args) =>
     this.referrals.getReferralStats(...args);
+  getAllReferees: SqliteReferralStore['getAllReferees'] = (...args) =>
+    this.referrals.getAllReferees(...args);
+  getReferralRewardTrades: SqliteReferralStore['getReferralRewardTrades'] = (...args) =>
+    this.referrals.getReferralRewardTrades(...args);
   savePriceAlert: SqliteAlertStore['savePriceAlert'] = (...args) =>
     this.alerts.savePriceAlert(...args);
   listPriceAlerts: SqliteAlertStore['listPriceAlerts'] = (...args) =>
