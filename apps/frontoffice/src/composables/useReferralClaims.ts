@@ -12,7 +12,6 @@ export const referralClaimsAbi = [
     name: 'claim',
     stateMutability: 'nonpayable',
     inputs: [
-      { name: 'account', type: 'address' },
       { name: 'cumulativeAmount', type: 'uint256' },
       { name: 'proof', type: 'bytes32[]' },
     ],
@@ -57,7 +56,8 @@ export interface ReferralClaimState {
 
 /**
  * Referral reward claims on every chain: the API serves proofs under the two newest trees, and
- * the contract decides which root is live. Claiming pays the connected wallet.
+ * the contract decides which root is live. Only the wallet that earned the rewards can claim them,
+ * and the contract pays that wallet.
  */
 export function useReferralClaims(account: Ref<`0x${string}` | null>) {
   const states = ref<ReferralClaimState[]>([]);
@@ -135,16 +135,21 @@ export function useReferralClaims(account: Ref<`0x${string}` | null>) {
       const wallet = account.value;
       if (!live || !wallet || state.claimable === 0n) throw new Error('Nothing to claim yet');
       await switchOrAddNetwork(state.network);
-      const hash = await sendWalletTransaction(state.network, ({ walletClient, account: from }) =>
-        walletClient.writeContract({
+      const hash = await sendWalletTransaction(state.network, ({ walletClient, account: from }) => {
+        // The contract pays msg.sender against its own leaf, so the signing wallet must be the
+        // wallet the proof belongs to.
+        if (from.toLowerCase() !== wallet.toLowerCase()) {
+          throw new Error('Switch to the wallet that earned these rewards and retry.');
+        }
+        return walletClient.writeContract({
           address: live.contract,
           abi: referralClaimsAbi,
           functionName: 'claim',
-          args: [wallet, BigInt(live.amount), live.proof],
+          args: [BigInt(live.amount), live.proof],
           account: from,
           chain: walletClient.chain,
-        }),
-      );
+        });
+      });
       await load();
       return hash;
     });

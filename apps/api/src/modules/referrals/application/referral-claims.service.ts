@@ -9,7 +9,7 @@ export interface AccountClaim {
   contract: `0x${string}`;
   epoch: number;
   root: Hex;
-  /** Cumulative amount in wei: the `cumulativeAmount` argument of claim(). */
+  /** Cumulative amount in wei: the `cumulativeAmount` argument of claim(), sent by `account` itself. */
   amount: string;
   proof: Hex[];
 }
