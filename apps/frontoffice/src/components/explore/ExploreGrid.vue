@@ -46,11 +46,14 @@
                   />
                 </div>
                 <div class="truncate">
-                  <h3
-                    class="font-semibold text-base text-foreground truncate group-hover:underline underline-offset-2"
-                  >
-                    {{ item.token.name }}
-                  </h3>
+                  <div class="flex items-center gap-1.5 min-w-0">
+                    <h3
+                      class="font-semibold text-base text-foreground truncate group-hover:underline underline-offset-2"
+                    >
+                      {{ item.token.name }}
+                    </h3>
+                    <OfficialTokenBadge :token="item.token" />
+                  </div>
                   <div class="flex items-center gap-1.5 text-sm text-muted-foreground">
                     <span>{{ item.token.symbol }}</span>
                     <span>&middot;</span>
@@ -186,6 +189,7 @@ import { Progress } from '@/components/ui/progress';
 import { Pagination } from '@/components/ui/pagination';
 import TaxTooltip from '@/components/ui/TaxTooltip.vue';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
+import OfficialTokenBadge from '@/components/ui/OfficialTokenBadge.vue';
 import { formatRelativeTime, formatCompactUsd, getChainIcon, formatMarketCap } from '@/lib/utils';
 import { useTokenStore } from '@/composables/useTokenStore';
 import { hasCurve } from './curve';

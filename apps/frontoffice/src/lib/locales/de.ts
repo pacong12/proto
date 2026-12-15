@@ -47,6 +47,15 @@ const messages: Record<string, string> = {
   leaderboardTrades: '{count} Trades',
   leaderboardTokens: '{count} Token',
   tokenCardSave: 'Karte',
+  officialToken: 'Offiziell',
+  officialTokenHint: 'Der Haupt-$GOTON, vom goton-Team gestartet.',
+  communityToken: 'Community',
+  communityTokenHint:
+    'Ein GOTON-Community-Token des goton-Teams mit 2 % Handelssteuer an das Team.',
+  notOfficialToken: 'Nicht offiziell',
+  notOfficialTokenHint: 'Dieser Token nutzt den Namen GOTON, ist aber nicht der offizielle $GOTON.',
+  notOfficialTokenBanner:
+    'Das ist nicht der offizielle $GOTON. Der offizielle $GOTON auf {chain} ist',
   alertsTitle: 'Preis-Alarme',
   alertConnectWallet: 'Wallet verbinden, um Alarme zu setzen',
   alertKindPrice: 'Preis',

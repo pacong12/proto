@@ -111,6 +111,7 @@
             <span class="text-sm sm:text-base font-bold text-muted-foreground">
               ${{ currentToken.symbol }}
             </span>
+            <OfficialTokenBadge :token="currentToken" />
             <!-- Pin / Star Watchlist Button (Pons style) -->
             <button
               type="button"
@@ -169,6 +170,17 @@
               </Tooltip>
             </TooltipProvider>
           </div>
+
+          <!-- A different token using the GOTON name or ticker: point to the real one. -->
+          <p
+            v-if="impostorOf"
+            class="text-xs sm:text-sm rounded-lg px-3 py-2 bg-amber-500/10 text-amber-700 dark:text-amber-300 max-w-2xl"
+          >
+            {{ t('notOfficialTokenBanner', { chain: impostorOf.chainName }) }}
+            <RouterLink :to="`/token/${impostorOf.address}`" class="font-mono underline">
+              {{ shortenAddress(impostorOf.address) }}
+            </RouterLink>
+          </p>
 
           <!-- 1-2 Line Token Description -->
           <p
@@ -305,7 +317,7 @@ import {
   Lock,
   Download,
 } from 'lucide-vue-next';
-import { ref, toRef } from 'vue';
+import { computed, ref, toRef } from 'vue';
 import { API_BASE_URL } from '@/lib/api-client';
 import { referralCode } from '@/lib/referral';
 import { toast } from '@/components/ui/sonner';
@@ -316,6 +328,8 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/comp
 import { useCommunityRedirect } from '@/composables/useCommunityRedirect';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
 import PriceAlertPopover from './PriceAlertPopover.vue';
+import OfficialTokenBadge from '@/components/ui/OfficialTokenBadge.vue';
+import { mainOfficialToken, officialTokenStatus } from '@/lib/official-token';
 import { shortenAddress, formatRelativeTime, getChainIcon } from '@/lib/utils';
 import type { LaunchedTokenEntity, TokenMarketData, NetworkConfig } from '@goton/shared-types';
 
@@ -337,6 +351,11 @@ const props = withDefaults(defineProps<Props>(), {
   linkCopied: false,
   copied: false,
 });
+
+/** The main $GOTON, when this page is a different token using the GOTON name or ticker. */
+const impostorOf = computed(() =>
+  officialTokenStatus(props.currentToken) === 'impostor' ? mainOfficialToken() : null,
+);
 
 const { t } = useI18n();
 
