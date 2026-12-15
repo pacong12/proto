@@ -1,5 +1,15 @@
 # Changelog
 
+## [0.27.0](https://github.com/pacong12/proto/compare/v0.26.0...v0.27.0) (2026-12-15)
+
+
+### Features
+
+* **api:** add a share card for every token and use it as the link preview ([#401](https://github.com/pacong12/proto/issues/401)) ([73b77a6](https://github.com/pacong12/proto/commit/73b77a6f83b54526587a1cb5c5fc133c2c163770))
+* **api:** add a weekly and monthly leaderboard of traders, creators and referrers ([#400](https://github.com/pacong12/proto/issues/400)) ([5632abd](https://github.com/pacong12/proto/commit/5632abdcc6c52098614724449fbb12e634446c68))
+* **api:** let creator groups track goton tokens with the Telegram bot ([#398](https://github.com/pacong12/proto/issues/398)) ([3778078](https://github.com/pacong12/proto/commit/3778078ffeb83396f44e2fa31decf7329f2604d9))
+* **frontoffice:** mark the official $GOTON and warn on copycat GOTON tokens ([#399](https://github.com/pacong12/proto/issues/399)) ([5edfcca](https://github.com/pacong12/proto/commit/5edfcca8d76cf89820afa829563ee1f917d49a65))
+
 ## [0.26.0](https://github.com/pacong12/proto/compare/v0.25.1...v0.26.0) (2026-12-14)
 
 
