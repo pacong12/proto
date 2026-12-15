@@ -121,6 +121,15 @@ export const router = createRouter({
       component: () => import('@/pages/AnalyticsPage.vue'),
     },
     {
+      path: '/referrals',
+      alias: ['/referral', '/invite'],
+      name: 'referrals',
+      meta: {
+        seo: SEO_PAGES['/referrals'],
+      },
+      component: () => import('@/pages/ReferralsPage.vue'),
+    },
+    {
       path: '/u/:address?',
       alias: ['/profile/:address?', '/user/:address?', '/@:address?'],
       name: 'profile',

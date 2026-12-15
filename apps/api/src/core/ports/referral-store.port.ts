@@ -16,6 +16,21 @@ export interface ReferralStorePort {
   getAllReferees?(referrer: string): Promise<Array<{ referee: string; createdAt: number }>>;
   /** Trades that may earn the referrer a reward (ADR 004), within `windowMs` of each referral. */
   getReferralRewardTrades?(referrer: string, windowMs: number): Promise<ReferralRewardTrade[]>;
+  /**
+   * Every referral recorded up to `endsAt`, with the USD its referee traded and the tokens it
+   * launched between `startsAt` and `endsAt` (ms, inclusive). Feeds the Referral Race.
+   */
+  /** Every wallet that has referred at least one other. */
+  listReferrers?(): Promise<string[]>;
+  getReferralRaceRows?(startsAt: number, endsAt: number): Promise<ReferralRaceRow[]>;
+}
+
+/** A referral with what its referee did during a race window. */
+export interface ReferralRaceRow {
+  referrer: string;
+  referee: string;
+  tradeUsd: number;
+  launches: number;
 }
 
 /** A trade joined with the referral it may reward and its token's network hints. */

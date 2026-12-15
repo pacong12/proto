@@ -37,6 +37,8 @@ export const RESERVED_HANDLES: ReadonlySet<string> = new Set([
   'trade',
   'pnl',
   'analytics',
+  'referral',
+  'referrals',
   'u',
   'user',
   'users',

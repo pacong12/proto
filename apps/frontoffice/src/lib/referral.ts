@@ -152,3 +152,61 @@ export async function fetchReferralRewards(referrer: string): Promise<ReferralRe
     return null;
   }
 }
+
+/** One referrer on the Referral Race board. */
+export interface RaceStanding {
+  rank: number;
+  referrer: string;
+  valid: number;
+  total: number;
+  prize: number;
+}
+
+/** The Referral Race: rules, status, the top standings and the caller's own entry. */
+export interface ReferralRace {
+  status: 'upcoming' | 'live' | 'ended';
+  startsAt: number;
+  endsAt: number;
+  minUsd: number;
+  prizes: number[];
+  prizeSymbol: string;
+  totalPrize: number;
+  referrers: number;
+  standings: RaceStanding[];
+  you: RaceStanding | null;
+  updatedAt: number;
+}
+
+export async function fetchReferralRace(referrer?: string | null): Promise<ReferralRace | null> {
+  try {
+    const query = referrer ? `?referrer=${referrer}` : '';
+    const res = await apiFetch<{ success: boolean; data: ReferralRace }>(
+      `/api/referrals/race${query}`,
+    );
+    return res.success ? res.data : null;
+  } catch {
+    return null;
+  }
+}
+
+/** One chain's claim proof for an account (ADR 004 phase 2), as the API serves it. */
+export interface ReferralClaimProof {
+  chainId: number;
+  contract: `0x${string}`;
+  epoch: number;
+  root: `0x${string}`;
+  /** Cumulative amount in wei. */
+  amount: string;
+  proof: `0x${string}`[];
+}
+
+export async function fetchReferralClaimProofs(account: string): Promise<ReferralClaimProof[]> {
+  try {
+    const res = await apiFetch<{ success: boolean; data: { claims: ReferralClaimProof[] } }>(
+      `/api/referrals/claims?account=${account}`,
+    );
+    return res.success ? res.data.claims : [];
+  } catch {
+    return [];
+  }
+}

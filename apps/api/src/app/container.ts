@@ -40,6 +40,11 @@ import { createPnlService } from '../modules/pnl';
 import {
   createInviteCardService,
   parseWalletList,
+  claimTreesDir,
+  FileClaimTreeStore,
+  raceConfigFromEnv,
+  ReferralClaimsService,
+  ReferralRaceService,
   ReferralRewardsService,
 } from '../modules/referrals';
 import { LeaderboardService } from '../modules/leaderboard';
@@ -171,6 +176,26 @@ export const referralRewardsService = new ReferralRewardsService({
   excluded: parseWalletList(process.env.REFERRAL_EXCLUDE),
   partners: parseWalletList(process.env.REFERRAL_PARTNERS),
 });
+
+/**
+ * The Referral Race board. REFERRAL_RACE_* override the current race; REFERRAL_RACE_EXCLUDE adds
+ * wallets (such as the prize wallet) to the team wallets in REFERRAL_EXCLUDE.
+ */
+export const referralRaceService = new ReferralRaceService({
+  referrals: repository,
+  config: raceConfigFromEnv(process.env),
+  excluded: new Set([
+    ...parseWalletList(process.env.REFERRAL_EXCLUDE),
+    ...parseWalletList(
+      process.env.REFERRAL_RACE_EXCLUDE ?? '0xbc42a5c817516fc2721260b1d07212fac03bf0f4',
+    ),
+  ]),
+});
+
+/** Referral claims proofs (ADR 004 phase 2), from the trees in REFERRAL_CLAIMS_DIR. */
+export const referralClaimsService = new ReferralClaimsService(
+  new FileClaimTreeStore(claimTreesDir()),
+);
 
 /** Weekly and monthly leaders; team wallets (REFERRAL_EXCLUDE) never rank. */
 export const leaderboardService = new LeaderboardService(

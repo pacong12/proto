@@ -43,6 +43,11 @@ export const SEO_PAGES: Record<string, SeoCopy> = {
     description:
       'Protocol volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium.',
   },
+  '/referrals': {
+    title: 'Referrals',
+    description:
+      'Invite friends to goton and earn a share of the protocol fees they generate, plus the Referral Race standings.',
+  },
   '/swap': {
     title: 'Swap',
     description:

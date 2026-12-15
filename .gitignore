@@ -69,3 +69,6 @@ playwright-report/
 
 # Wrangler local dev state
 .wrangler/
+
+# Referral claims trees (API data)
+referral-claims/

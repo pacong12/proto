@@ -111,6 +111,12 @@
         <p v-if="stats.count > recent.length" class="text-xs text-muted-foreground mt-1.5 px-1.5">
           {{ t('referralMore', { count: String(stats.count - recent.length) }) }}
         </p>
+        <RouterLink
+          to="/referrals"
+          class="block text-xs font-semibold text-foreground hover:underline mt-2 px-1.5"
+        >
+          {{ t('referralsViewDetails') }}
+        </RouterLink>
       </div>
     </PopoverContent>
   </Popover>
