@@ -11,6 +11,9 @@ export * from './application/referral-rewards.service';
 export * from './domain/referral-rewards';
 export * from './application/referral-race.service';
 export * from './domain/referral-race';
+export * from './domain/referral-claims';
+export * from './application/referral-claims.service';
+export * from './infrastructure/file-claim-tree.store';
 
 /** The invite card service, rendered with resvg like the PnL card; photos read through ipfs. */
 export function createInviteCardService(

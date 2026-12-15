@@ -104,6 +104,13 @@ export class SqliteReferralStore implements ReferralStorePort {
     }));
   }
 
+  async listReferrers(): Promise<string[]> {
+    const rows = this.db
+      .prepare(`SELECT DISTINCT LOWER(referrer) AS referrer FROM referrals`)
+      .all() as Array<{ referrer: string }>;
+    return rows.map((r) => r.referrer);
+  }
+
   async getReferralRaceRows(startsAt: number, endsAt: number): Promise<ReferralRaceRow[]> {
     // Token createdAt is stored in ms; older rows in seconds are scaled up.
     const created = `(CASE WHEN k.createdAt < 100000000000 THEN k.createdAt * 1000 ELSE k.createdAt END)`;

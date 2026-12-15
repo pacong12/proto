@@ -40,7 +40,10 @@ import { createPnlService } from '../modules/pnl';
 import {
   createInviteCardService,
   parseWalletList,
+  claimTreesDir,
+  FileClaimTreeStore,
   raceConfigFromEnv,
+  ReferralClaimsService,
   ReferralRaceService,
   ReferralRewardsService,
 } from '../modules/referrals';
@@ -188,6 +191,11 @@ export const referralRaceService = new ReferralRaceService({
     ),
   ]),
 });
+
+/** Referral claims proofs (ADR 004 phase 2), from the trees in REFERRAL_CLAIMS_DIR. */
+export const referralClaimsService = new ReferralClaimsService(
+  new FileClaimTreeStore(claimTreesDir()),
+);
 
 /** Weekly and monthly leaders; team wallets (REFERRAL_EXCLUDE) never rank. */
 export const leaderboardService = new LeaderboardService(

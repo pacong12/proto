@@ -9,8 +9,14 @@ const RACE_TOP = 50;
 
 /** HTTP routes of the referrals module: off-chain, first-touch referral attribution. */
 export function registerReferralsRoutes(router: Router, deps: AppContainer): void {
-  const { repository, cache, inviteCardService, referralRewardsService, referralRaceService } =
-    deps;
+  const {
+    repository,
+    cache,
+    inviteCardService,
+    referralRewardsService,
+    referralRaceService,
+    referralClaimsService,
+  } = deps;
 
   // GET /api/referrals/:wallet/card.png — the wallet's shareable invite card.
   router.on(
@@ -72,6 +78,27 @@ export function registerReferralsRoutes(router: Router, deps: AppContainer): voi
         you: own,
       }),
     );
+  });
+
+  // GET /api/referrals/claims/<chainId>/<epoch>.json — a whole claims tree (the setRoot uri).
+  router.on(
+    'GET',
+    /^\/api\/referrals\/claims\/(\d{1,10})\/(\d{1,6})\.json$/,
+    async ({ replyError, replyJson }, [, chainId, epoch]) => {
+      const tree = await referralClaimsService.tree(Number(chainId), Number(epoch));
+      if (!tree) return replyError('NOT_FOUND', 'No such claims tree', 404);
+      return replyJson(tree);
+    },
+  );
+
+  // GET /api/referrals/claims?account=0x.. — the account's claim proofs on each chain (ADR 004
+  // phase 2), under the two newest trees; the app uses the one whose root is on-chain.
+  router.on('GET', '/api/referrals/claims', async ({ url, replyError, replyEnvelope }) => {
+    const account = url.searchParams.get('account') ?? '';
+    if (!isAddress(account)) {
+      return replyError('INVALID_ADDRESS', 'A valid account is required', 400);
+    }
+    return replyEnvelope(ok({ claims: await referralClaimsService.forAccount(account) }));
   });
 
   // GET /api/referrals?referrer=0x.. — how many wallets this referrer has referred.

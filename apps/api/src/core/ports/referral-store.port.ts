@@ -20,6 +20,8 @@ export interface ReferralStorePort {
    * Every referral recorded up to `endsAt`, with the USD its referee traded and the tokens it
    * launched between `startsAt` and `endsAt` (ms, inclusive). Feeds the Referral Race.
    */
+  /** Every wallet that has referred at least one other. */
+  listReferrers?(): Promise<string[]>;
   getReferralRaceRows?(startsAt: number, endsAt: number): Promise<ReferralRaceRow[]>;
 }
 
