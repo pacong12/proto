@@ -106,6 +106,7 @@ contract GotonReferralClaims {
         totalClaimed += amount;
         emit Claimed(account, amount, cumulativeAmount, epoch);
 
+        // slither-disable-next-line arbitrary-send-eth (the recipient is the account proven by the Merkle proof)
         (bool ok,) = account.call{value: amount}("");
         if (!ok) revert TransferFailed();
     }
