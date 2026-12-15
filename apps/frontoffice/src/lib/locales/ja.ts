@@ -48,6 +48,10 @@ const messages: Record<string, string> = {
   referralsClaimButton: '請求',
   referralsClaimNote:
     '請求は毎月の支払いとともに開始します。毎月チームがウォッシュトレードや同一人物のウォレットを確認し、請求可能額を公開します。',
+  referralsClaimed: '{amount} 請求済み',
+  referralsClaimPaused: '請求は一時停止中です。',
+  referralsClaimPending: '来月分の金額は公開済みで、支払いを待っています。',
+  referralsClaimDone: '報酬を請求しました',
   referralsYourReferrals: 'あなたの紹介',
   referralsViewDetails: '詳細を見る',
   raceTitle: '紹介レース',

@@ -48,6 +48,10 @@ const messages: Record<string, string> = {
   referralsClaimButton: 'Claim',
   referralsClaimNote:
     'Claims open with monthly payouts. Each month the team reviews referrals for wash trading and look-alike wallets, then publishes what you can claim.',
+  referralsClaimed: '{amount} claimed',
+  referralsClaimPaused: 'Claims are paused for now.',
+  referralsClaimPending: "Next month's amount is published and waiting for the payout.",
+  referralsClaimDone: 'Rewards claimed',
   referralsYourReferrals: 'Your referrals',
   referralsViewDetails: 'View details',
   raceTitle: 'Referral Race',

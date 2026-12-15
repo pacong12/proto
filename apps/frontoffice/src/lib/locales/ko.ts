@@ -47,6 +47,10 @@ const messages: Record<string, string> = {
   referralsClaimButton: '청구',
   referralsClaimNote:
     '청구는 월별 지급과 함께 열립니다. 매달 팀이 워시 트레이딩과 중복 지갑을 검토한 뒤 청구 가능 금액을 공개합니다.',
+  referralsClaimed: '{amount} 청구됨',
+  referralsClaimPaused: '청구가 일시 중지되었습니다.',
+  referralsClaimPending: '다음 달 금액이 공개되어 지급을 기다리고 있습니다.',
+  referralsClaimDone: '보상을 청구했습니다',
   referralsYourReferrals: '내 추천',
   referralsViewDetails: '자세히 보기',
   raceTitle: '추천 레이스',

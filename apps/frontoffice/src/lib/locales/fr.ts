@@ -49,6 +49,10 @@ const messages: Record<string, string> = {
   referralsClaimButton: 'Réclamer',
   referralsClaimNote:
     "Les réclamations ouvrent avec les paiements mensuels. Chaque mois, l'équipe vérifie les parrainages (wash trading, wallets jumeaux) puis publie ce que vous pouvez réclamer.",
+  referralsClaimed: '{amount} réclamé',
+  referralsClaimPaused: 'Les réclamations sont en pause pour le moment.',
+  referralsClaimPending: 'Le montant du mois prochain est publié et attend le paiement.',
+  referralsClaimDone: 'Récompenses réclamées',
   referralsYourReferrals: 'Vos filleuls',
   referralsViewDetails: 'Voir le détail',
   raceTitle: 'Course au parrainage',

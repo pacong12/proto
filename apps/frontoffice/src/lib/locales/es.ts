@@ -49,6 +49,10 @@ const messages: Record<string, string> = {
   referralsClaimButton: 'Reclamar',
   referralsClaimNote:
     'Los reclamos abren con pagos mensuales. Cada mes el equipo revisa los referidos por wash trading y wallets duplicadas y publica lo que puedes reclamar.',
+  referralsClaimed: '{amount} reclamado',
+  referralsClaimPaused: 'Los reclamos están en pausa por ahora.',
+  referralsClaimPending: 'El monto del próximo mes está publicado y espera el pago.',
+  referralsClaimDone: 'Recompensas reclamadas',
   referralsYourReferrals: 'Tus referidos',
   referralsViewDetails: 'Ver detalles',
   raceTitle: 'Carrera de referidos',

@@ -122,17 +122,49 @@
           </div>
           <Skeleton v-else-if="loading" class="h-16 w-full" />
 
-          <div class="rounded-xl border border-border p-4 space-y-2">
-            <div class="flex items-baseline justify-between gap-2">
-              <span class="text-sm font-semibold text-foreground">{{
-                t('referralsClaimable')
-              }}</span>
-              <span class="text-sm font-semibold text-foreground tabular-nums">{{
-                formatUsd(0)
-              }}</span>
+          <!-- Claims (ADR 004 phase 2): one row per chain with a published tree. -->
+          <div class="rounded-xl border border-border p-4 space-y-3">
+            <div class="text-sm font-semibold text-foreground">{{ t('referralsClaimable') }}</div>
+            <div
+              v-for="c in claims.states.value"
+              :key="c.network.chainId"
+              class="flex items-center justify-between gap-3"
+            >
+              <div class="min-w-0">
+                <div class="text-sm text-foreground tabular-nums">
+                  {{ formatWei(c.claimable) }} {{ c.network.nativeCurrency.symbol }}
+                </div>
+                <div class="text-xs text-muted-foreground">
+                  {{ c.network.name }}
+                  <template v-if="c.claimed > 0n">
+                    · {{ t('referralsClaimed', { amount: formatWei(c.claimed) }) }}
+                  </template>
+                </div>
+                <div v-if="c.paused" class="text-xs text-muted-foreground">
+                  {{ t('referralsClaimPaused') }}
+                </div>
+                <div v-else-if="c.pendingNext" class="text-xs text-muted-foreground">
+                  {{ t('referralsClaimPending') }}
+                </div>
+              </div>
+              <Button
+                size="sm"
+                class="h-9 rounded-lg cursor-pointer shrink-0"
+                :disabled="claims.busy.value || c.paused || c.claimable === 0n"
+                @click="onClaim(c)"
+              >
+                {{ t('referralsClaimButton') }}
+              </Button>
             </div>
-            <Button class="w-full h-9 rounded-lg" disabled>{{ t('referralsClaimButton') }}</Button>
-            <p class="text-xs text-muted-foreground leading-snug">{{ t('referralsClaimNote') }}</p>
+            <p
+              v-if="!claims.states.value.length && !claims.loading.value"
+              class="text-xs text-muted-foreground leading-snug"
+            >
+              {{ t('referralsClaimNote') }}
+            </p>
+            <p v-if="claims.error.value" class="text-xs text-destructive">
+              {{ claims.error.value }}
+            </p>
           </div>
         </section>
       </div>
@@ -258,6 +290,7 @@
 import { computed, onMounted, ref, watch } from 'vue';
 import { RouterLink } from 'vue-router';
 import { Check, Copy, Download } from 'lucide-vue-next';
+import { formatEther } from 'viem';
 import { SUPPORTED_CHAINS } from '@goton/shared-types';
 import { Button } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -265,6 +298,7 @@ import { Jazzicon } from '@/components/ui/avatar';
 import { toast } from '@/components/ui/sonner';
 import { userIdentity } from '@/composables/useProfiles';
 import { useWallet } from '@/composables/useWallet';
+import { useReferralClaims, type ReferralClaimState } from '@/composables/useReferralClaims';
 import { API_BASE_URL } from '@/lib/api-client';
 import { useI18n } from '@/lib/i18n';
 import { openXIntent } from '@/lib/share-x';
@@ -284,6 +318,7 @@ import {
 /** Referrals: invite link and card, referral count, estimated earnings, claims and the race. */
 const { t } = useI18n();
 const { account, openWallet } = useWallet();
+const claims = useReferralClaims(account);
 
 const stats = ref<ReferralStats>({ count: 0, referees: [] });
 const rewards = ref<ReferralRewards | null>(null);
@@ -306,6 +341,15 @@ const formatQuote = (v: number) =>
       ? '<0.000001'
       : v.toLocaleString('en-US', { maximumSignificantDigits: 4 });
 const formatNumber = (v: number) => v.toLocaleString('en-US');
+const formatWei = (v: bigint) => formatQuote(Number(formatEther(v)));
+
+async function onClaim(state: ReferralClaimState) {
+  const hash = await claims.claim(state);
+  if (hash) {
+    toast.success(t('referralsClaimDone'));
+    void load();
+  }
+}
 const chainName = (id: number) => SUPPORTED_CHAINS[id]?.name ?? String(id);
 const etDate = new Intl.DateTimeFormat('en-US', {
   timeZone: 'America/New_York',

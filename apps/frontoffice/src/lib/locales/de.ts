@@ -49,6 +49,11 @@ const messages: Record<string, string> = {
   referralsClaimButton: 'Auszahlen',
   referralsClaimNote:
     'Auszahlungen starten mit den monatlichen Zahlungen. Jeden Monat prüft das Team die Empfehlungen auf Wash-Trading und Doppel-Wallets und veröffentlicht dann, was du auszahlen kannst.',
+  referralsClaimed: '{amount} ausgezahlt',
+  referralsClaimPaused: 'Auszahlungen sind vorerst pausiert.',
+  referralsClaimPending:
+    'Der Betrag des nächsten Monats ist veröffentlicht und wartet auf die Zahlung.',
+  referralsClaimDone: 'Belohnungen ausgezahlt',
   referralsYourReferrals: 'Deine Empfehlungen',
   referralsViewDetails: 'Details ansehen',
   raceTitle: 'Empfehlungsrennen',

@@ -48,6 +48,10 @@ const messages: Record<string, string> = {
   referralsClaimButton: 'Получить',
   referralsClaimNote:
     'Выплаты открываются ежемесячно. Каждый месяц команда проверяет рефералов на wash trading и двойные кошельки и публикует суммы к получению.',
+  referralsClaimed: 'Получено: {amount}',
+  referralsClaimPaused: 'Выплаты временно приостановлены.',
+  referralsClaimPending: 'Сумма за следующий месяц опубликована и ждет выплаты.',
+  referralsClaimDone: 'Награды получены',
   referralsYourReferrals: 'Ваши рефералы',
   referralsViewDetails: 'Подробнее',
   raceTitle: 'Реферальная гонка',

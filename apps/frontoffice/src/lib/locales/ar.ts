@@ -47,6 +47,10 @@ const messages: Record<string, string> = {
   referralsClaimButton: 'مطالبة',
   referralsClaimNote:
     'تفتح المطالبات مع الدفعات الشهرية. يراجع الفريق الإحالات كل شهر بحثا عن التداول الوهمي والمحافظ المكررة ثم ينشر ما يمكنك المطالبة به.',
+  referralsClaimed: 'تمت المطالبة بـ {amount}',
+  referralsClaimPaused: 'المطالبات متوقفة مؤقتا.',
+  referralsClaimPending: 'تم نشر مبلغ الشهر القادم وهو بانتظار الدفع.',
+  referralsClaimDone: 'تمت المطالبة بالمكافآت',
   referralsYourReferrals: 'إحالاتك',
   referralsViewDetails: 'عرض التفاصيل',
   raceTitle: 'سباق الإحالات',

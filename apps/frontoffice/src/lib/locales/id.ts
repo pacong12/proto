@@ -48,6 +48,10 @@ const messages: Record<string, string> = {
   referralsClaimButton: 'Klaim',
   referralsClaimNote:
     'Klaim dibuka bersama pembayaran bulanan. Tiap bulan tim memeriksa referral dari wash trading dan dompet kembar, lalu menerbitkan jumlah yang bisa kamu klaim.',
+  referralsClaimed: '{amount} sudah diklaim',
+  referralsClaimPaused: 'Klaim sedang dijeda.',
+  referralsClaimPending: 'Jumlah bulan depan sudah terbit dan menunggu pembayaran.',
+  referralsClaimDone: 'Imbalan berhasil diklaim',
   referralsYourReferrals: 'Referral kamu',
   referralsViewDetails: 'Lihat detail',
   raceTitle: 'Referral Race',

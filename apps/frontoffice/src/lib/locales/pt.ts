@@ -48,6 +48,10 @@ const messages: Record<string, string> = {
   referralsClaimButton: 'Resgatar',
   referralsClaimNote:
     'Os resgates abrem com pagamentos mensais. Todo mês a equipe revisa as indicações contra wash trading e carteiras duplicadas e publica o que você pode resgatar.',
+  referralsClaimed: '{amount} resgatado',
+  referralsClaimPaused: 'Os resgates estão pausados no momento.',
+  referralsClaimPending: 'O valor do próximo mês foi publicado e aguarda o pagamento.',
+  referralsClaimDone: 'Recompensas resgatadas',
   referralsYourReferrals: 'Suas indicações',
   referralsViewDetails: 'Ver detalhes',
   raceTitle: 'Corrida de indicações',

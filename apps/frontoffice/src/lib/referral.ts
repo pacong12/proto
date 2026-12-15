@@ -188,3 +188,25 @@ export async function fetchReferralRace(referrer?: string | null): Promise<Refer
     return null;
   }
 }
+
+/** One chain's claim proof for an account (ADR 004 phase 2), as the API serves it. */
+export interface ReferralClaimProof {
+  chainId: number;
+  contract: `0x${string}`;
+  epoch: number;
+  root: `0x${string}`;
+  /** Cumulative amount in wei. */
+  amount: string;
+  proof: `0x${string}`[];
+}
+
+export async function fetchReferralClaimProofs(account: string): Promise<ReferralClaimProof[]> {
+  try {
+    const res = await apiFetch<{ success: boolean; data: { claims: ReferralClaimProof[] } }>(
+      `/api/referrals/claims?account=${account}`,
+    );
+    return res.success ? res.data.claims : [];
+  } catch {
+    return [];
+  }
+}
