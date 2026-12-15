@@ -8,6 +8,7 @@ import { SqlitePushStore } from '../../modules/push';
 import { SqliteSocialStore } from '../../modules/social';
 import { SqliteTokenStore } from '../../modules/tokens';
 import { SqliteTradeStore } from '../../modules/trades';
+import { SqliteTelegramTrackStore } from '../../modules/telegram/infrastructure/sqlite-telegram-track.store';
 
 /**
  * The API's SQLite storage: one connection, one store per aggregate. Consumers that need one
@@ -24,6 +25,8 @@ export class SqliteTokenRepository implements TokenRepositoryPort {
   private readonly push: SqlitePushStore;
   /** The community space's store, shared with the community service (same connection). */
   readonly community: SqliteCommunityStore;
+  /** Groups tracking goton tokens with the Telegram bot (same connection). */
+  readonly telegramTracks: SqliteTelegramTrackStore;
 
   constructor(dbPath?: string) {
     this.database = new SqliteDatabase(dbPath);
@@ -35,6 +38,7 @@ export class SqliteTokenRepository implements TokenRepositoryPort {
     this.alerts = new SqliteAlertStore(this.database);
     this.push = new SqlitePushStore(this.database);
     this.community = new SqliteCommunityStore(this.database);
+    this.telegramTracks = new SqliteTelegramTrackStore(this.database);
   }
 
   backup: SqliteDatabase['backup'] = (...args) => this.database.backup(...args);

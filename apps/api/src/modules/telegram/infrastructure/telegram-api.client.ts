@@ -81,6 +81,14 @@ export class TelegramApiClient implements TelegramClientPort {
     );
   }
 
+  async getChatMemberStatus(chatId: string, userId: number): Promise<string> {
+    const member = await this.call<{ status: string }>('getChatMember', {
+      chat_id: chatId,
+      user_id: userId,
+    });
+    return member.status;
+  }
+
   async getUsername(): Promise<string | undefined> {
     const me = await this.call<{ username?: string }>('getMe', {});
     return me.username;

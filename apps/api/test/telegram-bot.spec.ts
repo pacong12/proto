@@ -10,6 +10,7 @@ import {
   type TelegramClientPort,
   type TelegramUpdate,
 } from '../src/modules/telegram';
+import { SqliteTokenRepository } from '../src/app/storage/sqlite-token.repository';
 
 const GOTON = '0x9a71AE5c0068A258d0e38E10736a69e16Eb07d86' as const;
 const CHAT = '-1001';
@@ -281,5 +282,185 @@ describe('telegram bot', () => {
     const t = setup([], 10, null);
     t.setNow(Date.UTC(2026, 11, 12, 15, 10));
     expect(await t.bot.maybeSendDigest()).toBe(false);
+  });
+});
+
+describe('telegram group tracking', () => {
+  const TOKEN = `0x${'a'.repeat(40)}` as `0x${string}`;
+  const GROUP = '-100777';
+
+  function tracking(opts: { status?: string; progress?: number } = {}) {
+    const sent: Array<{ chatId: string; html: string; threadId?: number }> = [];
+    let trades: TradeEventEntity[] = [];
+    let updates: TelegramUpdate[] = [];
+    let progress = opts.progress ?? 0.1;
+    const client: TelegramClientPort = {
+      sendMessage: async (chatId, html, threadId) => {
+        if (chatId === '-100gone')
+          throw new Error('Telegram sendMessage: Forbidden: bot was kicked');
+        sent.push({ chatId, html, threadId });
+      },
+      getUpdates: async () => {
+        const out = updates;
+        updates = [];
+        return out;
+      },
+      getUsername: async () => 'goton_bot',
+      getChatMemberStatus: async () => opts.status ?? 'administrator',
+    };
+    const repo = new SqliteTokenRepository(':memory:');
+    const bot = new TelegramBotService(
+      {
+        client,
+        networks: [
+          {
+            chainId: 4663,
+            name: 'Robinhood Chain',
+            quoteSymbol: 'ETH',
+            explorerUrl: 'https://explorer.example',
+            officialToken: GOTON,
+            officialTokenRole: 'main',
+          },
+        ],
+        getTrades: async (address) => (address.toLowerCase() === TOKEN ? trades : []),
+        getToken: async (address) =>
+          address.toLowerCase() === MISSING
+            ? null
+            : {
+                name: 'Cat',
+                symbol: 'CAT',
+                chainId: 4663,
+                creator: `0x${'c'.repeat(40)}`,
+                priceUsd: 1,
+                marketCapUsd: 5000,
+                volume24hUsd: 0,
+                graduationProgress: progress,
+                isGraduated: progress >= 1,
+              },
+        getTradesSince: async () => [],
+        getRecentTokens: async () => [],
+        claimDigest: async () => true,
+        tracks: repo.telegramTracks,
+        logger: { info: () => undefined, warn: () => undefined },
+      },
+      {
+        chatId: CHAT,
+        launchesThreadId: 9,
+        minBuyUsd: 10,
+        appUrl: 'https://goton.fun',
+        docsUrl: 'https://docs.goton.fun',
+        digestHourEt: null,
+      },
+    );
+    const message = (text: string, chatId = GROUP, type = 'supergroup', thread?: number) => {
+      updates = [
+        {
+          update_id: Math.floor(Math.random() * 1e9),
+          message: {
+            chat: { id: Number(chatId), type },
+            from: { id: 42 },
+            message_thread_id: thread,
+            text,
+          },
+        },
+      ];
+      return bot.pollCommands(0);
+    };
+    return {
+      bot,
+      repo,
+      sent,
+      message,
+      setTrades: (t: TradeEventEntity[]) => (trades = t),
+      setProgress: (p: number) => (progress = p),
+    };
+  }
+
+  const buy = (id: string, usd: number): TradeEventEntity => ({
+    ...trade(id, true, String(usd), 1),
+    tokenAddress: TOKEN,
+  });
+
+  it('lets a group admin track a goton token and posts its new buys there only', async () => {
+    const t = tracking();
+    await t.message(`/track@goton_bot ${TOKEN} 20`, GROUP, 'supergroup', 3);
+    expect(t.sent.at(-1)?.html).toContain('Tracking <b>CAT</b>');
+    t.setTrades([buy('old', 500)]);
+    await t.bot.checkTrackedBuys(); // primes: the old buy is not replayed
+    t.setTrades([buy('small', 5), buy('big', 50), buy('old', 500)]);
+    t.sent.length = 0;
+    await t.bot.checkTrackedBuys();
+    expect(t.sent).toHaveLength(1);
+    expect(t.sent[0]).toMatchObject({ chatId: GROUP, threadId: 3 });
+    expect(t.sent[0].html).toContain('CAT buy');
+    t.repo.close();
+  });
+
+  it('refuses non-admins, unknown tokens and more than the per-group limit', async () => {
+    const member = tracking({ status: 'member' });
+    await member.message(`/track ${TOKEN}`);
+    expect(member.sent.at(-1)?.html).toContain('Only an admin');
+    member.repo.close();
+
+    const t = tracking();
+    await t.message(`/track ${MISSING}`);
+    expect(t.sent.at(-1)?.html).toContain('Not a token launched on goton');
+    for (let i = 0; i < 5; i++) await t.message(`/track 0x${String(i).repeat(40)}`);
+    await t.message(`/track 0x${'f'.repeat(40)}`);
+    expect(t.sent.at(-1)?.html).toContain('already tracks 5');
+    await t.message('/tracking');
+    expect(t.sent.at(-1)?.html).toContain('Tracked in this group');
+    await t.message(`/untrack 0x${'0'.repeat(40)}`);
+    expect(t.sent.at(-1)?.html).toContain('Stopped tracking');
+    t.repo.close();
+  });
+
+  it('answers /track in private with how to add the bot, and still ignores other commands in other groups', async () => {
+    const t = tracking();
+    await t.message(`/track ${TOKEN}`, '555', 'private');
+    expect(t.sent.at(-1)?.html).toContain('Add @gotonlabs_bot to your group');
+    t.sent.length = 0;
+    await t.message('/price', GROUP);
+    expect(t.sent).toHaveLength(0);
+    t.repo.close();
+  });
+
+  it('announces graduation milestones once, after a silent first reading', async () => {
+    const t = tracking({ progress: 0.3 });
+    await t.message(`/track ${TOKEN}`);
+    t.sent.length = 0;
+    await t.bot.checkMilestones(); // first reading: recorded, not announced
+    expect(t.sent.filter((s) => s.html.includes('graduation'))).toHaveLength(0);
+    t.setProgress(0.82);
+    await t.bot.checkMilestones();
+    const alerts = t.sent.filter(
+      (s) => s.html.includes('80% of the way') && s.html.includes(TOKEN),
+    );
+    // In the tracking group and, from 80% on, in the community group's launches topic.
+    expect(alerts.map((a) => a.chatId).sort()).toEqual([CHAT, GROUP].sort());
+    t.sent.length = 0;
+    await t.bot.checkMilestones();
+    expect(t.sent).toHaveLength(0);
+    t.setProgress(1);
+    await t.bot.checkMilestones();
+    expect(t.sent.some((s) => s.html.includes('CAT graduated'))).toBe(true);
+    t.repo.close();
+  });
+
+  it('drops the tracks of a group the bot was removed from', async () => {
+    const t = tracking();
+    await t.repo.telegramTracks.addTrack({
+      chatId: '-100gone',
+      token: TOKEN,
+      minUsd: 0,
+      addedBy: '1',
+      createdAt: 1,
+    });
+    t.setTrades([]);
+    await t.bot.checkTrackedBuys();
+    t.setTrades([buy('x', 50)]);
+    await t.bot.checkTrackedBuys();
+    expect(await t.repo.telegramTracks.listTracks('-100gone')).toHaveLength(0);
+    t.repo.close();
   });
 });

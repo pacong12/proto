@@ -32,9 +32,23 @@ export interface LaunchSnapshot {
   creator: string;
 }
 
-export type BotCommand = 'price' | 'ca' | 'help' | 'community' | 'start' | 'token';
+export type BotCommand =
+  'price' | 'ca' | 'help' | 'community' | 'start' | 'token' | 'track' | 'untrack' | 'tracking';
 
-const COMMANDS: readonly BotCommand[] = ['price', 'ca', 'help', 'community', 'start', 'token'];
+const COMMANDS: readonly BotCommand[] = [
+  'price',
+  'ca',
+  'help',
+  'community',
+  'start',
+  'token',
+  'track',
+  'untrack',
+  'tracking',
+];
+
+/** Commands a group other than goton's community group may use (buy alerts for its token). */
+export const GROUP_TRACKING_COMMANDS: readonly BotCommand[] = ['track', 'untrack', 'tracking'];
 
 export function escapeHtml(text: string): string {
   return text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -168,6 +182,7 @@ export function helpReply(): string {
     '/ca: $GOTON contract addresses',
     '/token &lt;address&gt;: price and market cap of any goton token',
     '/community: goton community chat and discussions',
+    '/track &lt;address&gt;: buy and graduation alerts for a goton token in your own group (admins)',
     '/help: this list',
   ].join('\n');
 }
@@ -214,4 +229,85 @@ export function dailyDigest(digest: DigestSnapshot, appUrl: string): string {
     `<a href="${appUrl}/launchpad">Explore goton</a> · <a href="${appUrl}/community">Community</a>`,
   );
   return lines.join('\n');
+}
+
+/** Graduation milestones announced for a bonding-curve token, in percent. */
+export const GRADUATION_MILESTONES = [50, 80, 90, 100] as const;
+
+export interface MilestoneSnapshot {
+  address: string;
+  symbol: string;
+  chainName: string;
+  /** The milestone reached: 50, 80, 90 or 100 (graduated). */
+  milestone: number;
+  marketCapUsd: number;
+}
+
+export function milestoneAlert(m: MilestoneSnapshot, appUrl: string): string {
+  const link = `<a href="${appUrl}/token/${m.address}">Chart on goton</a>`;
+  if (m.milestone >= 100) {
+    return [
+      `<b>${escapeHtml(m.symbol)} graduated</b> on ${escapeHtml(m.chainName)}`,
+      '',
+      'Its liquidity is now in a Uniswap v4 pool, locked forever.',
+      `MC: ${formatUsd(m.marketCapUsd)}`,
+      '',
+      link,
+    ].join('\n');
+  }
+  return [
+    `<b>${escapeHtml(m.symbol)} is ${m.milestone}% of the way to graduation</b> on ${escapeHtml(m.chainName)}`,
+    '',
+    `MC: ${formatUsd(m.marketCapUsd)}`,
+    'At 100% its liquidity moves into a locked Uniswap v4 pool.',
+    '',
+    link,
+    '<i>Not financial advice; do your own research.</i>',
+  ].join('\n');
+}
+
+export type TrackResult =
+  | { kind: 'added'; symbol: string; chainName: string; address: string; minUsd: number }
+  | { kind: 'removed'; address: string }
+  | { kind: 'list'; tokens: Array<{ symbol: string; address: string; minUsd: number }> }
+  | { kind: 'usage' }
+  | { kind: 'not-admin' }
+  | { kind: 'group-only' }
+  | { kind: 'not-found' }
+  | { kind: 'limit'; max: number }
+  | { kind: 'not-tracked' };
+
+export function trackReply(r: TrackResult, appUrl: string): string {
+  switch (r.kind) {
+    case 'added':
+      return [
+        `Tracking <b>${escapeHtml(r.symbol)}</b> on ${escapeHtml(r.chainName)} in this group.`,
+        `Buys of ${formatUsd(r.minUsd)} or more and graduation milestones will be posted here.`,
+        `<a href="${appUrl}/token/${r.address}">Chart on goton</a> · /untrack ${r.address} to stop`,
+      ].join('\n');
+    case 'removed':
+      return `Stopped tracking <code>${r.address}</code> in this group.`;
+    case 'list':
+      return r.tokens.length
+        ? [
+            '<b>Tracked in this group</b>',
+            ...r.tokens.map(
+              (t) =>
+                `${escapeHtml(t.symbol)}: <code>${t.address}</code> (buys from ${formatUsd(t.minUsd)})`,
+            ),
+          ].join('\n')
+        : 'Nothing is tracked in this group. An admin can send /track followed by a goton token address.';
+    case 'usage':
+      return 'Send /track followed by the contract address of a token launched on goton, and optionally the minimum buy in USD, for example: /track 0xabc... 10';
+    case 'not-admin':
+      return 'Only an admin of this group can change what the bot tracks.';
+    case 'group-only':
+      return 'Add @gotonlabs_bot to your group, then send /track there.';
+    case 'not-found':
+      return 'Not a token launched on goton. Check the contract address on goton.fun.';
+    case 'limit':
+      return `This group already tracks ${r.max} tokens. Send /untrack with an address first.`;
+    case 'not-tracked':
+      return 'That token is not tracked in this group.';
+  }
 }

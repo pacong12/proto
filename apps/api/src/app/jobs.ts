@@ -399,8 +399,11 @@ function startTelegramBot(): void {
           priceUsd: detail.marketData.priceUsd,
           marketCapUsd: detail.marketData.marketCapUsd,
           volume24hUsd: detail.marketData.volume24hUsd,
+          graduationProgress: detail.marketData.graduationProgress,
+          isGraduated: detail.marketData.isGraduated ?? detail.token.isGraduated,
         };
       },
+      tracks: repository.telegramTracks,
       logger,
     },
     {
@@ -436,6 +439,28 @@ function startTelegramBot(): void {
     setTimeout(checkBuys, buysEveryMs);
   };
   void checkBuys();
+
+  // Groups that track a goton token with /track: their buys every 20 s, graduation milestones
+  // (also for the main $GOTON) every minute.
+  const checkTracked = async () => {
+    try {
+      await bot.checkTrackedBuys();
+    } catch (e) {
+      logger.warn('[Telegram] tracked buy check failed', {
+        error: { name: (e as Error).name, message: (e as Error).message },
+      });
+    }
+    setTimeout(checkTracked, 20_000);
+  };
+  void checkTracked();
+  const checkMilestones = () =>
+    bot.checkMilestones().catch((e: Error) =>
+      logger.warn('[Telegram] milestone check failed', {
+        error: { name: e.name, message: e.message },
+      }),
+    );
+  setInterval(checkMilestones, 60_000);
+  void checkMilestones();
 
   // The daily digest: checked every five minutes, posted once at the configured ET hour.
   const checkDigest = () =>
