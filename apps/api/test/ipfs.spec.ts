@@ -1,5 +1,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { createIpfsService, generateDeterministicCid, IpfsController } from '../src/modules/ipfs';
+import {
+  createIpfsService,
+  generateDeterministicCid,
+  IpfsController,
+  isPinningConfigured,
+} from '../src/modules/ipfs';
 
 const ipfsService = createIpfsService();
 const uploadFile = ipfsService.uploadFile.bind(ipfsService);
@@ -65,6 +70,27 @@ describe('IPFS Service & Controller', () => {
       expect(result.cid.startsWith('bafkrei')).toBe(true);
       expect(result.url).toBe(`/api/ipfs/${result.cid}`);
       expect(result.uri).toBe(`ipfs://${result.cid}`);
+      expect(result.pinned).toBe(false);
+      expect(isPinningConfigured()).toBe(false);
+    });
+
+    it('pins as CIDv1 so a one-block upload keeps the CID the API derives itself', async () => {
+      process.env.PINATA_JWT = 'dummy-jwt-token';
+      const bytes = new TextEncoder().encode('pinned-logo-bytes');
+      const expected = generateDeterministicCid(bytes);
+      let sentOptions: string | null = null;
+      vi.spyOn(global, 'fetch').mockImplementation(async (_url, init) => {
+        sentOptions = String((init?.body as FormData).get('pinataOptions'));
+        return new Response(JSON.stringify({ IpfsHash: expected }), { status: 200 });
+      });
+
+      const result = await uploadFile(bytes.buffer, 'logo.png', 'image/png');
+
+      expect(JSON.parse(sentOptions ?? '{}')).toEqual({ cidVersion: 1 });
+      expect(result.cid).toBe(expected);
+      expect(result.pinned).toBe(true);
+      expect(result.url).toBe(`https://gateway.pinata.cloud/ipfs/${expected}`);
+      expect(isPinningConfigured()).toBe(true);
     });
   });
 

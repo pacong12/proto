@@ -10,6 +10,8 @@ export interface IpfsUploadResult {
   cid: string;
   url: string;
   uri: string;
+  /** False when the file was not pinned: then only this API serves it, not the IPFS network. */
+  pinned: boolean;
 }
 
 /** IPFS_GATEWAY, else `fallback`, with a trailing slash. */
@@ -40,7 +42,7 @@ export class IpfsService {
     const cid = pinned ?? generateDeterministicCid(buf);
     this.store.save(cid, buf, mimeType, fileName);
     const gateway = gatewayBase(pinned ? 'https://gateway.pinata.cloud/ipfs/' : '/api/ipfs/');
-    return { cid, url: `${gateway}${cid}`, uri: `ipfs://${cid}` };
+    return { cid, url: `${gateway}${cid}`, uri: `ipfs://${cid}`, pinned: pinned !== null };
   }
 
   async getFile(cid: string): Promise<StoredFile | null> {
