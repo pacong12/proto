@@ -8,7 +8,7 @@ import { SqlitePushStore } from '../../modules/push';
 import { SqliteSocialStore } from '../../modules/social';
 import { SqliteTokenStore } from '../../modules/tokens';
 import { SqliteTradeStore } from '../../modules/trades';
-import { SqliteTelegramTrackStore } from '../../modules/telegram/infrastructure/sqlite-telegram-track.store';
+import { SqliteTelegramTrackStore } from '../../modules/telegram';
 
 /**
  * The API's SQLite storage: one connection, one store per aggregate. Consumers that need one
