@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.28.0](https://github.com/pacong12/proto/compare/v0.27.0...v0.28.0) (2026-12-15)
+
+
+### Features
+
+* **contracts:** add referral rewards claims with a cumulative Merkle root ([#405](https://github.com/pacong12/proto/issues/405)) ([913ae0c](https://github.com/pacong12/proto/commit/913ae0cf3dfc7310769f8d377eafdfda1b0107fb))
+* **frontoffice:** add a referrals page with earnings, claims and race standings ([#404](https://github.com/pacong12/proto/issues/404)) ([d7adb08](https://github.com/pacong12/proto/commit/d7adb0850361f3dc73e5e6957150488f0857b9eb))
+
+
+### Bug Fixes
+
+* **api:** pin uploads as CIDv1 and warn when IPFS pinning is off ([#403](https://github.com/pacong12/proto/issues/403)) ([005ba34](https://github.com/pacong12/proto/commit/005ba34e243ed97678d95b4210b949d89bb17d29))
+
 ## [0.27.0](https://github.com/pacong12/proto/compare/v0.26.0...v0.27.0) (2026-12-15)
 
 
