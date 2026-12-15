@@ -1,7 +1,7 @@
 /**
  * Builds next month's referral claims tree for one chain (ADR 004 phase 2).
  *
- *   bun run apps/api/src/modules/referrals/cli/build-claims-tree.ts \
+ *   bun run apps/api/src/app/cli/build-claims-tree.ts \
  *     --chain 4663 --contract 0x... [--exclude 0xa,0xb] [--write]
  *
  * Reads every referrer's accrued reward from the database (same numbers as the profile card),
@@ -13,11 +13,16 @@
  * wallet to remove to --exclude (it keeps what earlier trees already gave it) and run again.
  */
 import { encodeFunctionData, formatEther, getAddress, isAddress } from 'viem';
-import { SqliteTokenRepository } from '../../../app/storage/sqlite-token.repository';
-import { ReferralRewardsService } from '../application/referral-rewards.service';
-import { parseWalletList } from '../domain/referral-rewards';
-import { buildClaimTree, mergeClaimLeaves, rewardToWei } from '../domain/referral-claims';
-import { claimTreesDir, FileClaimTreeStore } from '../infrastructure/file-claim-tree.store';
+import { SqliteTokenRepository } from '../storage/sqlite-token.repository';
+import {
+  buildClaimTree,
+  claimTreesDir,
+  FileClaimTreeStore,
+  mergeClaimLeaves,
+  parseWalletList,
+  ReferralRewardsService,
+  rewardToWei,
+} from '../../modules/referrals';
 
 const SET_ROOT_ABI = [
   {
@@ -118,13 +123,11 @@ async function main() {
             args: [tree.root, tree.total, uri],
           }),
         },
-        reviewTop: increases
-          .slice(0, 20)
-          .map((x) => ({
-            account: x.account,
-            cumulative: x.amount,
-            increase: formatEther(x.increase),
-          })),
+        reviewTop: increases.slice(0, 20).map((x) => ({
+          account: x.account,
+          cumulative: x.amount,
+          increase: formatEther(x.increase),
+        })),
         written: write,
       },
       null,
