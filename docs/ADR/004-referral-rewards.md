@@ -61,6 +61,17 @@ a per-chain claim contract holding a Merkle root of cumulative amounts, updated 
 funded from protocol fees. Users claim once their balance passes a minimum. Before each root, the
 team reviews the top referrers for shared funding sources and wash trading and removes them.
 
+Implemented as `contracts/src/core/GotonReferralClaims.sol` (deploy with
+`script/DeployReferralClaims.s.sol`, owner the team Safe):
+
+- Leaves are OpenZeppelin `StandardMerkleTree` leaves for `['address','uint256']`: the account and
+  its cumulative reward to date in the chain's native asset. A claim pays the difference from what
+  the account was already paid, so a skipped month is claimed with the next root.
+- `setRoot(root, totalCumulative, uri)` is accepted only if the contract already holds every
+  unclaimed amount under the new tree, and the total never decreases. The Safe funds the contract
+  first, then publishes the root and the full tree at `uri`.
+- The Safe can pause claims and withdraw only the surplus above what referrers are owed.
+
 A later redeploy of the Robinhood Chain stack (scheduled for GT-08) can move the referral share
 on-chain, into the router and curve, once the rates are proven.
 
