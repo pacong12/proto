@@ -55,6 +55,7 @@ export const STATIC_PAGES: Array<{ path: string; changefreq: string; priority: s
   { path: '/memestock', changefreq: 'hourly', priority: '0.8' },
   { path: '/feed', changefreq: 'hourly', priority: '0.8' },
   { path: '/analytics', changefreq: 'daily', priority: '0.6' },
+  { path: '/referrals', changefreq: 'daily', priority: '0.5' },
   { path: '/swap', changefreq: 'monthly', priority: '0.5' },
   { path: '/community', changefreq: 'hourly', priority: '0.6' },
   { path: '/launchpad/create', changefreq: 'monthly', priority: '0.7' },
@@ -89,7 +90,7 @@ export type AppRoute =
 
 /** Pages that exist whatever the API holds, including the profile routes with no name in them. */
 const STATIC_APP_PAGE =
-  /^\/(launchpad|explore|launchpad\/create|memestock|feed|analytics|swap|community|terms-of-service|privacy-policy|cookie-policy|u|profile|user|tg)$/;
+  /^\/(launchpad|explore|launchpad\/create|memestock|feed|analytics|referrals|swap|community|terms-of-service|privacy-policy|cookie-policy|u|profile|user|tg)$/;
 
 const APP_PAGES = [
   STATIC_APP_PAGE,
@@ -393,6 +394,13 @@ const PAGE_COPY: Record<string, StaticPageCopy> = {
     crumb: 'Analytics',
     body: [
       'Protocol-wide volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium, read from the chains by the goton indexer.',
+    ],
+  },
+  '/referrals': {
+    h1: 'goton referrals',
+    crumb: 'Referrals',
+    body: [
+      'Share your invite link: for 182 days after a friend signs in through it, you earn 10% of the protocol fees from their trades and from trades in tokens they launch. During the Referral Race, the top referrers also share a prize pool.',
     ],
   },
   '/community': {

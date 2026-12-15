@@ -152,3 +152,39 @@ export async function fetchReferralRewards(referrer: string): Promise<ReferralRe
     return null;
   }
 }
+
+/** One referrer on the Referral Race board. */
+export interface RaceStanding {
+  rank: number;
+  referrer: string;
+  valid: number;
+  total: number;
+  prize: number;
+}
+
+/** The Referral Race: rules, status, the top standings and the caller's own entry. */
+export interface ReferralRace {
+  status: 'upcoming' | 'live' | 'ended';
+  startsAt: number;
+  endsAt: number;
+  minUsd: number;
+  prizes: number[];
+  prizeSymbol: string;
+  totalPrize: number;
+  referrers: number;
+  standings: RaceStanding[];
+  you: RaceStanding | null;
+  updatedAt: number;
+}
+
+export async function fetchReferralRace(referrer?: string | null): Promise<ReferralRace | null> {
+  try {
+    const query = referrer ? `?referrer=${referrer}` : '';
+    const res = await apiFetch<{ success: boolean; data: ReferralRace }>(
+      `/api/referrals/race${query}`,
+    );
+    return res.success ? res.data : null;
+  } catch {
+    return null;
+  }
+}

@@ -36,6 +36,38 @@ const messages: Record<string, string> = {
   referralRate: 'Vous gagnez {rate} % des frais du protocole de chaque ami pendant {days} jours.',
   referralClaimSoon:
     "Les récompenses sont estimées jusqu'au paiement. Les réclamations ouvrent bientôt.",
+  referralsPageTitle: 'Parrainage',
+  referralsPageSubtitle:
+    "Invitez des amis sur goton et touchez une part des frais de protocole qu'ils génèrent.",
+  referralsConnect: 'Connectez votre wallet pour voir votre lien, vos filleuls et vos gains.',
+  referralsYourLink: "Votre lien d'invitation",
+  referralsActive: 'Actifs',
+  referralsRaceRank: 'Rang dans la course',
+  referralsNotRanked: 'Non classé',
+  referralsEarnings: 'Gains',
+  referralsClaimable: 'À réclamer',
+  referralsClaimButton: 'Réclamer',
+  referralsClaimNote:
+    "Les réclamations ouvrent avec les paiements mensuels. Chaque mois, l'équipe vérifie les parrainages (wash trading, wallets jumeaux) puis publie ce que vous pouvez réclamer.",
+  referralsYourReferrals: 'Vos filleuls',
+  referralsViewDetails: 'Voir le détail',
+  raceTitle: 'Course au parrainage',
+  raceLive: 'En cours',
+  raceUpcoming: 'Bientôt',
+  raceEnded: 'Terminée',
+  raceDates: 'Du {start} au {end} (ET)',
+  raceDaysLeft: '{days} jours restants',
+  racePrizePool: '{amount} {symbol} pour le top {count}',
+  raceRule:
+    'Un parrainage compte quand votre ami se connecte via votre lien et trade ${min}+ ou lance un token pendant la course.',
+  raceRank: 'Rang',
+  raceReferrer: 'Parrain',
+  raceValid: 'Valides',
+  racePrize: 'Prix',
+  raceEmpty: "Aucun parrainage valide pour l'instant. Soyez le premier.",
+  raceProvisional:
+    "Classement provisoire jusqu'à la revue de l'équipe. Les wallets de l'équipe sont exclus.",
+  raceYou: 'vous',
   leaderboardTitle: 'Classement',
   leaderboardSubtitle:
     "Meilleurs traders, créateurs et parrains sur goton. Les portefeuilles de l'équipe sont exclus.",
