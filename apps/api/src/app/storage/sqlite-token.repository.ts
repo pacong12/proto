@@ -9,6 +9,7 @@ import { SqliteSocialStore } from '../../modules/social';
 import { SqliteTokenStore } from '../../modules/tokens';
 import { SqliteTradeStore } from '../../modules/trades';
 import { SqliteTelegramTrackStore } from '../../modules/telegram';
+import { SqliteLeaderboardStore } from '../../modules/leaderboard';
 
 /**
  * The API's SQLite storage: one connection, one store per aggregate. Consumers that need one
@@ -27,6 +28,8 @@ export class SqliteTokenRepository implements TokenRepositoryPort {
   readonly community: SqliteCommunityStore;
   /** Groups tracking goton tokens with the Telegram bot (same connection). */
   readonly telegramTracks: SqliteTelegramTrackStore;
+  /** Leaderboard queries (same connection). */
+  readonly leaderboard: SqliteLeaderboardStore;
 
   constructor(dbPath?: string) {
     this.database = new SqliteDatabase(dbPath);
@@ -39,6 +42,7 @@ export class SqliteTokenRepository implements TokenRepositoryPort {
     this.push = new SqlitePushStore(this.database);
     this.community = new SqliteCommunityStore(this.database);
     this.telegramTracks = new SqliteTelegramTrackStore(this.database);
+    this.leaderboard = new SqliteLeaderboardStore(this.database);
   }
 
   backup: SqliteDatabase['backup'] = (...args) => this.database.backup(...args);
