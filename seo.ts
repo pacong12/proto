@@ -147,14 +147,14 @@ export function pageMeta(origin: string, pathname: string, token?: SeoToken | nu
       token.chainName ?? 'Robinhood Chain',
       token.description,
     );
-    const image = previewImage(token.logo, base.image);
     return {
       ...base,
       canonical: `${origin}${path}`,
       title: `${token.name} ($${token.symbol})${mc ? ` · ${mc} market cap` : ''} · goton`,
       description: about,
-      image,
-      card: image === base.image ? 'summary_large_image' : 'summary',
+      // The token's share card (logo, stage, market cap, QR), served by the API through this origin.
+      image: `${origin}/api/tokens/${token.address.toLowerCase()}/card.png`,
+      card: 'summary_large_image',
       noindex: !isIndexableToken(token),
     };
   }

@@ -45,6 +45,7 @@ const messages: Record<string, string> = {
   leaderboardEmpty: '此期间暂无活动。',
   leaderboardTrades: '{count} 笔交易',
   leaderboardTokens: '{count} 个代币',
+  tokenCardSave: '卡片',
   alertsTitle: '价格提醒',
   alertConnectWallet: '连接钱包以设置提醒',
   alertKindPrice: '价格',

@@ -66,6 +66,18 @@
             linkCopied ? t('pnlLinkCopied') : t('pnlCopyLink')
           }}</span>
         </Button>
+
+        <!-- Save the token's share card (with the viewer's referral code in its QR) -->
+        <Button
+          variant="outline"
+          size="sm"
+          class="h-7 px-2.5 text-xs font-bold gap-1 rounded-xl border-border cursor-pointer"
+          :disabled="savingCard"
+          @click="saveCard"
+        >
+          <Download class="w-3 h-3" />
+          <span class="hidden sm:inline">{{ t('tokenCardSave') }}</span>
+        </Button>
       </div>
     </div>
 
@@ -291,8 +303,12 @@ import {
   Globe,
   Users,
   Lock,
+  Download,
 } from 'lucide-vue-next';
-import { toRef } from 'vue';
+import { ref, toRef } from 'vue';
+import { API_BASE_URL } from '@/lib/api-client';
+import { referralCode } from '@/lib/referral';
+import { toast } from '@/components/ui/sonner';
 import { useI18n } from '@/lib/i18n';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -323,6 +339,30 @@ const props = withDefaults(defineProps<Props>(), {
 });
 
 const { t } = useI18n();
+
+const savingCard = ref(false);
+/** Downloads the token's share card; its QR carries the viewer's referral code when connected. */
+async function saveCard() {
+  savingCard.value = true;
+  try {
+    const code = props.account ? referralCode(props.account) : null;
+    const url = `${API_BASE_URL}/api/tokens/${props.currentToken.address.toLowerCase()}/card.png${
+      code ? `?ref=${encodeURIComponent(code)}` : ''
+    }`;
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const blobUrl = URL.createObjectURL(await res.blob());
+    const a = document.createElement('a');
+    a.href = blobUrl;
+    a.download = `goton-${props.currentToken.symbol.toLowerCase()}.png`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(blobUrl), 1000);
+  } catch {
+    toast.error(t('pnlImageFailed'));
+  } finally {
+    savingCard.value = false;
+  }
+}
 
 const {
   isCommunity,

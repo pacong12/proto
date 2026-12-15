@@ -47,6 +47,7 @@ const messages: Record<string, string> = {
   leaderboardEmpty: 'Aún no hay actividad en este período.',
   leaderboardTrades: '{count} operaciones',
   leaderboardTokens: '{count} tokens',
+  tokenCardSave: 'Tarjeta',
   alertsTitle: 'Alertas de precio',
   alertConnectWallet: 'Conecta tu cartera para crear alertas',
   alertKindPrice: 'Precio',

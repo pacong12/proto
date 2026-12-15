@@ -45,6 +45,7 @@ const messages: Record<string, string> = {
   leaderboardEmpty: 'Belum ada aktivitas di periode ini.',
   leaderboardTrades: '{count} trade',
   leaderboardTokens: '{count} token',
+  tokenCardSave: 'Kartu',
   alertsTitle: 'Alert harga',
   alertConnectWallet: 'Hubungkan dompet untuk membuat alert',
   alertKindPrice: 'Harga',
