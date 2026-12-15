@@ -104,6 +104,7 @@
                     class="text-[11px] font-medium text-muted-foreground shrink-0 rounded-md bg-muted px-1.5 py-px"
                     >{{ item.token.symbol }}</span
                   >
+                  <OfficialTokenBadge :token="item.token" />
                 </div>
                 <div class="flex items-center gap-1.5 mt-1 min-w-0 text-xs text-muted-foreground">
                   <button
@@ -261,6 +262,7 @@ import {
 } from '@/components/ui/table';
 import { Pagination } from '@/components/ui/pagination';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
+import OfficialTokenBadge from '@/components/ui/OfficialTokenBadge.vue';
 import TaxTooltip from '@/components/ui/TaxTooltip.vue';
 import { formatRelativeTime, formatCompactUsd, formatPriceUsd, getChainIcon } from '@/lib/utils';
 import { useTokenStore } from '@/composables/useTokenStore';
