@@ -61,10 +61,14 @@ contract ReenteringReferrer {
         proof = _proof;
     }
 
+    function start() external {
+        claims.claim(amount, proof);
+    }
+
     receive() external payable {
         if (reentered) return;
         reentered = true;
-        claims.claim(address(this), amount, proof);
+        claims.claim(amount, proof);
     }
 }
 
@@ -103,6 +107,11 @@ contract GotonReferralClaimsTest is Test {
         (amounts[0], amounts[1], amounts[2]) = (a, b, c);
     }
 
+    function _claimAs(address account, uint256 amount, bytes32[] memory proof) internal returns (uint256) {
+        vm.prank(account);
+        return claims.claim(amount, proof);
+    }
+
     function _fund(uint256 amount) internal {
         vm.deal(safe, amount);
         vm.prank(safe);
@@ -122,12 +131,9 @@ contract GotonReferralClaimsTest is Test {
         _fund(6 ether);
         bytes32[] memory leaves = _publish(accounts, amounts);
 
-        // Anyone can submit; the account is paid.
-        vm.prank(carol);
-        uint256 paid = claims.claim(bob, 2 ether, TestMerkle.proof(leaves, 1));
+        uint256 paid = _claimAs(bob, 2 ether, TestMerkle.proof(leaves, 1));
         assertEq(paid, 2 ether);
         assertEq(bob.balance, 2 ether);
-        assertEq(carol.balance, 0);
         assertEq(claims.claimed(bob), 2 ether);
         assertEq(claims.totalClaimed(), 2 ether);
         assertEq(claims.outstanding(), 4 ether);
@@ -139,22 +145,41 @@ contract GotonReferralClaimsTest is Test {
         _fund(6 ether);
         bytes32[] memory leaves = _publish(accounts, amounts);
 
-        claims.claim(alice, 1 ether, TestMerkle.proof(leaves, 0));
+        _claimAs(alice, 1 ether, TestMerkle.proof(leaves, 0));
         vm.expectRevert(GotonReferralClaims.NothingToClaim.selector);
-        claims.claim(alice, 1 ether, TestMerkle.proof(leaves, 0));
+        _claimAs(alice, 1 ether, TestMerkle.proof(leaves, 0));
 
         bytes32[] memory bobProof = TestMerkle.proof(leaves, 1);
         vm.expectRevert(GotonReferralClaims.InvalidProof.selector);
-        claims.claim(bob, 3 ether, bobProof);
+        _claimAs(bob, 3 ether, bobProof);
         vm.expectRevert(GotonReferralClaims.InvalidProof.selector);
-        claims.claim(carol, 2 ether, bobProof);
+        _claimAs(carol, 2 ether, bobProof);
+    }
+
+    /// Only the account's own wallet can claim: anyone else with its proof gets nothing.
+    function test_OnlyTheAccountItselfCanClaim() public {
+        (address[] memory accounts, uint256[] memory amounts) = _three(1 ether, 2 ether, 3 ether);
+        _fund(6 ether);
+        bytes32[] memory leaves = _publish(accounts, amounts);
+        bytes32[] memory aliceProof = TestMerkle.proof(leaves, 0);
+
+        for (uint256 i; i < 3; i++) {
+            address thief = i == 0 ? bob : i == 1 ? carol : makeAddr("thief");
+            vm.expectRevert(GotonReferralClaims.InvalidProof.selector);
+            _claimAs(thief, 1 ether, aliceProof);
+        }
+        assertEq(claims.claimed(alice), 0);
+        assertEq(address(claims).balance, 6 ether);
+
+        assertEq(_claimAs(alice, 1 ether, aliceProof), 1 ether);
+        assertEq(alice.balance, 1 ether);
     }
 
     function test_CumulativeRootsPayOnlyTheIncrease() public {
         (address[] memory accounts, uint256[] memory amounts) = _three(1 ether, 2 ether, 3 ether);
         _fund(6 ether);
         bytes32[] memory leaves = _publish(accounts, amounts);
-        claims.claim(alice, 1 ether, TestMerkle.proof(leaves, 0));
+        _claimAs(alice, 1 ether, TestMerkle.proof(leaves, 0));
 
         // Month two: alice earned 0.5 more, bob never claimed and earned 1 more.
         (accounts, amounts) = _three(1.5 ether, 3 ether, 3 ether);
@@ -162,8 +187,8 @@ contract GotonReferralClaimsTest is Test {
         leaves = _publish(accounts, amounts);
         assertEq(claims.epoch(), 2);
 
-        assertEq(claims.claim(alice, 1.5 ether, TestMerkle.proof(leaves, 0)), 0.5 ether);
-        assertEq(claims.claim(bob, 3 ether, TestMerkle.proof(leaves, 1)), 3 ether);
+        assertEq(_claimAs(alice, 1.5 ether, TestMerkle.proof(leaves, 0)), 0.5 ether);
+        assertEq(_claimAs(bob, 3 ether, TestMerkle.proof(leaves, 1)), 3 ether);
         assertEq(alice.balance, 1.5 ether);
         assertEq(bob.balance, 3 ether);
         assertEq(claims.outstanding(), 3 ether);
@@ -215,9 +240,9 @@ contract GotonReferralClaimsTest is Test {
         assertEq(claims.surplus(), 0);
 
         // Everything owed is still claimable.
-        claims.claim(alice, 1 ether, TestMerkle.proof(leaves, 0));
-        claims.claim(bob, 2 ether, TestMerkle.proof(leaves, 1));
-        claims.claim(carol, 3 ether, TestMerkle.proof(leaves, 2));
+        _claimAs(alice, 1 ether, TestMerkle.proof(leaves, 0));
+        _claimAs(bob, 2 ether, TestMerkle.proof(leaves, 1));
+        _claimAs(carol, 3 ether, TestMerkle.proof(leaves, 2));
         assertEq(address(claims).balance, 0);
     }
 
@@ -229,12 +254,12 @@ contract GotonReferralClaimsTest is Test {
         claims.setPaused(true);
 
         vm.expectRevert(GotonReferralClaims.ClaimsPaused.selector);
-        claims.claim(alice, 1 ether, TestMerkle.proof(leaves, 0));
+        _claimAs(alice, 1 ether, TestMerkle.proof(leaves, 0));
         assertEq(claims.surplus(), 0);
 
         vm.prank(safe);
         claims.setPaused(false);
-        claims.claim(alice, 1 ether, TestMerkle.proof(leaves, 0));
+        _claimAs(alice, 1 ether, TestMerkle.proof(leaves, 0));
     }
 
     function test_ReentrantClaimPaysOnce() public {
@@ -248,7 +273,7 @@ contract GotonReferralClaimsTest is Test {
         attacker.arm(claims, 1 ether, TestMerkle.proof(leaves, 0));
 
         vm.expectRevert(GotonReferralClaims.TransferFailed.selector);
-        claims.claim(address(attacker), 1 ether, TestMerkle.proof(leaves, 0));
+        attacker.start();
         assertEq(address(attacker).balance, 0);
         assertEq(claims.claimed(address(attacker)), 0);
     }
@@ -273,7 +298,7 @@ contract GotonReferralClaimsTest is Test {
         _fund(total + extra);
         bytes32[] memory leaves = _publish(accounts, amounts);
         for (uint256 i; i < 3; i++) {
-            claims.claim(accounts[i], amounts[i], TestMerkle.proof(leaves, i));
+            _claimAs(accounts[i], amounts[i], TestMerkle.proof(leaves, i));
         }
         assertEq(claims.totalClaimed(), total);
         assertEq(address(claims).balance, extra);

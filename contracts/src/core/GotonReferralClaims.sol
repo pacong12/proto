@@ -10,7 +10,7 @@ pragma solidity ^0.8.24;
  *     cumulative reward to date, after reviewing the top referrers for wash trading and shared
  *     funding sources. Leaves follow OpenZeppelin's StandardMerkleTree for ['address','uint256']:
  *     keccak256(bytes.concat(keccak256(abi.encode(account, cumulativeAmount)))).
- *   - A referrer (or anyone on its behalf) claims with a proof; the contract pays the account the
+ *   - A referrer claims with a proof from its own wallet; the contract pays that wallet the
  *     difference between its cumulative amount and what it was already paid. Amounts only grow,
  *     so a missed month is claimed with the next root.
  *   - A root is accepted only if the contract already holds enough to pay every unclaimed amount
@@ -85,18 +85,16 @@ contract GotonReferralClaims {
     // ---------------------------------------------------------------------------
 
     /**
-     * @notice Pays `account` everything it is owed under the current root. Callable by anyone;
-     *         the payment always goes to `account`.
-     * @param cumulativeAmount The account's cumulative reward in the current tree.
-     * @param proof Merkle proof of the leaf (account, cumulativeAmount).
+     * @notice Pays the caller everything it is owed under the current root. Only the referrer's
+     *         own wallet can claim: the leaf is checked against msg.sender and the payment goes
+     *         to msg.sender, so no one else can claim, redirect or trigger it.
+     * @param cumulativeAmount The caller's cumulative reward in the current tree.
+     * @param proof Merkle proof of the leaf (msg.sender, cumulativeAmount).
      * @return amount What was paid now.
      */
-    function claim(address account, uint256 cumulativeAmount, bytes32[] calldata proof)
-        external
-        nonReentrant
-        returns (uint256 amount)
-    {
+    function claim(uint256 cumulativeAmount, bytes32[] calldata proof) external nonReentrant returns (uint256 amount) {
         if (paused) revert ClaimsPaused();
+        address account = msg.sender;
         if (!_verify(proof, merkleRoot, _leaf(account, cumulativeAmount))) revert InvalidProof();
         uint256 already = claimed[account];
         if (cumulativeAmount <= already) revert NothingToClaim();
@@ -106,7 +104,6 @@ contract GotonReferralClaims {
         totalClaimed += amount;
         emit Claimed(account, amount, cumulativeAmount, epoch);
 
-        // slither-disable-next-line arbitrary-send-eth (the recipient is the account proven by the Merkle proof)
         (bool ok,) = account.call{value: amount}("");
         if (!ok) revert TransferFailed();
     }

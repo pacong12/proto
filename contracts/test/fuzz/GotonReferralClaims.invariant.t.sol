@@ -57,7 +57,8 @@ contract ClaimsHandler is Test {
         proof[0] = _leaves[sibling];
         proof[1] = index < 2 ? _pair(_leaves[2], _leaves[3]) : _pair(_leaves[0], _leaves[1]);
         uint256 before = accounts[index].balance;
-        try claims.claim(accounts[index], cumulative[index], proof) returns (uint256 amount) {
+        vm.prank(accounts[index]);
+        try claims.claim(cumulative[index], proof) returns (uint256 amount) {
             paidOut += amount;
             assertEq(accounts[index].balance - before, amount);
         } catch {}
@@ -82,6 +83,13 @@ contract ClaimsHandler is Test {
             strangerSucceeded = true;
         } catch {}
         try claims.setRoot(bytes32(amount), 0, "") {
+            strangerSucceeded = true;
+        } catch {}
+        // A stranger replaying any referrer's leaf and proof must get nothing.
+        bytes32[] memory proof = new bytes32[](2);
+        proof[0] = _leaves[1];
+        proof[1] = _pair(_leaves[2], _leaves[3]);
+        try claims.claim(cumulative[0], proof) {
             strangerSucceeded = true;
         } catch {}
         vm.stopPrank();
