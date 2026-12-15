@@ -90,8 +90,8 @@ describe('seo pageMeta', () => {
     expect(meta.description).toBe(
       'Trade Moon ($MOON) on Arc on goton: price, chart, holders and live trades.',
     );
-    expect(meta.image).toBe('https://ipfs.io/ipfs/QmHash');
-    expect(meta.card).toBe('summary');
+    expect(meta.image).toBe(`${ORIGIN}/api/tokens/${TOKEN.toLowerCase()}/card.png`);
+    expect(meta.card).toBe('summary_large_image');
   });
 
   it('only accepts https or ipfs images', () => {

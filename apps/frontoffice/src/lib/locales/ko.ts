@@ -45,6 +45,7 @@ const messages: Record<string, string> = {
   leaderboardEmpty: '이 기간에는 아직 활동이 없습니다.',
   leaderboardTrades: '거래 {count}건',
   leaderboardTokens: '토큰 {count}개',
+  tokenCardSave: '카드',
   alertsTitle: '가격 알림',
   alertConnectWallet: '알림을 설정하려면 지갑을 연결하세요',
   alertKindPrice: '가격',

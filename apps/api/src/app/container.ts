@@ -43,6 +43,7 @@ import {
   ReferralRewardsService,
 } from '../modules/referrals';
 import { LeaderboardService } from '../modules/leaderboard';
+import { createTokenCardService } from '../modules/token-card';
 import { ExternalSwapService, UniswapTradingApiClient, parseIntegratorFee } from '../modules/swap';
 import { CommunityService } from '../modules/community';
 import { readSecret } from '../core/secrets';
@@ -143,6 +144,13 @@ export const pnlService = createPnlService(
     getTokenByAddress: getTokenByAddressUseCase,
     getCandlesticks: getCandlesticksUseCase,
   },
+  ipfsService,
+  siteUrls,
+);
+
+/** Shareable token cards: a token's stage and market cap with a QR of its page. */
+export const tokenCardService = createTokenCardService(
+  { getTokenByAddress: getTokenByAddressUseCase },
   ipfsService,
   siteUrls,
 );
