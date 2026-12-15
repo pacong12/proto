@@ -222,6 +222,9 @@
       </AnimatePresence>
     </motion.section>
 
+    <!-- Weekly and monthly leaders: traders, creators, referrers -->
+    <LeaderboardSection />
+
     <!-- 3. Top coins, in the launchpad table style -->
     <motion.section
       class="space-y-3"
@@ -472,6 +475,7 @@ import {
   TableCell,
 } from '@/components/ui/table';
 import OptimizedImage from '@/components/ui/OptimizedImage.vue';
+import LeaderboardSection from '@/components/LeaderboardSection.vue';
 import { ShadcnAreaChart, type ChartDataPoint } from '@/components/ui/chart';
 import { formatCompactUsd, getChainIcon, formatMarketCap } from '@/lib/utils';
 

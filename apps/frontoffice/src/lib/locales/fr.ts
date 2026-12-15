@@ -36,6 +36,17 @@ const messages: Record<string, string> = {
   referralRate: 'Vous gagnez {rate} % des frais du protocole de chaque ami pendant {days} jours.',
   referralClaimSoon:
     "Les récompenses sont estimées jusqu'au paiement. Les réclamations ouvrent bientôt.",
+  leaderboardTitle: 'Classement',
+  leaderboardSubtitle:
+    "Meilleurs traders, créateurs et parrains sur goton. Les portefeuilles de l'équipe sont exclus.",
+  leaderboard7d: '7 jours',
+  leaderboard30d: '30 jours',
+  leaderboardTraders: 'Traders',
+  leaderboardCreators: 'Créateurs',
+  leaderboardReferrers: 'Parrains',
+  leaderboardEmpty: "Aucune activité sur cette période pour l'instant.",
+  leaderboardTrades: '{count} trades',
+  leaderboardTokens: '{count} jetons',
   alertsTitle: 'Alertes de prix',
   alertConnectWallet: 'Connectez votre portefeuille pour creer des alertes',
   alertKindPrice: 'Prix',

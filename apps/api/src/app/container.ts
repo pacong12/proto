@@ -42,6 +42,7 @@ import {
   parseWalletList,
   ReferralRewardsService,
 } from '../modules/referrals';
+import { LeaderboardService } from '../modules/leaderboard';
 import { ExternalSwapService, UniswapTradingApiClient, parseIntegratorFee } from '../modules/swap';
 import { CommunityService } from '../modules/community';
 import { readSecret } from '../core/secrets';
@@ -162,6 +163,12 @@ export const referralRewardsService = new ReferralRewardsService({
   excluded: parseWalletList(process.env.REFERRAL_EXCLUDE),
   partners: parseWalletList(process.env.REFERRAL_PARTNERS),
 });
+
+/** Weekly and monthly leaders; team wallets (REFERRAL_EXCLUDE) never rank. */
+export const leaderboardService = new LeaderboardService(
+  repository.leaderboard,
+  parseWalletList(process.env.REFERRAL_EXCLUDE),
+);
 
 /** One event poller per supported chain, keyed by chain ID. */
 export const pollers = new Map(
