@@ -1,6 +1,7 @@
 import type { Database } from 'bun:sqlite';
 import type { SqliteDatabase } from '../../../core/sqlite/sqlite-database';
 import type {
+  ReferralRaceRow,
   ReferralRewardTrade,
   ReferralStorePort,
 } from '../../../core/ports/referral-store.port';
@@ -100,6 +101,31 @@ export class SqliteReferralStore implements ReferralStorePort {
       referredAt: Number(row.referredAt),
       timestamp: Number(row.timestamp),
       priceUsd: Number(row.priceUsd),
+    }));
+  }
+
+  async getReferralRaceRows(startsAt: number, endsAt: number): Promise<ReferralRaceRow[]> {
+    // Token createdAt is stored in ms; older rows in seconds are scaled up.
+    const created = `(CASE WHEN k.createdAt < 100000000000 THEN k.createdAt * 1000 ELSE k.createdAt END)`;
+    const rows = this.db
+      .prepare(
+        `SELECT r.referrer AS referrer, r.referee AS referee,
+           COALESCE((
+             SELECT SUM((CAST(t.tokenAmount AS REAL) / 1e18) * t.priceUsd) FROM trades t
+             WHERE t.trader = r.referee COLLATE NOCASE AND t.timestamp >= ? AND t.timestamp <= ?
+           ), 0) AS tradeUsd,
+           (
+             SELECT COUNT(*) FROM tokens k
+             WHERE k.deployer = r.referee COLLATE NOCASE AND ${created} >= ? AND ${created} <= ?
+           ) AS launches
+         FROM referrals r
+         WHERE r.created_at <= ?`,
+      )
+      .all(startsAt, endsAt, startsAt, endsAt, endsAt) as ReferralRaceRow[];
+    return rows.map((row) => ({
+      ...row,
+      tradeUsd: Number(row.tradeUsd),
+      launches: Number(row.launches),
     }));
   }
 }

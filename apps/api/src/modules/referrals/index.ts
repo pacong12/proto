@@ -9,6 +9,8 @@ export * from './presentation/referrals.routes';
 export * from './application/invite-card.service';
 export * from './application/referral-rewards.service';
 export * from './domain/referral-rewards';
+export * from './application/referral-race.service';
+export * from './domain/referral-race';
 
 /** The invite card service, rendered with resvg like the PnL card; photos read through ipfs. */
 export function createInviteCardService(

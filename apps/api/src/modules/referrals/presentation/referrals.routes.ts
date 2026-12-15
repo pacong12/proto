@@ -4,9 +4,13 @@ import { cacheHeader, readThrough } from '../../../core/http/cached-reply';
 import type { Router } from '../../../core/http/router';
 import type { AppContainer } from '../../../app/container';
 
+/** How many race standings the board returns. */
+const RACE_TOP = 50;
+
 /** HTTP routes of the referrals module: off-chain, first-touch referral attribution. */
 export function registerReferralsRoutes(router: Router, deps: AppContainer): void {
-  const { repository, cache, inviteCardService, referralRewardsService } = deps;
+  const { repository, cache, inviteCardService, referralRewardsService, referralRaceService } =
+    deps;
 
   // GET /api/referrals/:wallet/card.png — the wallet's shareable invite card.
   router.on(
@@ -45,6 +49,29 @@ export function registerReferralsRoutes(router: Router, deps: AppContainer): voi
       () => referralRewardsService.forReferrer(referrer),
     );
     return replyEnvelope(ok(value));
+  });
+
+  // GET /api/referrals/race[?referrer=0x..] — the Referral Race rules and standings (top 50), and
+  // the referrer's own entry when it is given. Standings are provisional until the team review.
+  router.on('GET', '/api/referrals/race', async ({ url, replyError, replyEnvelope }) => {
+    const referrer = url.searchParams.get('referrer');
+    if (referrer !== null && !isAddress(referrer)) {
+      return replyError('INVALID_ADDRESS', 'A valid referrer is required', 400);
+    }
+    const { value: board } = await readThrough(cache, 'referral:race', 300, () =>
+      referralRaceService.board(),
+    );
+    const own = referrer
+      ? (board.standings.find((s) => s.referrer === referrer.toLowerCase()) ?? null)
+      : null;
+    return replyEnvelope(
+      ok({
+        ...board,
+        referrers: board.standings.length,
+        standings: board.standings.slice(0, RACE_TOP),
+        you: own,
+      }),
+    );
   });
 
   // GET /api/referrals?referrer=0x.. — how many wallets this referrer has referred.
