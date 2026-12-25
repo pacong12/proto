@@ -43,6 +43,10 @@ export class InPoolV4ChainAdapter extends LaunchpadChainAdapter {
         `${this.network.name} launches require a prebuy of at least ${formatEther(minPrebuyWei)} ${this.network.nativeCurrency.symbol}.`,
       );
     }
+    // Vesting locks the prebuy's tokens: with no prebuy the vault refuses the schedule on-chain.
+    if (params.vesting && prebuyWei === 0n) {
+      throw new Error('Vesting needs a prebuy: enter an initial buy or turn vesting off.');
+    }
     const buyTaxBps = taxPercentToBps(params.buyTaxPercent ?? 0);
     const sellTaxBps = taxPercentToBps(params.sellTaxPercent ?? 0);
     if (buyTaxBps === 0 && sellTaxBps === 0) {

@@ -5,6 +5,7 @@ import {
   ALL_CHAINS,
   CHAINS,
   ELYSIUM_NETWORK,
+  INK_NETWORK,
   NATIVE_CURRENCY,
   UNDEPLOYED,
   rpcUrlsFor,
@@ -40,12 +41,12 @@ describe('chain registry', () => {
   });
 
   it('registers the same chains in shared-types, math-sdk and contracts-abi', () => {
-    // Testnets (Arc 5042002, Elysium 99801) are registered for math and ABIs whether or not
-    // ARC_CHAIN_ID / ELYSIUM_CHAIN_ID selects them.
+    // Testnets (Arc 5042002, Elysium 99801, Ink Sepolia 763373) are registered for math and ABIs
+    // whether or not ARC_CHAIN_ID / ELYSIUM_CHAIN_ID / INK_CHAIN_ID selects them.
     const ids = (list: readonly { chainId: number }[]) =>
       list
         .map((c) => c.chainId)
-        .filter((id) => id !== 5042002 && id !== 99801)
+        .filter((id) => id !== 5042002 && id !== 99801 && id !== 763373)
         .sort();
     expect(ids(CHAIN_MATH_CONFIGS)).toEqual(ids(ALL_CHAINS));
     expect(ids(CHAIN_ABIS)).toEqual(ids(ALL_CHAINS));
@@ -89,6 +90,43 @@ describe('enabling networks', () => {
   it('follows ENABLED_CHAINS when it is set', () => {
     expect(isChainEnabled(ELYSIUM_NETWORK, 'robinhood, Elysium')).toBe(true);
     expect(isChainEnabled(ARC_NETWORK, 'robinhood, elysium')).toBe(false);
+  });
+
+  it('keeps Ink disabled until its launch factory is configured', () => {
+    // Ink's contracts are not deployed: no factory default, so no user reaches it by accident.
+    expect(INK_NETWORK.contracts.factoryV2).toBe(UNDEPLOYED);
+    expect(isChainEnabled(INK_NETWORK, '')).toBe(false);
+    expect(CHAINS).not.toContain(INK_NETWORK);
+    expect(isChainEnabled(INK_NETWORK, 'robinhood,ink')).toBe(true);
+  });
+});
+
+describe('ink in-pool v4 network', () => {
+  it('quotes pools in native ETH through the in-pool factory', () => {
+    expect(getChainMathConfig(INK_NETWORK.chainId)?.model).toBe('v4-in-pool');
+    expect(getLaunchModel(INK_NETWORK.chainId)).toBe('v4-in-pool');
+    expect(poolQuoteOf(INK_NETWORK)).toBe(NATIVE_CURRENCY);
+    expect(nativeWeiPerQuoteUnit(INK_NETWORK)).toBe(1n);
+    expect(stableQuoteUsd(INK_NETWORK)).toBeNull();
+    expect(getFactoryV2Abi(INK_NETWORK.chainId)).toBe(getFactoryV2Abi(ARC_NETWORK.chainId));
+  });
+
+  it('falls back to Ink public RPCs that serve 1,000-block log ranges', () => {
+    const urls = rpcUrlsFor(INK_NETWORK);
+    expect(urls[0]).toBe(INK_NETWORK.rpcUrl);
+    expect(urls).toContain('https://rpc-gel.inkonchain.com');
+    expect(urls.some((u) => u.includes('drpc'))).toBe(false);
+    expect(INK_NETWORK.maxLogBlockRange).toBeLessThanOrEqual(1_000);
+  });
+
+  it('charges a launch fee instead of a mandatory prebuy', () => {
+    expect(INK_NETWORK.launchConfig.launchFeeWei).toBe(500_000_000_000_000n);
+    expect(INK_NETWORK.launchConfigV2?.minPrebuyWei).toBe(0n);
+  });
+
+  it('shares math and ABIs with Ink Sepolia', () => {
+    expect(getChainMathConfig(763373)?.slug).toBe('ink');
+    expect(getChainAbis(763373).slug).toBe('ink');
   });
 });
 

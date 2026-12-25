@@ -1,6 +1,7 @@
 import { ROBINHOOD_NETWORK, ROBINHOOD_CHAIN_ID } from './robinhood';
 import { ARC_NETWORK, ARC_CHAIN_ID } from './arc';
 import { ELYSIUM_NETWORK, ELYSIUM_CHAIN_ID } from './elysium';
+import { INK_NETWORK, INK_CHAIN_ID } from './ink';
 import { getEnv } from './env';
 import { isDeployed, type NetworkConfig } from './types';
 
@@ -13,6 +14,7 @@ export const ALL_CHAINS: readonly NetworkConfig[] = [
   ROBINHOOD_NETWORK,
   ARC_NETWORK,
   ELYSIUM_NETWORK,
+  INK_NETWORK,
 ];
 
 /**
@@ -48,7 +50,11 @@ export function networksLabel(nets: readonly NetworkConfig[] = CHAINS): string {
 }
 
 export type SupportedChainId =
-  typeof ROBINHOOD_CHAIN_ID | typeof ARC_CHAIN_ID | typeof ELYSIUM_CHAIN_ID | (number & {});
+  | typeof ROBINHOOD_CHAIN_ID
+  | typeof ARC_CHAIN_ID
+  | typeof ELYSIUM_CHAIN_ID
+  | typeof INK_CHAIN_ID
+  | (number & {});
 
 export const SUPPORTED_CHAINS: Record<number, NetworkConfig> = Object.fromEntries(
   CHAINS.map((net) => [net.chainId, net]),
