@@ -18,7 +18,7 @@ It decouples chain-specific logic and eliminates magic chain IDs across all appl
 | **Curve Supply**      | 714,285,714 tokens (71.43%)      | 100% in pool; ~765.4M sold by graduation        | 100% in pool; ~765.4M sold by graduation           | 100% in pool; ~765.4M sold by graduation        |
 | **Virtual Reserve**   | 1.68 ETH                         | 2,480.74 USDC (tick 405400)                     | 30.09 HYPE (tick 173200)                           | 1.689 ETH (tick 202000)                         |
 | **Graduation Target** | 4.20 ETH                         | ~8,094 USDC bought (≈ $45,079 FDV, tick 376400) | ~98.17 HYPE bought (≈ 546.7 HYPE FDV, tick 144200) | ~5.51 ETH bought (≈ 30.70 ETH FDV, tick 173000) |
-| **Launch Fee**        | 0.0005 ETH                       | 0 (mandatory 4.50 USDC prebuy)                  | 0 (mandatory 0.05 HYPE prebuy)                     | 0 (mandatory 0.003 ETH prebuy)                  |
+| **Launch Fee**        | 0.0005 ETH                       | 0 (mandatory 4.50 USDC prebuy)                  | 0 (mandatory 0.05 HYPE prebuy)                     | 0.0005 ETH (prebuy optional)                    |
 | **Launch Model**      | BondingCurve → migration         | In-pool Uniswap v4 (Argus)                      | In-pool Uniswap v4                                 | In-pool Uniswap v4 (not deployed yet)           |
 | **DEX Router**        | Uniswap V3 SwapRouter            | Uniswap v4 Universal Router                     | GotonV4Router                                      | GotonV4Router                                   |
 

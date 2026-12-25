@@ -116,12 +116,13 @@ export const INK_NETWORK: NetworkConfig = {
     graduationTargetWei: INK_GRADUATION_TARGET_WEI, // ETH to reach bond tick 173000 (≈ 30.70 ETH FDV)
     platformFeeBps: 100, // 1% v4 pool fee
     snipeTaxMaxBps: 9900, // 99% decaying anti-snipe (hook, first 3 seconds)
-    minPrebuyWei: 3_000_000_000_000_000n, // 0.003 ETH mandatory creator prebuy
+    minPrebuyWei: 0n, // optional prebuy: Ink charges the launch fee instead
   },
   launchConfig: {
     supply: 1_000_000_000n * 10n ** 18n,
     poolFee: 10000,
-    launchFeeWei: 0n,
+    // Paid to the protocol on every launch instead of a mandatory prebuy (DeployInk's default).
+    launchFeeWei: getEnvBigInt('INK_LAUNCH_FEE_WEI', 500_000_000_000_000n), // 0.0005 ETH
     graduationThresholdWei: INK_GRADUATION_TARGET_WEI,
     antiSnipeBlocks: 0, // anti-snipe is time-based in the hook
     maxHoldPercent: 100, // no wallet cap; creator prebuy is capped at 5% of supply

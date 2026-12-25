@@ -119,6 +119,11 @@ describe('ink in-pool v4 network', () => {
     expect(INK_NETWORK.maxLogBlockRange).toBeLessThanOrEqual(1_000);
   });
 
+  it('charges a launch fee instead of a mandatory prebuy', () => {
+    expect(INK_NETWORK.launchConfig.launchFeeWei).toBe(500_000_000_000_000n);
+    expect(INK_NETWORK.launchConfigV2?.minPrebuyWei).toBe(0n);
+  });
+
   it('shares math and ABIs with Ink Sepolia', () => {
     expect(getChainMathConfig(763373)?.slug).toBe('ink');
     expect(getChainAbis(763373).slug).toBe('ink');
