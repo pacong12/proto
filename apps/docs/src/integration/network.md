@@ -44,6 +44,20 @@ Tokens on Elysium launch straight into a locked Uniswap v4 pool paired with nati
 
 ---
 
+## 4. Ink (Mainnet)
+
+Tokens on Ink launch straight into a locked Uniswap v4 pool paired with native ETH.
+
+| Parameter              | Value                             |
+| :--------------------- | :-------------------------------- |
+| **Network Name**       | Ink                               |
+| **RPC URL**            | `https://rpc-qnd.inkonchain.com`  |
+| **Chain ID**           | `57073` (`0xdef1`)                |
+| **Currency Symbol**    | `ETH` (18 decimals)               |
+| **Block Explorer URL** | `https://explorer.inkonchain.com` |
+
+---
+
 ## One-Click Connection & Network Switching
 
 When visiting [%APP_HOST%](%APP_URL%), the platform will automatically detect your wallet's active chain and allow you to switch seamlessly between **Robinhood Chain** and **Arc Network** with a single click from the network selector in the top navigation bar.
