@@ -9,6 +9,7 @@ import {GotonFeeSplitter, GotonFeeSplitterDeployer} from "../../src/core/GotonFe
 import {GotonV4Router} from "../../src/core/GotonV4Router.sol";
 import {LaunchpadToken} from "../../src/core/LaunchpadToken.sol";
 import {VestingVault} from "../../src/core/VestingVault.sol";
+import {IVestingVault as ICoreVestingVault} from "../../src/interfaces/core/IVestingVault.sol";
 import {PoolKey} from "../../src/interfaces/IUniswapV4.sol";
 import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
 import {V4Lib} from "../../src/libraries/v4/V4Lib.sol";
@@ -22,6 +23,8 @@ contract InkV4LaunchForkTest is Test {
     IPoolManagerV4 constant PM = IPoolManagerV4(0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32);
     address constant HOOK_ADDRESS = 0xC0fFEE00000000000000000000000000000020cc;
     address constant DEAD = 0x000000000000000000000000000000000000dEaD;
+    /// @dev The launch fee DeployInk sets: Ink charges it instead of a mandatory prebuy.
+    uint256 constant LAUNCH_FEE = 0.0005 ether;
 
     LaunchpadV2FactoryInk factory;
     GotonV4Hook hook;
@@ -48,6 +51,7 @@ contract InkV4LaunchForkTest is Test {
         vestingVault.setLauncher(address(factory), true);
         hook.setFactory(address(factory));
         factory.setRecipients(treasury, buyback, liquidityVault);
+        factory.setLaunchFee(LAUNCH_FEE);
         router = new GotonV4Router(PM, address(0), 0);
 
         vm.deal(creator, 1_000 ether);
@@ -69,7 +73,7 @@ contract InkV4LaunchForkTest is Test {
 
     function _launch(uint256 prebuyWei) internal returns (address token, bytes32 poolId) {
         vm.prank(creator);
-        (token, poolId) = factory.launchToken{value: prebuyWei}(_meta(), _tax(), 0);
+        (token, poolId) = factory.launchToken{value: LAUNCH_FEE + prebuyWei}(_meta(), _tax(), 0);
         hook.flushTaxes(poolId);
     }
 
@@ -132,16 +136,42 @@ contract InkV4LaunchForkTest is Test {
         assertEq(treasury.balance - treasuryBefore, 0.000009 ether, "protocol cut paid in ETH");
     }
 
-    function test_RevertWhen_PrebuyBelowMinimum() public {
+    function test_LaunchWithoutPrebuyPaysOnlyTheFee() public {
+        assertEq(factory.minPrebuy(), 0, "the prebuy is optional on Ink");
+        uint256 treasuryBefore = treasury.balance;
+        (address token, bytes32 poolId) = _launch(0);
+        LaunchpadToken t = LaunchpadToken(token);
+
+        assertEq(treasury.balance - treasuryBefore, LAUNCH_FEE, "launch fee paid to the protocol");
+        assertEq(t.balanceOf(creator), 0, "no prebuy, no creator tokens");
+        (, int24 tick) = V4Lib.getSlot0(PM, poolId);
+        assertEq(tick, 202_000, "price stays at the opening tick");
+        assertEq(t.balanceOf(address(factory)), 0, "factory keeps nothing");
+        assertEq(address(factory).balance, 0, "factory keeps no ETH");
+        assertEq(t.balanceOf(address(PM)) + t.balanceOf(DEAD), t.totalSupply());
+
+        // The pool trades normally from the first buy.
+        vm.warp(block.timestamp + 10);
+        assertGt(_buy(token, 0.01 ether), 0);
+    }
+
+    function test_RevertWhen_LaunchFeeNotPaid() public {
         vm.prank(creator);
-        vm.expectRevert(GotonInPoolV4Factory.InvalidPrebuy.selector);
-        factory.launchToken{value: 0.0029 ether}(_meta(), _tax(), 0);
+        vm.expectRevert(GotonInPoolV4Factory.InvalidFee.selector);
+        factory.launchToken{value: LAUNCH_FEE - 1}(_meta(), _tax(), 0);
+    }
+
+    function test_RevertWhen_VestingLaunchWithoutPrebuy() public {
+        // Nothing to vest: the vault refuses an empty schedule, so the whole launch reverts.
+        vm.prank(creator);
+        vm.expectRevert(ICoreVestingVault.ZeroAmount.selector);
+        factory.launchTokenWithVesting{value: LAUNCH_FEE}(_meta(), _tax(), 0, 7 days, 30 days);
     }
 
     function test_RevertWhen_DevBuyAboveFivePercent() public {
         vm.prank(creator);
         vm.expectRevert(GotonInPoolV4Factory.DevBuyTooLarge.selector);
-        factory.launchToken{value: 0.2 ether}(_meta(), _tax(), 0);
+        factory.launchToken{value: LAUNCH_FEE + 0.2 ether}(_meta(), _tax(), 0);
     }
 
     // ---------------------------------------------------------------------------

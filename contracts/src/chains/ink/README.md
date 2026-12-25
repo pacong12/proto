@@ -22,12 +22,14 @@ The Arc model (`../arc/README.md`) with native ETH as the quote currency, the sa
    Robinhood Chain curve's 1.68 ETH opening). ETH is `address(0)`, so it is always currency0.
 2. 100% of supply is added as single-sided liquidity over `[-887200, 202000]`. The position is owned
    by the factory, which cannot remove it: locked forever.
-3. The creator's prebuy (≥ 0.003 ETH, ≤ 5% of supply) is swapped in the same transaction.
+3. Each launch pays a flat launch fee (0.0005 ETH by default, the Robinhood Chain fee) to the
+   protocol instead of a mandatory prebuy: `minPrebuy` is 0. An optional creator prebuy (≤ 5% of
+   supply) is swapped in the same transaction.
 4. Graduation is in place: the hook flips `bonded` to false once price crosses bond tick 173000
    (≈ 30.70 ETH market cap, the same 18.17x as Arc and Elysium). Trading continues in the same pool.
 
 Owner-tunable through `setLaunchParams` (ticks, minimum prebuy, dev-buy cap up to 10%, protocol cut
-up to 30%) and `setLaunchFee` (capped at 0.01 ETH). `pause()` stops new launches.
+up to 30%) and `setLaunchFee` (capped at 0.01 ETH; `INK_LAUNCH_FEE_WEI` in the deploy script). `pause()` stops new launches.
 
 ---
 

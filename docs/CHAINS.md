@@ -69,7 +69,7 @@ buyback-and-burn), `VestingVault`, plus `src/libraries/`
 registered in `ALL_CHAINS` and stays disabled until `ELYSIUM_V4_FACTORY_ADDRESS` is set (see below). Ink (Kraken,
 chain 57073) uses the same model quoted in native ETH, with contracts in `contracts/src/chains/ink/`,
 `contracts/script/ink/` and `contracts/test/ink/` (opening tick 202000 ≈ 1.689 ETH FDV, the Robinhood Chain curve's
-opening; bond tick 173000 ≈ 30.70 ETH FDV; 0.003 ETH minimum prebuy). Its contracts are not deployed yet. Superseded contracts (V1 factory, V3 `LiquidityLocker` / `BuybackBurner` path,
+opening; bond tick 173000 ≈ 30.70 ETH FDV; a 0.0005 ETH launch fee instead of a mandatory prebuy). Its contracts are not deployed yet. Superseded contracts (V1 factory, V3 `LiquidityLocker` / `BuybackBurner` path,
 `HolderFeeDistributor`, `ProtoLiquidityLockerV4`, `ProtoMemeHook`) live in `contracts/src/legacy/`.
 
 ### Adding a New Chain

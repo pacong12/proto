@@ -35,8 +35,9 @@ import {IPoolManagerV4} from "../../src/interfaces/external/IUniswapV4Core.sol";
  *   PROTOCOL_FEE_RECIPIENT     - treasury (also default buyback & liquidity vault)
  *   INK_POOL_MANAGER_V4        - Uniswap v4 PoolManager (required off mainnet)
  *   INK_PROTOCOL_FEE_BPS       - protocol cut of each tax payment (default 2000 = 20%, max 3000)
- *   INK_LAUNCH_FEE_WEI         - flat ETH fee per launch, in wei (default 0, max 0.01 ETH)
- *   INK_MIN_PREBUY_WEI         - smallest creator prebuy, in wei (default 0.003 ETH)
+ *   INK_LAUNCH_FEE_WEI         - flat ETH fee per launch, in wei (default 0.0005 ETH, max 0.01 ETH);
+ *                                Ink charges it instead of a mandatory prebuy
+ *   INK_MIN_PREBUY_WEI         - smallest creator prebuy, in wei (default 0: the prebuy is optional)
  *   INK_MAX_DEV_BUY_BPS        - largest creator prebuy as a share of supply (default 500 = 5%,
  *                                max 1000)
  *   EMERGENCY_GUARDIAN         - optional address that can pause launches and swaps
@@ -165,7 +166,7 @@ contract DeployInk is Script {
         if (minPrebuy != f.minPrebuy() || maxDevBuyBps != f.maxDevBuyBps() || protocolFeeBps != f.protocolFeeBps()) {
             f.setLaunchParams(f.initialTick(), f.bondTick(), minPrebuy, maxDevBuyBps, protocolFeeBps);
         }
-        uint256 launchFee = vm.envOr("INK_LAUNCH_FEE_WEI", uint256(0));
+        uint256 launchFee = vm.envOr("INK_LAUNCH_FEE_WEI", uint256(0.0005 ether));
         if (launchFee != f.launchFee()) f.setLaunchFee(launchFee);
     }
 }
