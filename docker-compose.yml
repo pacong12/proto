@@ -78,6 +78,15 @@ services:
       - ELYSIUM_V4_BUYBACK=${ELYSIUM_V4_BUYBACK:-}
       - ELYSIUM_LIMIT_ORDERS=${ELYSIUM_LIMIT_ORDERS:-}
       - ELYSIUM_LIMIT_ORDERS_PREVIOUS=${ELYSIUM_LIMIT_ORDERS_PREVIOUS:-}
+      # Ink Mainnet (Chain ID 57073): disabled until INK_V4_FACTORY_ADDRESS is set.
+      - INK_RPC_URL=${INK_RPC_URL:-https://rpc-qnd.inkonchain.com}
+      - INK_V4_FACTORY_ADDRESS=${INK_V4_FACTORY_ADDRESS:-}
+      - INK_MEME_HOOK=${INK_MEME_HOOK:-}
+      - INK_V4_ROUTER=${INK_V4_ROUTER:-}
+      - INK_V4_BUYBACK=${INK_V4_BUYBACK:-}
+      - INK_LIMIT_ORDERS=${INK_LIMIT_ORDERS:-}
+      - INK_LIMIT_ORDERS_PREVIOUS=${INK_LIMIT_ORDERS_PREVIOUS:-}
+      - INK_TEAM_SPLITTER_FACTORY=${INK_TEAM_SPLITTER_FACTORY:-}
       # Optional: comma-separated slugs (e.g. robinhood,arc) to serve only those networks.
       - ENABLED_CHAINS=${ENABLED_CHAINS:-}
       # Wallets allowed to claim brand usernames such as gotonfun (comma-separated addresses).
