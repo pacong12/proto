@@ -61,12 +61,15 @@ Wallets still send transactions through their own RPC.
 Chain-agnostic contracts used by every chain live in `contracts/src/core/`: `LaunchpadToken`, `BondingCurve`,
 `GotonV4Hook` (singleton v4 hook with TWAP oracle), `GotonFeeSplitter` (per-token fees and streamed dividends),
 `GotonV4Graduator` (trustless curve → v4 graduation), `GotonInPoolV4Factory` (in-pool v4 launch logic; the
-Arc and Elysium factories only set their quote currency and launch defaults), `GotonV4Router` (swaps), `GotonV4Buyback` (TWAP-guarded
+Arc, Elysium and Ink factories only set their quote currency and launch defaults), `GotonV4Router` (swaps), `GotonV4Buyback` (TWAP-guarded
 buyback-and-burn), `VestingVault`, plus `src/libraries/`
 (incl. `v4/TickMath`, `v4/V4Lib`) and `src/interfaces/`. Elysium (Kinetiq, chain 99901) has its contracts in `contracts/src/chains/elysium/`,
 `contracts/script/elysium/` and `contracts/test/elysium/`: the Arc in-pool v4 model quoted in native HYPE
 (opening tick 173200 ≈ 30.09 HYPE FDV, bond tick 144200 ≈ 546.7 HYPE FDV, 0.05 HYPE minimum prebuy). It is
-registered in `ALL_CHAINS` and stays disabled until `ELYSIUM_V4_FACTORY_ADDRESS` is set (see below). Superseded contracts (V1 factory, V3 `LiquidityLocker` / `BuybackBurner` path,
+registered in `ALL_CHAINS` and stays disabled until `ELYSIUM_V4_FACTORY_ADDRESS` is set (see below). Ink (Kraken,
+chain 57073) uses the same model quoted in native ETH, with contracts in `contracts/src/chains/ink/`,
+`contracts/script/ink/` and `contracts/test/ink/` (opening tick 202000 ≈ 1.689 ETH FDV, the Robinhood Chain curve's
+opening; bond tick 173000 ≈ 30.70 ETH FDV; 0.003 ETH minimum prebuy). Its contracts are not deployed yet. Superseded contracts (V1 factory, V3 `LiquidityLocker` / `BuybackBurner` path,
 `HolderFeeDistributor`, `ProtoLiquidityLockerV4`, `ProtoMemeHook`) live in `contracts/src/legacy/`.
 
 ### Adding a New Chain
