@@ -5,6 +5,7 @@ import type { TokenStorePort } from '../../../../core/ports/token-store.port';
 import { LaunchedTokenEntity, TokenMarketData } from '@goton/shared-types';
 import { TokenRow, MarketDataRow, mapRowToToken } from '../../../../core/sqlite/sqlite-rows';
 import { logger, errorContext } from '../../../../core/logging/structured-logger';
+import { hiddenTokens } from '../../../../core/hidden-tokens';
 
 /** Tokens, market data, holders, sentiment, buybacks and the indexer cursor. */
 export class SqliteTokenStore implements TokenStorePort {
@@ -99,6 +100,11 @@ export class SqliteTokenStore implements TokenStorePort {
     if (filters?.deployer) {
       conditions.push('LOWER(deployer) = LOWER(?)');
       params.push(filters.deployer);
+    }
+    const hidden = [...hiddenTokens()];
+    if (hidden.length > 0) {
+      conditions.push(`LOWER(address) NOT IN (${hidden.map(() => '?').join(', ')})`);
+      params.push(...hidden);
     }
 
     const where = conditions.length ? `WHERE ${conditions.join(' AND ')} ` : '';

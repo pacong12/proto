@@ -5,6 +5,7 @@ import {
   resolveTokenNetwork,
 } from '@goton/shared-types';
 import { TokenRepositoryPort } from '../../../../core/ports/token.repository.port';
+import { isHiddenToken } from '../../../../core/hidden-tokens';
 import { ChainIndexerPort } from '../../domain/ports/chain.indexer.port';
 import { PriceFeedPort } from '../../../../core/ports/price-feed.port';
 import { CalculatePricingUseCase } from './calculate-pricing.use-case';
@@ -129,6 +130,8 @@ export class GetTokenByAddressUseCase {
   }
 
   async execute(address: `0x${string}`): Promise<TokenDetailResult | null> {
+    // A hidden token reads as unknown, and is never hydrated from the chain again.
+    if (isHiddenToken(address)) return null;
     // The database is checked first, so a token indexed after a negative lookup shows up at once.
     const token =
       (await this.tokenRepository.findByAddress(address)) ?? (await this.hydrateFromChain(address));
