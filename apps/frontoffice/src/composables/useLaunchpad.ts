@@ -439,12 +439,20 @@ export function useLaunchpad() {
     taxRecipient?: `0x${string}`,
     chainId?: number,
   ): Promise<`0x${string}` | null> {
-    return runWalletAction(actionState, () => {
+    return runWalletAction(actionState, async () => {
       const network = getNetworkConfig(chainId ?? walletChainId.value ?? undefined);
       if (getLaunchModel(network.chainId) === 'v4-in-pool') {
         throw new Error(
           `Taxes on ${network.name} are fixed forever at launch and cannot be changed.`,
         );
+      }
+      // Tokens from the current factories lock their tax at launch; only older tokens still
+      // have the timelocked change flow. A token without taxLocked() reverts the read.
+      const locked = await getPublicClient(network.chainId)
+        .readContract({ address: tokenAddress, abi: launchpadTokenAbi, functionName: 'taxLocked' })
+        .catch(() => false);
+      if (locked) {
+        throw new Error("This token's tax was fixed at launch and cannot be changed.");
       }
       return sendWalletTransaction(network, ({ walletClient, account }) =>
         walletClient.writeContract({
