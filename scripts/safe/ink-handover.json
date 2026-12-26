@@ -1,0 +1,65 @@
+{
+  "version": "1.0",
+  "chainId": "57073",
+  "createdAt": 1798243083219,
+  "meta": {
+    "name": "Ink handover: accept ownership and wire the factory",
+    "description": "acceptOwnership on LaunchpadV2FactoryInk, GotonV4Buyback and VestingVault, then GotonV4Hook.setFactory(LaunchpadV2FactoryInk). Run once, before any other Safe transaction on Ink.",
+    "txBuilderVersion": "1.18.0",
+    "createdFromSafeAddress": "0xCdE0e8c83D44ACd96636567027637CaC065A043a"
+  },
+  "transactions": [
+    {
+      "to": "0x0f1E83F30f69e11ffF5827813B66a0168d8B3fEf",
+      "value": "0",
+      "data": null,
+      "contractMethod": {
+        "inputs": [],
+        "name": "acceptOwnership",
+        "payable": false
+      },
+      "contractInputsValues": {}
+    },
+    {
+      "to": "0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64",
+      "value": "0",
+      "data": null,
+      "contractMethod": {
+        "inputs": [],
+        "name": "acceptOwnership",
+        "payable": false
+      },
+      "contractInputsValues": {}
+    },
+    {
+      "to": "0x10ce75a11d6574d5ddEF893650AfC8e5030c861f",
+      "value": "0",
+      "data": null,
+      "contractMethod": {
+        "inputs": [],
+        "name": "acceptOwnership",
+        "payable": false
+      },
+      "contractInputsValues": {}
+    },
+    {
+      "to": "0xcb09e7188198b1419e3d2d3875EDa833D133A0cC",
+      "value": "0",
+      "data": null,
+      "contractMethod": {
+        "inputs": [
+          {
+            "internalType": "address",
+            "name": "_factory",
+            "type": "address"
+          }
+        ],
+        "name": "setFactory",
+        "payable": false
+      },
+      "contractInputsValues": {
+        "_factory": "0x0f1E83F30f69e11ffF5827813B66a0168d8B3fEf"
+      }
+    }
+  ]
+}

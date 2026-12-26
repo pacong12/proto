@@ -59,6 +59,23 @@ Launches go straight into a locked Uniswap v4 pool paired with native HYPE.
 
 ---
 
+## 4. Ink (Mainnet, Chain ID: 57073)
+
+Launches go straight into a locked Uniswap v4 pool paired with native ETH, with a 0.0005 ETH launch fee instead of a mandatory prebuy.
+
+| Contract Name                      | Address                                      | Function                                                                 |
+| :--------------------------------- | :------------------------------------------- | :----------------------------------------------------------------------- |
+| **Launchpad Factory (Uniswap V4)** | `0x0f1E83F30f69e11ffF5827813B66a0168d8B3fEf` | Launches tokens straight into their locked v4 pool, quoted in native ETH |
+| **Goton V4 Hook**                  | `0xcb09e7188198b1419e3d2d3875EDa833D133A0cC` | Pool fees, anti-snipe and TWAP oracle                                    |
+| **Goton V4 Router**                | `0x73487Dc20dbD4086e3a679f98634BaA6B273C4b0` | Swaps paid in native ETH                                                 |
+| **Goton V4 Buyback**               | `0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64` | TWAP-guarded buyback and burn                                            |
+| **Vesting Vault**                  | `0x10ce75a11d6574d5ddEF893650AfC8e5030c861f` | Locks the creator prebuy under linear vesting with a cliff               |
+| **Fee Splitter Deployer**          | `0xa9fC9637B6950EAdE1FDD1cE46A9CfF1B413c50b` | Deploys the per-token creator fee splitter                               |
+| **Uniswap V4 PoolManager**         | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` | Canonical v4 singleton                                                   |
+| **Wrapped Ether (WETH)**           | `0x4200000000000000000000000000000000000006` | Canonical wrapped native ETH token                                       |
+
+---
+
 ## Security Audits
 
 All smart contract logic has been rigorously tested through static analysis (Slither), formal lifecycle tests (Foundry), and monorepo regression suites. Liquidity positions are permanently locked without admin keys, mint backdoors, or withdrawal permissions.

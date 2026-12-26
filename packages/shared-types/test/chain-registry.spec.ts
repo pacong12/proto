@@ -92,12 +92,17 @@ describe('enabling networks', () => {
     expect(isChainEnabled(ARC_NETWORK, 'robinhood, elysium')).toBe(false);
   });
 
-  it('keeps Ink disabled until its launch factory is configured', () => {
-    // Ink's contracts are not deployed: no factory default, so no user reaches it by accident.
-    expect(INK_NETWORK.contracts.factoryV2).toBe(UNDEPLOYED);
-    expect(isChainEnabled(INK_NETWORK, '')).toBe(false);
-    expect(CHAINS).not.toContain(INK_NETWORK);
-    expect(isChainEnabled(INK_NETWORK, 'robinhood,ink')).toBe(true);
+  it('serves Ink mainnet with its deployed contracts', () => {
+    expect(INK_NETWORK.contracts.factoryV2).toBe('0x0f1E83F30f69e11ffF5827813B66a0168d8B3fEf');
+    expect(INK_NETWORK.contracts.memeHook).toBe('0xcb09e7188198b1419e3d2d3875EDa833D133A0cC');
+    expect(INK_NETWORK.contracts.router).toBe('0x73487Dc20dbD4086e3a679f98634BaA6B273C4b0');
+    expect(INK_NETWORK.contracts.buyback).toBe('0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64');
+    // Limit orders and the team splitter factory are not on Ink yet.
+    expect(INK_NETWORK.contracts.limitOrders).toBe(UNDEPLOYED);
+    expect(INK_NETWORK.contracts.teamSplitterFactory).toBe(UNDEPLOYED);
+    expect(isChainEnabled(INK_NETWORK, '')).toBe(true);
+    expect(CHAINS).toContain(INK_NETWORK);
+    expect(isChainEnabled(INK_NETWORK, 'robinhood,elysium')).toBe(false);
   });
 });
 
@@ -199,7 +204,11 @@ describe('resolvers', () => {
       expect(resolveNetworkByParam(String(net.chainId))).toBe(net);
       expect(resolveNetworkByParam(net.slug.toUpperCase())).toBe(net);
       expect(resolveNetworkByParam(net.name)).toBe(net);
-      expect(resolveNetworkByParam(net.nativeCurrency.symbol)).toBe(net);
+      // A shared native symbol (ETH on Robinhood Chain and Ink) resolves to the first network.
+      const firstWithSymbol = CHAINS.find(
+        (other) => other.nativeCurrency.symbol === net.nativeCurrency.symbol,
+      );
+      expect(resolveNetworkByParam(net.nativeCurrency.symbol)).toBe(firstWithSymbol);
     }
     expect(resolveNetworkByParam('unknown')).toBe(DEFAULT_NETWORK);
     expect(resolveNetworkByParam(null)).toBe(DEFAULT_NETWORK);
