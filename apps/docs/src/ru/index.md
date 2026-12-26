@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: 'База знаний Goton'
-  text: 'Справедливый лаунчпад токенов на Robinhood Chain, Arc и Elysium'
+  text: 'Справедливый лаунчпад токенов на Robinhood Chain, Arc, Elysium и Ink'
   tagline: 'Простое и понятное руководство по созданию, поиску и торговле токенами с фиксированным запасом и навсегда заблокированной ликвидностью.'
   actions:
     - theme: brand

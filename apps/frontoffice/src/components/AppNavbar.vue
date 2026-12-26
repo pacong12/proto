@@ -293,7 +293,7 @@ function copyAddress() {
           </kbd>
         </Button>
 
-        <!-- Network Switcher with Shadcn Select (Multi-Chain: Robinhood, Arc & Elysium) -->
+        <!-- Network Switcher with Shadcn Select (Multi-Chain: Robinhood, Arc, Elysium & Ink) -->
         <Select
           :model-value="String(activeNetwork.chainId)"
           @update:model-value="handleChainSelect"

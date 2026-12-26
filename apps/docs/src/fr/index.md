@@ -3,7 +3,7 @@ layout: home
 
 hero:
   name: 'Base de Connaissances Goton'
-  text: 'Le Launchpad Equitable sur Robinhood Chain, Arc & Elysium'
+  text: 'Le Launchpad Equitable sur Robinhood Chain, Arc, Elysium & Ink'
   tagline: 'Guide simple et clair pour créer, découvrir et échanger des tokens à offre fixe avec liquidité verrouillée en permanence.'
   actions:
     - theme: brand

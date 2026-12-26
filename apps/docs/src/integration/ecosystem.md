@@ -11,6 +11,7 @@ This page lists where goton and its contracts can be checked outside goton.fun.
 | Robinhood Chain | 4663     | Bonding-curve launches that graduate into a locked Uniswap v4 pool, paired with ETH |
 | Arc             | 5042     | Launches straight into a locked Uniswap v4 pool, paired with USDC                   |
 | Elysium         | 99901    | Launches straight into a locked Uniswap v4 pool, paired with HYPE                   |
+| Ink             | 57073    | Launches straight into a locked Uniswap v4 pool, paired with ETH                    |
 
 See [Network Setup](/integration/network) to add them to a wallet.
 

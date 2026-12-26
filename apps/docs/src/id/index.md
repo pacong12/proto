@@ -1,10 +1,10 @@
 ---
 layout: home
-title: 'Launchpad token di Robinhood Chain, Arc & Elysium'
+title: 'Launchpad token di Robinhood Chain, Arc, Elysium & Ink'
 
 hero:
   name: 'Pusat Panduan Goton'
-  text: 'Launchpad Token yang Adil di Robinhood Chain, Arc & Elysium'
+  text: 'Launchpad Token yang Adil di Robinhood Chain, Arc, Elysium & Ink'
   tagline: 'Panduan sederhana dan jelas untuk membuat, menemukan, dan memperdagangkan token pasokan tetap dengan likuiditas terkunci permanen.'
   actions:
     - theme: brand

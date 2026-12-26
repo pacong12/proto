@@ -220,7 +220,7 @@ export function profilePageMeta(
   return {
     ...defaultMeta(origin, path),
     title: `${user.name} on goton`,
-    description: `${user.name}'s launches, trades and calls on goton, the token launchpad on Robinhood Chain, Arc and Elysium.`,
+    description: `${user.name}'s launches, trades and calls on goton, the token launchpad on Robinhood Chain, Arc, Elysium and Ink.`,
     image: `${origin}/api/referrals/${user.address.toLowerCase()}/card.png?v=${encodeURIComponent(user.name)}`,
     card: 'summary_large_image',
   };
@@ -240,7 +240,7 @@ export function invitePageMeta(
     ...defaultMeta(origin, path),
     title: `Join ${inviter.name} on goton`,
     description:
-      'Launch and trade fixed-supply tokens on Robinhood Chain, Arc and Elysium. Liquidity locks itself, and fees go back to creators and holders.',
+      'Launch and trade fixed-supply tokens on Robinhood Chain, Arc, Elysium and Ink. Liquidity locks itself, and fees go back to creators and holders.',
     // Versioned by name so X fetches a new card after a change instead of its cached one.
     image: `${origin}/api/referrals/${inviter.address.toLowerCase()}/card.png?v=${encodeURIComponent(inviter.name)}`,
     card: 'summary_large_image',
@@ -328,11 +328,11 @@ export function buildSitemap(origin: string, tokens: SeoToken[], now = new Date(
 export const HOME_FAQ: Array<[string, string]> = [
   [
     'What is goton?',
-    'goton is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain (chain ID 4663), Arc (chain ID 5042) and Elysium (chain ID 99901). Anyone can launch a token, trade it, place limit, take-profit and stop-loss orders, and post calls on tokens they hold.',
+    'goton is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain (chain ID 4663), Arc (chain ID 5042), Elysium (chain ID 99901) and Ink (chain ID 57073). Anyone can launch a token, trade it, place limit, take-profit and stop-loss orders, and post calls on tokens they hold.',
   ],
   [
     'How does a token launch on goton?',
-    'On Robinhood Chain a token starts on a bonding curve and moves into a locked Uniswap v4 pool once the curve raises 4.2 ETH. On Arc and Elysium a token trades in a locked Uniswap v4 pool from launch, paired with USDC on Arc and HYPE on Elysium.',
+    'On Robinhood Chain a token starts on a bonding curve and moves into a locked Uniswap v4 pool once the curve raises 4.2 ETH. On Arc, Elysium and Ink a token trades in a locked Uniswap v4 pool from launch, paired with USDC on Arc, HYPE on Elysium and ETH on Ink.',
   ],
   [
     'How many tokens does a goton launch create?',
@@ -344,11 +344,11 @@ export const HOME_FAQ: Array<[string, string]> = [
   ],
   [
     'How much does it cost to launch a token?',
-    'The launch fee is 0.0005 ETH on Robinhood Chain. On Arc and Elysium there is no fee, with a minimum initial buy of 4.50 USDC on Arc and 0.05 HYPE on Elysium.',
+    'The launch fee is 0.0005 ETH on Robinhood Chain and Ink, with no initial buy required on Ink. On Arc and Elysium there is no fee, with a minimum initial buy of 4.50 USDC on Arc and 0.05 HYPE on Elysium.',
   ],
   [
     'How do token creators earn?',
-    "Each token's trading fees and tax are split on-chain: 70% goes to the creator's share on Robinhood Chain and 80% on Arc and Elysium. The creator can share it with holders, a buyback and burn, or a team of wallets.",
+    "Each token's trading fees and tax are split on-chain: 70% goes to the creator's share on Robinhood Chain and 80% on Arc, Elysium and Ink. The creator can share it with holders, a buyback and burn, or a team of wallets.",
   ],
   [
     'Does goton hold my funds?',
@@ -368,11 +368,11 @@ interface StaticPageCopy {
 const PAGE_COPY: Record<string, StaticPageCopy> = {
   // The app's home: / redirects here (worker.ts, as the router does).
   '/launchpad': {
-    h1: 'goton: launch fixed-supply tokens on Robinhood Chain, Arc and Elysium',
+    h1: 'goton: launch fixed-supply tokens on Robinhood Chain, Arc, Elysium and Ink',
     body: [
-      'goton is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain, Arc and Elysium. Every token has a supply of 1,000,000,000, no mint function and liquidity locked for good.',
-      'Launch on a bonding curve that graduates into a locked Uniswap v4 pool, or straight into a Uniswap v4 pool paired with USDC on Arc or HYPE on Elysium. Trade with live charts, place limit, take-profit and stop-loss orders, post calls on tokens you hold and follow other callers.',
-      'Explore lists every token launched on goton, with live market cap, 24 hour volume and price since launch. Tokens on Robinhood Chain trade on a bonding curve until it raises 4.2 ETH, then in a locked Uniswap v4 pool; tokens on Arc and Elysium trade in a locked Uniswap v4 pool from launch, paired with USDC and HYPE.',
+      'goton is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain, Arc, Elysium and Ink. Every token has a supply of 1,000,000,000, no mint function and liquidity locked for good.',
+      'Launch on a bonding curve that graduates into a locked Uniswap v4 pool, or straight into a Uniswap v4 pool paired with USDC on Arc, HYPE on Elysium or ETH on Ink. Trade with live charts, place limit, take-profit and stop-loss orders, post calls on tokens you hold and follow other callers.',
+      'Explore lists every token launched on goton, with live market cap, 24 hour volume and price since launch. Tokens on Robinhood Chain trade on a bonding curve until it raises 4.2 ETH, then in a locked Uniswap v4 pool; tokens on Arc, Elysium and Ink trade in a locked Uniswap v4 pool from launch, paired with USDC, HYPE and ETH.',
     ],
   },
   '/memestock': {
@@ -393,7 +393,7 @@ const PAGE_COPY: Record<string, StaticPageCopy> = {
     h1: 'goton analytics',
     crumb: 'Analytics',
     body: [
-      'Protocol-wide volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium, read from the chains by the goton indexer.',
+      'Protocol-wide volume, launches and deployed contracts on Robinhood Chain, Arc, Elysium and Ink, read from the chains by the goton indexer.',
     ],
   },
   '/referrals': {
@@ -414,15 +414,15 @@ const PAGE_COPY: Record<string, StaticPageCopy> = {
     h1: 'Swap tokens on goton',
     crumb: 'Swap',
     body: [
-      "Swap tokens on Robinhood Chain, Arc and Elysium from your own wallet. Routes come from the Uniswap Trading API and every swap runs through Uniswap's Universal Router; goton never holds your funds.",
+      "Swap tokens on Robinhood Chain, Arc, Elysium and Ink from your own wallet. Routes come from the Uniswap Trading API and every swap runs through Uniswap's Universal Router; goton never holds your funds.",
     ],
   },
   '/launchpad/create': {
     h1: 'Create a token on goton',
     crumb: 'Create',
     body: [
-      'Launch a token with a fixed supply of 1,000,000,000 and permanently locked liquidity. The fee is 0.0005 ETH on Robinhood Chain; Arc and Elysium have no fee and a minimum initial buy of 4.50 USDC and 0.05 HYPE.',
-      "Creators keep 70% of each token's fees and tax on Robinhood Chain and 80% on Arc and Elysium, and can share it with holders, a buyback and burn, or a team of wallets.",
+      'Launch a token with a fixed supply of 1,000,000,000 and permanently locked liquidity. The fee is 0.0005 ETH on Robinhood Chain and Ink (no initial buy required on Ink); Arc and Elysium have no fee and a minimum initial buy of 4.50 USDC and 0.05 HYPE.',
+      "Creators keep 70% of each token's fees and tax on Robinhood Chain and 80% on Arc, Elysium and Ink, and can share it with holders, a buyback and burn, or a team of wallets.",
     ],
   },
 };

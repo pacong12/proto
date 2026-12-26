@@ -32,7 +32,7 @@ In typical crypto launchpads, everyday users face multiple common risks:
 To use Goton, you only need three things:
 
 1. An Ethereum-compatible Web3 wallet (such as MetaMask, Coinbase Wallet, Rabby, or Rainbow).
-2. Robinhood Chain, Arc Network or Elysium added to your wallet.
+2. Robinhood Chain, Arc Network, Elysium or Ink added to your wallet.
 3. A small amount of native gas (ETH on Robinhood, USDC on Arc, HYPE on Elysium) to cover transaction fees.
 
 Ready to explore? Continue to [How to Launch a Token](/protocol/launches) or read the [Trading & Swaps Guide](/protocol/trading-guide).

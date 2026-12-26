@@ -1,17 +1,17 @@
 ---
 name: goton
-description: Read goton launchpad data (tokens, prices, candles, trades, holders, orders, calls) and trade goton tokens on Robinhood Chain, Arc and Elysium with the agent's own wallet. Use when a task mentions goton, goton.fun, or a token launched on goton.
+description: Read goton launchpad data (tokens, prices, candles, trades, holders, orders, calls) and trade goton tokens on Robinhood Chain, Arc, Elysium and Ink with the agent's own wallet. Use when a task mentions goton, goton.fun, or a token launched on goton.
 ---
 
 # goton
 
 goton (https://goton.fun) is a non-custodial launchpad for fixed-supply tokens on Robinhood Chain
-(chain id 4663, native ETH), Arc (chain id 5042, native USDC) and Elysium (chain id 99901, native
-HYPE). Every token has a supply of
+(chain id 4663, native ETH), Arc (chain id 5042, native USDC), Elysium (chain id 99901, native
+HYPE) and Ink (chain id 57073, native ETH). Every token has a supply of
 1,000,000,000 (18 decimals), no mint function, and liquidity locked for good.
 
 - Robinhood Chain: a token trades on its bonding curve until it graduates, then in a Uniswap v4 pool.
-- Arc and Elysium: a token trades in a Uniswap v4 pool from launch.
+- Arc, Elysium and Ink: a token trades in a Uniswap v4 pool from launch.
 
 Full docs: https://docs.goton.fun. Public API reference: https://docs.goton.fun/integration/api.
 
@@ -74,7 +74,7 @@ function buy(uint256 minTokensOut) external payable returns (uint256 tokensOut);
 function sell(uint256 tokenIn, uint256 minEthOut) external returns (uint256 ethOut); // approve the curve first
 ```
 
-### 2. Uniswap v4 pool (Arc and Elysium always; Robinhood Chain after graduation)
+### 2. Uniswap v4 pool (Arc, Elysium and Ink always; Robinhood Chain after graduation)
 
 Call `swapExactIn` on GotonV4Router:
 
@@ -85,10 +85,10 @@ function swapExactIn(PoolKey key, bool zeroForOne, uint256 amountIn, uint256 min
 ```
 
 - Pool key: the token and the quote sorted by address (lower one is `currency0`), `fee = 10000`,
-  `tickSpacing = 200`, `hooks` = the hook above. On Robinhood Chain and Elysium the quote is
+  `tickSpacing = 200`, `hooks` = the hook above. On Robinhood Chain, Elysium and Ink the quote is
   `address(0)`, so the token is always `currency1`.
 - `zeroForOne` is true when you sell `currency0`. Buying the token means paying the quote.
-- Buy on Robinhood Chain or Elysium: `amountIn` in wei, `msg.value = amountIn`.
+- Buy on Robinhood Chain, Elysium or Ink: `amountIn` in wei, `msg.value = amountIn`.
 - Buy on Arc: `amountIn` in USDC units (6 decimals), `msg.value = amountIn * 1e12` (Arc's native
   balance is 18 decimals), or approve USDC and send no value.
 - Sell: approve the router for exactly `amountIn` tokens, send no value. `minAmountOut` is in the
@@ -113,7 +113,7 @@ function cancel(uint256 id) external;
 
 ## Typical flow
 
-1. `GET /api/tokens/{address}`: confirm the chain (`pairedToken` is USDC on Arc, WHYPE on Elysium), `version`,
+1. `GET /api/tokens/{address}`: confirm the chain (`pairedToken` is USDC on Arc, WHYPE on Elysium, WETH on Ink), `version`,
    `isGraduated`, price and liquidity.
 2. Read `taxConfig()` on the token if it has a tax.
 3. Quote: simulate the call (`eth_call`) to get the expected output.

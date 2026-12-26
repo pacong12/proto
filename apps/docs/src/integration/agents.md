@@ -25,13 +25,13 @@ Summaries for language models are also published at [goton.fun/llms.txt](https:/
 
 ## What an agent can do
 
-| Task                   | How                                                                                                                                    |
-| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------- |
-| Find and screen tokens | `GET /api/tokens`, `/api/memestock`, `/api/sparklines`                                                                                 |
-| Analyse one token      | `GET /api/tokens/{address}`, `/ohlcv`, `/trades`, `/holders`, `/top-traders`, `/flow`                                                  |
-| Follow sentiment       | `GET /api/feed` (holder calls)                                                                                                         |
-| Buy or sell            | Bonding curve `buy` / `sell` on Robinhood Chain before graduation; `GotonV4Router.swapExactIn` after graduation and on Arc and Elysium |
-| Place orders           | `GotonLimitOrders.createBuyOrder`, `createSellOrder`, `cancel`; track with `GET /api/orders?owner=`                                    |
+| Task                   | How                                                                                                                                         |
+| :--------------------- | :------------------------------------------------------------------------------------------------------------------------------------------ |
+| Find and screen tokens | `GET /api/tokens`, `/api/memestock`, `/api/sparklines`                                                                                      |
+| Analyse one token      | `GET /api/tokens/{address}`, `/ohlcv`, `/trades`, `/holders`, `/top-traders`, `/flow`                                                       |
+| Follow sentiment       | `GET /api/feed` (holder calls)                                                                                                              |
+| Buy or sell            | Bonding curve `buy` / `sell` on Robinhood Chain before graduation; `GotonV4Router.swapExactIn` after graduation and on Arc, Elysium and Ink |
+| Place orders           | `GotonLimitOrders.createBuyOrder`, `createSellOrder`, `cancel`; track with `GET /api/orders?owner=`                                         |
 
 Posting calls, likes and follows needs a wallet-signed session in the app and is not part of the agent interface.
 
@@ -39,7 +39,7 @@ Posting calls, likes and follows needs a wallet-signed session in the app and is
 
 1. Load the token with `GET /api/tokens/{address}`.
 2. If `token.version` is `v2` and `token.isGraduated` is `false` (Robinhood Chain), trade on the bonding curve at `token.curveAddress`.
-3. Otherwise trade in the token's Uniswap v4 pool through GotonV4Router. The pool key is the token and the quote sorted by address, fee `10000`, tick spacing `200`, and the goton hook. The quote is native ETH (`address(0)`) on Robinhood Chain, USDC on Arc and native HYPE (`address(0)`) on Elysium.
+3. Otherwise trade in the token's Uniswap v4 pool through GotonV4Router. The pool key is the token and the quote sorted by address, fee `10000`, tick spacing `200`, and the goton hook. The quote is native ETH (`address(0)`) on Robinhood Chain, USDC on Arc, native HYPE (`address(0)`) on Elysium and native ETH (`address(0)`) on Ink.
 
 Addresses are listed in the skill and on [Verified Smart Contracts](/integration/contracts).
 
