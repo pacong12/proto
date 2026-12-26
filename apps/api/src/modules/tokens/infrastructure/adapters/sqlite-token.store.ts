@@ -86,7 +86,7 @@ export class SqliteTokenStore implements TokenStorePort {
   async findAll(
     limit = 50,
     offset = 0,
-    filters?: { version?: 'v1' | 'v2'; deployer?: string },
+    filters?: { version?: 'v1' | 'v2'; deployer?: string; includeHidden?: boolean },
   ): Promise<LaunchedTokenEntity[]> {
     // Build a parameterized WHERE clause to push version/deployer filtering into SQLite.
     // Doing this in JS after a full-table fetch wastes memory and breaks LIMIT+OFFSET pagination.
@@ -101,7 +101,7 @@ export class SqliteTokenStore implements TokenStorePort {
       conditions.push('LOWER(deployer) = LOWER(?)');
       params.push(filters.deployer);
     }
-    const hidden = [...hiddenTokens()];
+    const hidden = filters?.includeHidden ? [] : [...hiddenTokens()];
     if (hidden.length > 0) {
       conditions.push(`LOWER(address) NOT IN (${hidden.map(() => '?').join(', ')})`);
       params.push(...hidden);
