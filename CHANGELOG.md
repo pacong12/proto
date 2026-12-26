@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.30.0](https://github.com/pacong12/proto/compare/v0.29.0...v0.30.0) (2026-12-26)
+
+
+### Features
+
+* **api:** hide tokens listed in HIDDEN_TOKENS from listings and token pages ([#415](https://github.com/pacong12/proto/issues/415)) ([dbdfcd0](https://github.com/pacong12/proto/commit/dbdfcd0b31fb0abb093a020b77282ec86bedacfa))
+
+
+### Bug Fixes
+
+* **api:** price untraded in-pool v4 tokens at their opening price ([#414](https://github.com/pacong12/proto/issues/414)) ([b63cd14](https://github.com/pacong12/proto/commit/b63cd149011ed548ec8c93e68324cc3e353a5bab))
+
 ## [0.29.0](https://github.com/pacong12/proto/compare/v0.28.0...v0.29.0) (2026-12-26)
 
 
