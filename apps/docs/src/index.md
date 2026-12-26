@@ -1,11 +1,11 @@
 ---
 layout: home
-title: 'Token launchpad on Robinhood Chain, Arc & Elysium'
+title: 'Token launchpad on Robinhood Chain, Arc, Elysium & Ink'
 
 hero:
   name: 'Goton Knowledge Base'
   text: 'The fair token launchpad, on every supported chain'
-  tagline: 'How to create, discover and trade fixed-supply tokens whose liquidity is locked for good, on Robinhood Chain, Arc Network and Elysium.'
+  tagline: 'How to create, discover and trade fixed-supply tokens whose liquidity is locked for good, on Robinhood Chain, Arc Network, Elysium and Ink.'
   actions:
     - theme: brand
       text: What is Goton?

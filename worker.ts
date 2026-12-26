@@ -137,7 +137,7 @@ function maintenancePage(message: string): Response {
 }
 
 const DEFAULT_COMING_SOON_MESSAGE =
-  'The goton launchpad opens soon on Robinhood Chain, Arc and Elysium.';
+  'The goton launchpad opens soon on Robinhood Chain, Arc, Elysium and Ink.';
 
 /** Files the coming-soon page itself needs (and link previews), served even while the gate is up. */
 const SOON_PUBLIC_PATHS = new Set([

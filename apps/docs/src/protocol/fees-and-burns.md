@@ -11,10 +11,11 @@ Where fees come from depends on the chain:
 - **Robinhood Chain**: while a token is on its bonding curve, each curve trade pays a 1% fee to the protocol. After graduation, the locked Uniswap v4 pool charges a 1% LP fee.
 - **Arc Network**: the Uniswap v4 pool charges a 1% LP fee from launch, plus an optional buy/sell tax of 0–10% that the creator sets at launch.
 - **Elysium**: the same as Arc, with fees and tax paid in HYPE.
+- **Ink**: the same as Arc, with fees and tax paid in ETH.
 
 Pool fees and taxes are split by each token's on-chain fee splitter:
 
-- **To the protocol** treasury: 30% on Robinhood Chain, 20% on Arc and Elysium. The contracts cap the protocol cut at 30% and the launch fee at 10 USDC on Arc, 1 HYPE on Elysium and 0.01 ETH on Robinhood Chain.
+- **To the protocol** treasury: 30% on Robinhood Chain, 20% on Arc, Elysium and Ink. The contracts cap the protocol cut at 30% and the launch fee at 10 USDC on Arc, 1 HYPE on Elysium and 0.01 ETH on Robinhood Chain and Ink.
 - **The rest (70% or 80%) is the creator's share**, which the creator can divide once, before public trading starts, between:
   - **Creator**: claimable by the creator (or their redirected recipient).
   - **Holders**: streamed to token holders pro-rata over 24 hours.

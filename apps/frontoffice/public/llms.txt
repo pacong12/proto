@@ -1,8 +1,8 @@
 # goton
 
-> Non-custodial launchpad for fixed-supply tokens on Robinhood Chain (chain id 4663) and Arc (chain id 5042). Tokens launch on a bonding curve that graduates into a locked Uniswap v4 pool (Robinhood Chain) or straight into a locked Uniswap v4 pool (Arc).
+> Non-custodial launchpad for fixed-supply tokens on Robinhood Chain (chain id 4663), Arc (chain id 5042), Elysium (chain id 99901) and Ink (chain id 57073). Tokens launch on a bonding curve that graduates into a locked Uniswap v4 pool (Robinhood Chain) or straight into a locked Uniswap v4 pool (Arc, Elysium and Ink).
 
-goton lets anyone launch a 1,000,000,000-supply token with no mint function and liquidity locked for good, trade it, place limit, take-profit and stop-loss orders, post calls on tokens they hold, and follow other callers. Creators keep 70% (Robinhood Chain) or 80% (Arc) of each token's fees and tax, and can split it with holders, a buyback or a team.
+goton lets anyone launch a 1,000,000,000-supply token with no mint function and liquidity locked for good, trade it, place limit, take-profit and stop-loss orders, post calls on tokens they hold, and follow other callers. Creators keep 70% (Robinhood Chain) or 80% (Arc, Elysium and Ink) of each token's fees and tax, and can split it with holders, a buyback or a team.
 
 ## App
 

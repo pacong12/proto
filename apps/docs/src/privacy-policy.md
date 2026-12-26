@@ -16,7 +16,7 @@ Because Goton is non-custodial and direct-to-contract:
 
 ## 2. Information Handled Onchain
 
-When you interact with the Goton smart contracts on Robinhood Chain, Arc Network or Elysium:
+When you interact with the Goton smart contracts on Robinhood Chain, Arc Network, Elysium or Ink:
 
 - **Public Wallet Address**: Your Ethereum-compatible address interacts with the Launchpad Factory, bonding curve and Uniswap v4 pool contracts.
 - **Transaction Data**: Token deployments, liquidity locks, fee claims, and swaps are publicly broadcast and permanently recorded on the blockchain ledger.

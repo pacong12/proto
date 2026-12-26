@@ -6,9 +6,9 @@
 import { ALL_CHAINS } from '../chains/registry';
 
 export const SEO_DEFAULT_TITLE =
-  'goton · Launch fixed-supply tokens on Robinhood Chain, Arc & Elysium';
+  'goton · Launch fixed-supply tokens on Robinhood Chain, Arc, Elysium & Ink';
 export const SEO_DEFAULT_DESCRIPTION =
-  'goton is the non-custodial launchpad for fixed-supply tokens on Robinhood Chain, Arc and Elysium. Launch on a bonding curve or straight into a locked Uniswap v4 pool, then trade, call and follow.';
+  'goton is the non-custodial launchpad for fixed-supply tokens on Robinhood Chain, Arc, Elysium and Ink. Launch on a bonding curve or straight into a locked Uniswap v4 pool, then trade, call and follow.';
 
 export interface SeoCopy {
   /** Page name; the brand is appended (`Explore tokens · goton`). */
@@ -41,7 +41,7 @@ export const SEO_PAGES: Record<string, SeoCopy> = {
   '/analytics': {
     title: 'Analytics',
     description:
-      'Protocol volume, launches and deployed contracts on Robinhood Chain, Arc and Elysium.',
+      'Protocol volume, launches and deployed contracts on Robinhood Chain, Arc, Elysium and Ink.',
   },
   '/referrals': {
     title: 'Referrals',
@@ -51,7 +51,7 @@ export const SEO_PAGES: Record<string, SeoCopy> = {
   '/swap': {
     title: 'Swap',
     description:
-      'Swap tokens on Robinhood Chain, Arc and Elysium from your own wallet, routed by Uniswap.',
+      'Swap tokens on Robinhood Chain, Arc, Elysium and Ink from your own wallet, routed by Uniswap.',
   },
   '/launchpad/create': {
     title: 'Create a token',

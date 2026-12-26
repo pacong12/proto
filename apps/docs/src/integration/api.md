@@ -2,7 +2,7 @@
 
 The goton.fun app reads everything from a public, read-only JSON API at `https://goton.fun`. Integrators, bots and dashboards can use the same endpoints. Responses are wrapped as `{ "success": true, "data": …, "timestamp": … }`; errors return `success: false` with an `error.code` and `error.message`.
 
-All addresses are hex (`0x…`, 40 characters). `chainId` is `4663` for Robinhood Chain, `5042` for Arc Network and `99901` for Elysium. Endpoints are rate limited; responses are cached for a few seconds.
+All addresses are hex (`0x…`, 40 characters). `chainId` is `4663` for Robinhood Chain, `5042` for Arc Network, `99901` for Elysium and `57073` for Ink. Endpoints are rate limited; responses are cached for a few seconds.
 
 Building in TypeScript? The [TypeScript SDK](./sdk.md) wraps these endpoints and adds trading and launching.
 
@@ -46,14 +46,14 @@ Posting calls, likes and follows needs a wallet-signed session and is meant for 
 
 Goton implements the [DEX Screener Adapter](https://dexscreener.notion.site/DEX-Screener-Adapter-Specs-cc1223cdf6e74a7799599106b65dcd0e) (v1.1, `dexKey: goton`), one adapter per chain: `https://goton.fun/dex/robinhood` and `https://goton.fun/dex/arc`.
 
-| Endpoint                                      | Returns                                                                        |
-| :-------------------------------------------- | :----------------------------------------------------------------------------- |
-| `GET /dex/{chain}/latest-block`               | Latest block the indexer has stored, with its UNIX timestamp                   |
-| `GET /dex/{chain}/asset?id={address}`         | A token, or the quote (WETH on Robinhood Chain, USDC on Arc, WHYPE on Elysium) |
-| `GET /dex/{chain}/pair?id={pairId}`           | A pair: the token is `asset0`, the quote `asset1`                              |
-| `GET /dex/{chain}/events?fromBlock=&toBlock=` | Swap events in an inclusive block range, oldest first                          |
+| Endpoint                                      | Returns                                                                                |
+| :-------------------------------------------- | :------------------------------------------------------------------------------------- |
+| `GET /dex/{chain}/latest-block`               | Latest block the indexer has stored, with its UNIX timestamp                           |
+| `GET /dex/{chain}/asset?id={address}`         | A token, or the quote (WETH on Robinhood Chain and Ink, USDC on Arc, WHYPE on Elysium) |
+| `GET /dex/{chain}/pair?id={pairId}`           | A pair: the token is `asset0`, the quote `asset1`                                      |
+| `GET /dex/{chain}/events?fromBlock=&toBlock=` | Swap events in an inclusive block range, oldest first                                  |
 
-A token trades in two pairs over its life. Before graduation the pair id is its **bonding curve address** (`0x` + 40 hex); its Uniswap v4 pool, after graduation on Robinhood Chain or from launch on Arc and Elysium, is identified by its **v4 poolId** (`0x` + 64 hex), since v4 pools live inside the PoolManager. Amounts are decimalized, `priceNative` is the token's price in the quote, and `blockTimestamp` is in seconds.
+A token trades in two pairs over its life. Before graduation the pair id is its **bonding curve address** (`0x` + 40 hex); its Uniswap v4 pool, after graduation on Robinhood Chain or from launch on Arc, Elysium and Ink, is identified by its **v4 poolId** (`0x` + 64 hex), since v4 pools live inside the PoolManager. Amounts are decimalized, `priceNative` is the token's price in the quote, and `blockTimestamp` is in seconds.
 
 ## Market Data Elsewhere
 
@@ -63,7 +63,7 @@ goton tokens trade in Uniswap v4 pools on networks that [GeckoTerminal](https://
 - [Arc pools on GeckoTerminal](https://www.geckoterminal.com/arc/pools)
 - [Elysium pools on GeckoTerminal](https://www.geckoterminal.com/elysium/pools)
 
-A Robinhood Chain token appears there once it graduates from its bonding curve into its v4 pool; Arc and Elysium tokens trade in their v4 pool from launch. The main $GOTON token is the one on Robinhood Chain. The goton team also launched separate GOTON community tokens on Arc and Elysium; they are different tokens with their own supply, and each charges a 2% trade tax to the team, fixed at launch.
+A Robinhood Chain token appears there once it graduates from its bonding curve into its v4 pool; Arc, Elysium and Ink tokens trade in their v4 pool from launch. The main $GOTON token is the one on Robinhood Chain. The goton team also launched separate GOTON community tokens on Arc and Elysium; they are different tokens with their own supply, and each charges a 2% trade tax to the team, fixed at launch.
 
 | Network         | Role            | Address                                      |
 | --------------- | --------------- | -------------------------------------------- |
