@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.32.0](https://github.com/pacong12/proto/compare/v0.31.0...v0.32.0) (2026-12-26)
+
+
+### Features
+
+* **frontoffice:** store launch logos as https URLs aggregators can open ([#421](https://github.com/pacong12/proto/issues/421)) ([dc757ef](https://github.com/pacong12/proto/commit/dc757efccdcbf2d1df5afcbb79f2096dc743609f))
+
 ## [0.31.0](https://github.com/pacong12/proto/compare/v0.30.0...v0.31.0) (2026-12-26)
 
 
