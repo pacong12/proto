@@ -17,6 +17,7 @@ import {
   chartStartTime,
   computeHoldersDistribution,
 } from '../../modules/trades';
+import { hiddenTokens, isHiddenToken } from '../../core/hidden-tokens';
 
 export class InMemoryTokenRepository implements TokenRepositoryPort {
   private tokens = new Map<string, LaunchedTokenEntity>();
@@ -102,7 +103,10 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
     offset = 0,
     filters?: { version?: 'v1' | 'v2'; deployer?: string },
   ): Promise<LaunchedTokenEntity[]> {
-    let all = Array.from(this.tokens.values()).reverse();
+    const hidden = hiddenTokens();
+    let all = Array.from(this.tokens.values())
+      .reverse()
+      .filter((t) => !isHiddenToken(t.address, hidden));
     if (filters?.version) all = all.filter((t) => (t.version ?? 'v1') === filters.version);
     if (filters?.deployer) {
       const d = filters.deployer.toLowerCase();
