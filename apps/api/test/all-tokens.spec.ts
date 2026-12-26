@@ -36,6 +36,6 @@ describe('findAllTokens', () => {
       },
       { version: 'v2' },
     );
-    expect(seen).toEqual([{ version: 'v2' }]);
+    expect(seen).toEqual([{ includeHidden: true, version: 'v2' }]);
   });
 });

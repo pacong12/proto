@@ -101,9 +101,9 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
   async findAll(
     limit = 50,
     offset = 0,
-    filters?: { version?: 'v1' | 'v2'; deployer?: string },
+    filters?: { version?: 'v1' | 'v2'; deployer?: string; includeHidden?: boolean },
   ): Promise<LaunchedTokenEntity[]> {
-    const hidden = hiddenTokens();
+    const hidden = filters?.includeHidden ? new Set<string>() : hiddenTokens();
     let all = Array.from(this.tokens.values())
       .reverse()
       .filter((t) => !isHiddenToken(t.address, hidden));
@@ -142,7 +142,7 @@ export class InMemoryTokenRepository implements TokenRepositoryPort {
   }
 
   async findStaleMarketData(olderThanMs: number, limit: number): Promise<`0x${string}`[]> {
-    const all = await this.findAll(Number.MAX_SAFE_INTEGER, 0);
+    const all = await this.findAll(Number.MAX_SAFE_INTEGER, 0, { includeHidden: true });
     return all
       .map((t) => ({
         address: t.address,

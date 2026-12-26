@@ -4,10 +4,14 @@ import { LaunchedTokenEntity, TokenMarketData } from '@goton/shared-types';
 export interface TokenStorePort {
   save(token: LaunchedTokenEntity): Promise<void>;
   findByAddress(address: `0x${string}`): Promise<LaunchedTokenEntity | null>;
+  /**
+   * Leaves out HIDDEN_TOKENS unless `filters.includeHidden` is set. Indexers and keepers must
+   * pass it (findAllTokens does), or a hidden token stops being indexed.
+   */
   findAll(
     limit?: number,
     offset?: number,
-    filters?: { version?: 'v1' | 'v2'; deployer?: string },
+    filters?: { version?: 'v1' | 'v2'; deployer?: string; includeHidden?: boolean },
   ): Promise<LaunchedTokenEntity[]>;
   /** Look up a single token by its Uniswap pool address. Avoids full-table JS scans. */
   findByPoolAddress?(poolAddress: `0x${string}`): Promise<LaunchedTokenEntity | null>;

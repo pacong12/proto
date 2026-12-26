@@ -9,11 +9,12 @@ const PAGE_SIZE = 500;
  */
 export async function findAllTokens(
   repository: Pick<TokenRepositoryPort, 'findAll'>,
-  filters?: { version?: 'v1' | 'v2'; deployer?: string },
+  filters?: { version?: 'v1' | 'v2'; deployer?: string; includeHidden?: boolean },
 ): Promise<LaunchedTokenEntity[]> {
   const tokens: LaunchedTokenEntity[] = [];
   for (let offset = 0; ; offset += PAGE_SIZE) {
-    const page = await repository.findAll(PAGE_SIZE, offset, filters);
+    // Hidden tokens are only kept out of listings; indexers and keepers still need them.
+    const page = await repository.findAll(PAGE_SIZE, offset, { includeHidden: true, ...filters });
     tokens.push(...page);
     if (page.length < PAGE_SIZE) return tokens;
   }

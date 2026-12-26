@@ -4,6 +4,7 @@ import { hiddenTokens, isHiddenToken } from '../src/core/hidden-tokens';
 import { InMemoryTokenRepository } from '../src/app/storage/in-memory-token.repository';
 import { SqliteTokenRepository } from '../src/app/storage/sqlite-token.repository';
 import { CalculatePricingUseCase } from '../src/modules/tokens/application/use-cases/calculate-pricing.use-case';
+import { findAllTokens } from '../src/modules/tokens/application/all-tokens';
 import { GetTokenByAddressUseCase } from '../src/modules/tokens/application/use-cases/get-token-by-address.use-case';
 
 const SHOWN = '0x00000000000000000000000000000000000000aa' as const;
@@ -73,5 +74,15 @@ describe('HIDDEN_TOKENS', () => {
     await repo.save(token(HIDDEN));
     expect((await repo.findAll()).map((t) => t.address.toLowerCase())).toEqual([SHOWN]);
     expect(await repo.findByAddress(HIDDEN)).not.toBeNull();
+  });
+
+  it('keeps hidden tokens in the full scan indexers and keepers use', async () => {
+    process.env.HIDDEN_TOKENS = HIDDEN;
+    for (const repo of [new InMemoryTokenRepository(), new SqliteTokenRepository(':memory:')]) {
+      await repo.save(token(SHOWN));
+      await repo.save(token(HIDDEN));
+      const all = (await findAllTokens(repo)).map((t) => t.address.toLowerCase()).sort();
+      expect(all).toEqual([SHOWN, HIDDEN.toLowerCase()].sort());
+    }
   });
 });
