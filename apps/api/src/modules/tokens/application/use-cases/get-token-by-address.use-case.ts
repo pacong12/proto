@@ -4,6 +4,7 @@ import {
   CHAINS,
   resolveTokenNetwork,
 } from '@goton/shared-types';
+import { getChainMathConfig } from '@goton/math-sdk';
 import { TokenRepositoryPort } from '../../../../core/ports/token.repository.port';
 import { ChainIndexerPort } from '../../domain/ports/chain.indexer.port';
 import { PriceFeedPort } from '../../../../core/ports/price-feed.port';
@@ -187,20 +188,25 @@ export class GetTokenByAddressUseCase {
     }
 
     // ------------------------------------------------------------------
-    // In-pool v4 launches (Arc): no V3 pool to read, so the newest trade's spot price
+    // In-pool v4 launches (Arc, Elysium, Ink): no V3 pool to read, so the newest trade's spot
+    // price, or the opening price before the first trade
     // ------------------------------------------------------------------
     if (token.version === 'v4') {
       const newest = await this.tokenRepository.getPriceAnchor?.(
         token.address,
         Number.MAX_SAFE_INTEGER,
       );
+      const totalSupply = BigInt(token.totalSupply || '1000000000000000000000000000');
       const marketData = this.calculatePricing.execute({
         address: token.address,
-        spotPriceNative: newest?.priceQuote && newest.priceQuote > 0 ? newest.priceQuote : 0,
+        spotPriceNative:
+          newest?.priceQuote && newest.priceQuote > 0
+            ? newest.priceQuote
+            : openingSpotPrice(network.chainId, totalSupply),
         pairedPrincipalWei: 0n,
         ethPriceUsd: quoteAssetPriceUsd,
         thresholdWei: network.launchConfig.graduationThresholdWei,
-        totalSupply: BigInt(token.totalSupply || '1000000000000000000000000000'),
+        totalSupply,
       });
       const priceChange24h = await this.computePriceChange24h(token.address, marketData.priceUsd);
       const volume24hUsd = await this.computeVolume24h(token.address, quoteAssetPriceUsd);
@@ -236,4 +242,15 @@ export class GetTokenByAddressUseCase {
 
     return { token, marketData: marketDataWithChange };
   }
+}
+
+/**
+ * The opening spot price of an in-pool v4 launch, in the quote asset: the pool opens at a market
+ * cap equal to the chain's virtual quote reserve. A token launched without a prebuy (Ink) has no
+ * trade yet, and pricing it from no price at all fell back to a placeholder.
+ */
+function openingSpotPrice(chainId: number, totalSupply: bigint): number {
+  const math = getChainMathConfig(chainId);
+  if (!math || math.model !== 'v4-in-pool' || totalSupply === 0n) return 0;
+  return Number(math.virtualQuoteReserve) / Number(totalSupply);
 }

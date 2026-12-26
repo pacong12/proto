@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ROBINHOOD_CHAIN, type LaunchedTokenEntity } from '@goton/shared-types';
+import { INK_NETWORK, ROBINHOOD_CHAIN, type LaunchedTokenEntity } from '@goton/shared-types';
 import { InMemoryTokenRepository } from '../src/app/storage/in-memory-token.repository';
 import { CalculatePricingUseCase } from '../src/modules/tokens/application/use-cases/calculate-pricing.use-case';
 import { GetTokenByAddressUseCase } from '../src/modules/tokens/application/use-cases/get-token-by-address.use-case';
@@ -134,5 +134,42 @@ describe('graduated token market data', () => {
     const { marketData } = (await useCase.execute(TOKEN))!;
     expect(marketData.priceUsd).toBeCloseTo(2.68e-6, 12);
     expect(marketData.marketCapUsd).toBeCloseTo(2680, 3);
+  });
+
+  it('prices an in-pool (v4) launch with no trade yet at its opening price', async () => {
+    // Ink launches need no prebuy, so a new token can have no trade at all.
+    const repo = new InMemoryTokenRepository();
+    await repo.save({
+      address: TOKEN,
+      name: 'T',
+      symbol: 'T',
+      decimals: 18,
+      totalSupply: '1000000000000000000000000000',
+      logo: '',
+      description: '',
+      socials: {},
+      deployer: TOKEN,
+      pairedToken: INK_NETWORK.contracts.weth,
+      poolAddress: `0x${'2'.repeat(64)}`,
+      isToken0: false,
+      poolFee: 10000,
+      positionId: 0n,
+      restrictionsEndBlock: 0n,
+      launchBlock: 0n,
+      createdAt: 0,
+      initialBuyAmount: '0',
+      version: 'v4',
+    } as unknown as LaunchedTokenEntity);
+    const useCase = new GetTokenByAddressUseCase(
+      repo,
+      {} as never,
+      new CalculatePricingUseCase(),
+      { getQuoteAssetPriceUsd: async () => 2000 } as never,
+      () => NOW,
+    );
+    const { marketData } = (await useCase.execute(TOKEN))!;
+    // Ink opens at a market cap of about 1.689 ETH, not the 1 ETH placeholder.
+    expect(marketData.priceInWeth).toBeCloseTo(1.689235e-9, 14);
+    expect(marketData.marketCapUsd).toBeCloseTo(3378.47, 1);
   });
 });
