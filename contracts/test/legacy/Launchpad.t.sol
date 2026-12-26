@@ -93,6 +93,13 @@ contract LaunchpadTest is Test {
         assertEq(dc, "https://discord.gg/proto");
         assertEq(web, "https://proto.fun");
         assertEq(fc, "https://warpcast.com/proto");
+
+        // Aggregator aliases read the same stored metadata.
+        assertEq(token.image(), "ipfs://QmLogoHash");
+        assertEq(token.logoURI(), "ipfs://QmLogoHash");
+        assertEq(token.twitter(), "https://x.com/protolaunch");
+        assertEq(token.telegram(), "https://t.me/protolaunch");
+        assertEq(token.website(), "https://proto.fun");
     }
 
     function test_TokenCreatorTaxes() public {

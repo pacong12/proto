@@ -179,6 +179,29 @@ contract LaunchpadToken is ILaunchpadToken {
         );
     }
 
+    // Aggregator aliases: wallets and terminals (GMGN and others) read a token's image and links
+    // from these common names rather than from logo() and socials().
+
+    function image() external view returns (string memory) {
+        return _logo;
+    }
+
+    function logoURI() external view returns (string memory) {
+        return _logo;
+    }
+
+    function twitter() external view returns (string memory) {
+        return _socials.twitter;
+    }
+
+    function telegram() external view returns (string memory) {
+        return _socials.telegram;
+    }
+
+    function website() external view returns (string memory) {
+        return _socials.website;
+    }
+
     function taxConfig() external view override returns (
         uint16 buyTaxBps,
         uint16 sellTaxBps,
