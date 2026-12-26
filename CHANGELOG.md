@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.29.0](https://github.com/pacong12/proto/compare/v0.28.0...v0.29.0) (2026-12-26)
+
+
+### Features
+
+* **contracts:** add the Ink in-pool v4 launch factory ([#408](https://github.com/pacong12/proto/issues/408)) ([38eac0d](https://github.com/pacong12/proto/commit/38eac0d7af23a81b42a245ce445772fbc1683acb))
+* **shared-types:** add the Ink network, disabled until its factory is set ([#409](https://github.com/pacong12/proto/issues/409)) ([d7fd2ec](https://github.com/pacong12/proto/commit/d7fd2ec753f479a6c47e9c6754b94468a30a1d71))
+* **shared-types:** default the Ink mainnet contract addresses ([#411](https://github.com/pacong12/proto/issues/411)) ([9685664](https://github.com/pacong12/proto/commit/968566416c802b281ad7b90d9b6672b7ca64032f))
+
 ## [0.28.0](https://github.com/pacong12/proto/compare/v0.27.0...v0.28.0) (2026-12-15)
 
 
