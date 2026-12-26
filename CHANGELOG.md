@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.31.0](https://github.com/pacong12/proto/compare/v0.30.0...v0.31.0) (2026-12-26)
+
+
+### Features
+
+* **contracts:** aggregator-readable token metadata and a tax locked at launch ([#416](https://github.com/pacong12/proto/issues/416)) ([38169bd](https://github.com/pacong12/proto/commit/38169bd9aff863ad8c82e83a86bfcf36093290ce))
+* **shared-types:** move Ink launches to the second stack and keep first-stack tokens on their hook ([#419](https://github.com/pacong12/proto/issues/419)) ([8e46535](https://github.com/pacong12/proto/commit/8e465350602e19e1ddbea8459e00a4a7b2e1944a))
+
+
+### Bug Fixes
+
+* **api:** keep hidden tokens in the scans indexers and keepers use ([#418](https://github.com/pacong12/proto/issues/418)) ([55ca07b](https://github.com/pacong12/proto/commit/55ca07b06e8807fa125cec80383b29ab868a1b67))
+
 ## [0.30.0](https://github.com/pacong12/proto/compare/v0.29.0...v0.30.0) (2026-12-26)
 
 
