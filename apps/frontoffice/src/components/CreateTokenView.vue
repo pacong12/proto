@@ -476,6 +476,7 @@ import { createTeamSplitter, teamFactoryAddress } from '@/composables/useTeamFee
 import { useLaunchpad } from '../composables/useLaunchpad';
 import { useWallet } from '../composables/useWallet';
 import { uploadAsWallet } from '@/lib/session';
+import { logoUrlForCid } from '@/lib/site';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -866,7 +867,10 @@ async function handleLaunch() {
         error?: { message?: string };
       }>(account.value, pendingImageFile.value);
       const logoUri =
-        (data.data?.cid ? `ipfs://${data.data.cid}` : '') || data.data?.uri || data.data?.url || '';
+        (data.data?.cid ? logoUrlForCid(data.data.cid) : '') ||
+        data.data?.uri ||
+        data.data?.url ||
+        '';
       if (data.success && logoUri) {
         form.value.logo = logoUri;
         imageError.value = '';

@@ -10,6 +10,16 @@ export const SITE = resolveSiteUrls({
 });
 
 /**
+ * HTTPS address a launch stores as the token logo. Aggregators such as GMGN and DexScreener read the
+ * token's image()/logoURI() on chain and often cannot open ipfs:// links, while public IPFS
+ * gateways are slow or rate-limited. The API keeps every uploaded file and serves it by CID, so the
+ * app domain's /api/ipfs/<cid> path always resolves and still names the content by its CID.
+ */
+export function logoUrlForCid(cid: string): string {
+  return `${SITE.appUrl}/api/ipfs/${cid}`;
+}
+
+/**
  * Docs URL for links in the running app. Local dev and *.workers.dev previews point at their own
  * docs deployment; everything else uses the configured docs URL.
  */

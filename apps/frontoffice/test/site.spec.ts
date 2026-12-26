@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { legalUrl, resolveDocsUrl } from '../src/lib/site';
+import { legalUrl, logoUrlForCid, resolveDocsUrl } from '../src/lib/site';
 
 const at = (href: string) => new URL(href) as unknown as Location;
 
@@ -27,5 +27,11 @@ describe('docs and legal URLs', () => {
     expect(legalUrl('privacy-policy', 'id')).toBe('https://docs.goton.fun/id/privacy-policy');
     expect(legalUrl('cookie-policy', 'zh')).toBe('https://docs.goton.fun/zh/cookie-policy');
     expect(legalUrl('cookie-policy', 'de')).toBe('https://docs.goton.fun/cookie-policy');
+  });
+});
+
+describe('launch logo URL', () => {
+  it('stores an https address on the app domain instead of ipfs://', () => {
+    expect(logoUrlForCid('bafkreiabc')).toBe('https://goton.fun/api/ipfs/bafkreiabc');
   });
 });
