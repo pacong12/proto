@@ -75,8 +75,30 @@ export function supportsFeeSplitters(network: NetworkConfig): boolean {
 }
 
 /** PoolKey of a token's Goton v4 pool, quoted in the network's pool quote currency. */
+/** The hook and buyback a token's pool uses: an earlier stack's for its tokens, else the current. */
+export function v4StackFor(
+  network: NetworkConfig,
+  token: `0x${string}`,
+): { memeHook?: `0x${string}`; buyback?: `0x${string}` } {
+  return (
+    network.contracts.legacyV4Tokens?.[token.toLowerCase()] ?? {
+      memeHook: network.contracts.memeHook,
+      buyback: network.contracts.buyback,
+    }
+  );
+}
+
+/** Every buyback contract of a chain: the current one first, then earlier stacks'. */
+export function v4Buybacks(network: NetworkConfig): `0x${string}`[] {
+  const all = [
+    network.contracts.buyback,
+    ...Object.values(network.contracts.legacyV4Tokens ?? {}).map((s) => s.buyback),
+  ].filter((a): a is `0x${string}` => isDeployed(a));
+  return [...new Map(all.map((a) => [a.toLowerCase(), a])).values()];
+}
+
 export function protoV4PoolKeyFor(network: NetworkConfig, token: `0x${string}`): V4PoolKey | null {
-  const hook = network.contracts.memeHook;
+  const hook = v4StackFor(network, token).memeHook;
   if (!isDeployed(hook)) return null;
   return protoV4PoolKey(token, poolQuoteOf(network), hook);
 }

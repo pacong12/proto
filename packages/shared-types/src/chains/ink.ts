@@ -19,16 +19,32 @@ const INK_BOND_SQRT_PRICE_X96 = 452208823828820877128869311320775n;
 const INK_GRADUATION_TARGET_WEI = 5_511_645_232_546_702_261n;
 
 /**
- * Goton's mainnet deployment (contracts/script/ink/DeployInk.s.sol, owned by the team Safe).
+ * Goton's mainnet deployment (contracts/script/ink/DeployInk.s.sol, owned by the team Safe): the
+ * second stack, deployed 2026-12-26, whose tokens expose aggregator metadata and lock their tax.
  * Limit orders and the team splitter factory are not deployed on Ink yet. Testnet has no
  * defaults: its addresses come from the environment, and the network stays disabled without them.
  */
 const INK_MAINNET: Record<string, string> = {
-  INK_V4_FACTORY_ADDRESS: '0x0f1E83F30f69e11ffF5827813B66a0168d8B3fEf',
-  INK_MEME_HOOK: '0xcb09e7188198b1419e3d2d3875EDa833D133A0cC',
-  INK_V4_ROUTER: '0x73487Dc20dbD4086e3a679f98634BaA6B273C4b0',
-  INK_V4_BUYBACK: '0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64',
+  INK_V4_FACTORY_ADDRESS: '0x530905DEeF3e99A8fA3F9290454550adEf70Cf88',
+  INK_MEME_HOOK: '0xa4Cc43fD5238a0894D7682fb31BCBdA1954b60Cc',
+  INK_V4_ROUTER: '0xD097E412ea2A914B0caccdaAe560bECE11285342',
+  INK_V4_BUYBACK: '0x8C6BE1E7ab15B01054CC8C88dB4d3244de9b5F56',
 };
+
+/**
+ * The first Ink stack (factory 0x0f1E83F30f69e11ffF5827813B66a0168d8B3fEf, hook 0xcb09…a0cC,
+ * buyback 0xc705…bA64). Its two tokens keep that hook and buyback; the router is generic.
+ */
+const INK_FIRST_STACK = {
+  memeHook: '0xcb09e7188198b1419e3d2d3875EDa833D133A0cC',
+  buyback: '0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64',
+} as const;
+const INK_LEGACY_V4_TOKENS = {
+  // GOTON
+  '0xf209eb05e9e0b9a7119845868ffe9c4a27330ed4': INK_FIRST_STACK,
+  // GOTON (GTN)
+  '0x6a627043f8670a5c94a790451b3f2a3239f25d1c': INK_FIRST_STACK,
+} as const;
 
 /** A contract address: the environment first, then the mainnet deployment, else UNDEPLOYED. */
 const envAddress = (key: string) =>
@@ -98,6 +114,7 @@ export const INK_NETWORK: NetworkConfig = {
     memeHook: envAddress('INK_MEME_HOOK'),
     router: envAddress('INK_V4_ROUTER'),
     buyback: envAddress('INK_V4_BUYBACK'),
+    legacyV4Tokens: INK_TESTNET ? undefined : INK_LEGACY_V4_TOKENS,
     limitOrders: envAddress('INK_LIMIT_ORDERS'),
     limitOrdersPrevious: getEnvAddresses('INK_LIMIT_ORDERS_PREVIOUS', ''),
     teamSplitterFactory: envAddress('INK_TEAM_SPLITTER_FACTORY'),

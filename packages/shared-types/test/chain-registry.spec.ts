@@ -93,10 +93,10 @@ describe('enabling networks', () => {
   });
 
   it('serves Ink mainnet with its deployed contracts', () => {
-    expect(INK_NETWORK.contracts.factoryV2).toBe('0x0f1E83F30f69e11ffF5827813B66a0168d8B3fEf');
-    expect(INK_NETWORK.contracts.memeHook).toBe('0xcb09e7188198b1419e3d2d3875EDa833D133A0cC');
-    expect(INK_NETWORK.contracts.router).toBe('0x73487Dc20dbD4086e3a679f98634BaA6B273C4b0');
-    expect(INK_NETWORK.contracts.buyback).toBe('0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64');
+    expect(INK_NETWORK.contracts.factoryV2).toBe('0x530905DEeF3e99A8fA3F9290454550adEf70Cf88');
+    expect(INK_NETWORK.contracts.memeHook).toBe('0xa4Cc43fD5238a0894D7682fb31BCBdA1954b60Cc');
+    expect(INK_NETWORK.contracts.router).toBe('0xD097E412ea2A914B0caccdaAe560bECE11285342');
+    expect(INK_NETWORK.contracts.buyback).toBe('0x8C6BE1E7ab15B01054CC8C88dB4d3244de9b5F56');
     // Limit orders and the team splitter factory are not on Ink yet.
     expect(INK_NETWORK.contracts.limitOrders).toBe(UNDEPLOYED);
     expect(INK_NETWORK.contracts.teamSplitterFactory).toBe(UNDEPLOYED);

@@ -65,14 +65,16 @@ Launches go straight into a locked Uniswap v4 pool paired with native ETH, with 
 
 | Contract Name                      | Address                                      | Function                                                                 |
 | :--------------------------------- | :------------------------------------------- | :----------------------------------------------------------------------- |
-| **Launchpad Factory (Uniswap V4)** | `0x0f1E83F30f69e11ffF5827813B66a0168d8B3fEf` | Launches tokens straight into their locked v4 pool, quoted in native ETH |
-| **Goton V4 Hook**                  | `0xcb09e7188198b1419e3d2d3875EDa833D133A0cC` | Pool fees, anti-snipe and TWAP oracle                                    |
-| **Goton V4 Router**                | `0x73487Dc20dbD4086e3a679f98634BaA6B273C4b0` | Swaps paid in native ETH                                                 |
-| **Goton V4 Buyback**               | `0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64` | TWAP-guarded buyback and burn                                            |
-| **Vesting Vault**                  | `0x10ce75a11d6574d5ddEF893650AfC8e5030c861f` | Locks the creator prebuy under linear vesting with a cliff               |
-| **Fee Splitter Deployer**          | `0xa9fC9637B6950EAdE1FDD1cE46A9CfF1B413c50b` | Deploys the per-token creator fee splitter                               |
+| **Launchpad Factory (Uniswap V4)** | `0x530905DEeF3e99A8fA3F9290454550adEf70Cf88` | Launches tokens straight into their locked v4 pool, quoted in native ETH |
+| **Goton V4 Hook**                  | `0xa4Cc43fD5238a0894D7682fb31BCBdA1954b60Cc` | Pool fees, anti-snipe and TWAP oracle                                    |
+| **Goton V4 Router**                | `0xD097E412ea2A914B0caccdaAe560bECE11285342` | Swaps paid in native ETH                                                 |
+| **Goton V4 Buyback**               | `0x8C6BE1E7ab15B01054CC8C88dB4d3244de9b5F56` | TWAP-guarded buyback and burn                                            |
+| **Vesting Vault**                  | `0x4A90F3f490fa660000755D816101b926692e0238` | Locks the creator prebuy under linear vesting with a cliff               |
+| **Fee Splitter Deployer**          | `0xa1EF0B9a1eF523D7C38ccaedBDe641bC082f9e28` | Deploys the per-token creator fee splitter                               |
 | **Uniswap V4 PoolManager**         | `0x360E68faCcca8cA495c1B759Fd9EEe466db9FB32` | Canonical v4 singleton                                                   |
 | **Wrapped Ether (WETH)**           | `0x4200000000000000000000000000000000000006` | Canonical wrapped native ETH token                                       |
+
+Tokens launched before 26 December 2026 came from the first Ink stack (factory `0x0f1E83F30f69e11ffF5827813B66a0168d8B3fEf`, hook `0xcb09e7188198b1419e3d2d3875EDa833D133A0cC`, buyback `0xc705CD4A255c6e59446Ae649F8786d8E94b4bA64`). Their pools keep that hook; swaps go through the router above.
 
 ---
 

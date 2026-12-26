@@ -16,6 +16,7 @@ import {
   isAddress,
   ok,
   err,
+  v4StackFor,
 } from '@goton/shared-types';
 import {
   clientErrorMessage,
@@ -331,7 +332,7 @@ export function registerTokensRoutes(router: Router, deps: AppContainer): void {
           }
 
           // In-pool v4 tokens: the fixed-forever tax lives in the hook, the split in the splitter.
-          const hook = chain.network.contracts.memeHook;
+          const hook = v4StackFor(chain.network, existing.address).memeHook;
           if (
             existing.version === 'v4' &&
             hook &&
