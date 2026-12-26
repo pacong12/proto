@@ -15,9 +15,9 @@ function pollerFor(
   buyback: `0x${string}`,
   logs: unknown[],
 ) {
-  const requests: Array<{ address?: string; eventName?: string }> = [];
+  const requests: Array<{ address?: string | string[]; eventName?: string }> = [];
   const client = {
-    getLogs: async (params: { address?: string; event?: { name?: string } }) => {
+    getLogs: async (params: { address?: string | string[]; event?: { name?: string } }) => {
       requests.push({ address: params.address, eventName: params.event?.name });
       return logs;
     },
@@ -49,7 +49,7 @@ describe('BuybackExecuted indexing', () => {
     expect(await poller.buybacks.pollBuybacks(500n, 500n)).toBe(2);
     await poller.buybacks.pollBuybacks(500n, 500n);
 
-    expect(requests[0]).toEqual({ address: buyback, eventName: 'BuybackExecuted' });
+    expect(requests[0]).toEqual({ address: [buyback], eventName: 'BuybackExecuted' });
     expect(await repository.getBuybackTotals(String(ARC_NETWORK.chainId))).toEqual({
       totalBurns: 2,
       totalTokensBurned: (1_200n * 10n ** 18n).toString(),
@@ -68,6 +68,6 @@ describe('BuybackExecuted indexing', () => {
     const buyback = hex(20);
     const { poller, requests } = pollerFor(repository, ROBINHOOD_CHAIN, buyback, []);
     await poller.indexRange(500n, 500n).catch(() => undefined);
-    expect(requests).toContainEqual({ address: buyback, eventName: 'BuybackExecuted' });
+    expect(requests).toContainEqual({ address: [buyback], eventName: 'BuybackExecuted' });
   });
 });

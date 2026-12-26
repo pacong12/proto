@@ -112,6 +112,13 @@ export interface NetworkConfig {
     router?: `0x${string}`;
     /** GotonV4Buyback — TWAP-guarded buyback-and-burn of each token's burn share. */
     buyback?: `0x${string}`;
+    /**
+     * Tokens launched by an earlier in-pool stack on this chain, by lower-case address. Their pools
+     * keep that stack's hook (part of the pool key) and its buyback; everything else is shared.
+     */
+    legacyV4Tokens?: Readonly<
+      Record<string, { readonly memeHook: `0x${string}`; readonly buyback: `0x${string}` }>
+    >;
     /** GotonLimitOrders — escrowed limit, take-profit and stop-loss orders. */
     limitOrders?: `0x${string}`;
     /**

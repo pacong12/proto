@@ -12,6 +12,7 @@ import {
   resolveFeeSplitter,
   type LaunchedTokenEntity,
   type NetworkConfig,
+  v4StackFor,
 } from '@goton/shared-types';
 import type { TokenRepositoryPort } from '../../../core/ports/token.repository.port';
 import { findAllTokens } from '../../tokens';
@@ -96,8 +97,12 @@ export class V4BuybackKeeperService {
         results.push(collected);
         if (collected.reason === 'Receipt pending') return results;
       }
-      if (buyback) {
-        const result = await this.tryBuyback(buyback, account, token.address);
+      // An earlier stack's token is bought back through that stack's contract.
+      const tokenBuyback = buyback
+        ? (v4StackFor(this.network, token.address).buyback ?? buyback)
+        : null;
+      if (tokenBuyback) {
+        const result = await this.tryBuyback(tokenBuyback, account, token.address);
         results.push(result);
         if (result.reason === 'Receipt pending') return results;
       }

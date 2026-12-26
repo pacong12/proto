@@ -1,3 +1,4 @@
+import { v4Buybacks } from '@goton/shared-types';
 import { BUYBACK_EXECUTED_EVENT, ZERO_ADDRESS } from './indexer-events';
 import { ChainIndexerPart } from './indexer-context';
 
@@ -7,10 +8,10 @@ import { ChainIndexerPart } from './indexer-context';
  */
 export class BuybackIndexer extends ChainIndexerPart {
   async pollBuybacks(from: bigint, to: bigint): Promise<number> {
-    const buyback = this.network.contracts.buyback;
-    if (!buyback || buyback === ZERO_ADDRESS || !this.tokenRepository.recordBuybackBurn) return 0;
+    const buybacks = v4Buybacks(this.network).filter((a) => a !== ZERO_ADDRESS);
+    if (buybacks.length === 0 || !this.tokenRepository.recordBuybackBurn) return 0;
     const logs = await this.client.getLogs({
-      address: buyback,
+      address: buybacks,
       event: BUYBACK_EXECUTED_EVENT,
       fromBlock: from,
       toBlock: to,

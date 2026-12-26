@@ -7,6 +7,7 @@ import {
   limitOrderKey,
   type LaunchedTokenEntity,
   type TradeEventEntity,
+  v4Buybacks,
 } from '@goton/shared-types';
 import { findAllTokens } from '../../tokens';
 import {
@@ -368,8 +369,8 @@ export class TradeIndexer extends ChainIndexerPart {
   ): Promise<Address | null> {
     const a = actor?.toLowerCase();
     if (!a || !hash) return null;
-    const buyback = this.network.contracts.buyback;
-    if (buyback && a === buyback.toLowerCase()) return buyback;
+    const buyback = v4Buybacks(this.network).find((b) => b.toLowerCase() === a);
+    if (buyback) return buyback;
     if (!limitOrderContracts(this.network).some((c) => c.toLowerCase() === a)) return null;
     // A failed read throws, so the range is retried rather than credited to the keeper for good.
     const receipt = await this.client.getTransactionReceipt({ hash });

@@ -8,7 +8,12 @@ import {
   type PublicClient,
   type WalletClient,
 } from 'viem';
-import { protoV4PoolKey, gotonV4RouterAbi, type NetworkConfig } from '@goton/shared-types';
+import {
+  protoV4PoolKey,
+  gotonV4RouterAbi,
+  v4StackFor,
+  type NetworkConfig,
+} from '@goton/shared-types';
 import type { ChainSwapParams, V4SwapInput } from '../types';
 import { waitForReceiptWithFallback } from '../../lib/viem-client';
 import { ensureAllowance } from '../../lib/wallet-tx';
@@ -35,7 +40,9 @@ function routerSwap(
   account: `0x${string}`,
   minOut: bigint,
 ) {
-  const { memeHook, router } = network.contracts;
+  const { router } = network.contracts;
+  // An earlier stack's token keeps that stack's hook, which is part of its pool key.
+  const { memeHook } = v4StackFor(network, params.tokenAddress);
   if (!isDeployed(memeHook) || !isDeployed(router)) {
     throw new Error(`Uniswap v4 trading is not configured on ${network.name}`);
   }
